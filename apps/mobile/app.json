@@ -9,7 +9,11 @@
       "package": "com.miyxmoto.admin",
       "adaptiveIcon": {
         "backgroundColor": "#800020"
-      }
+      },
+      "permissions": [
+        "android.permission.USE_BIOMETRIC",
+        "android.permission.USE_FINGERPRINT"
+      ]
     },
     "ios": {
       "bundleIdentifier": "com.miyxmoto.admin",
@@ -21,7 +25,10 @@
       "expo-notifications"
     ],
     "extra": {
-      "apiUrl": "https://miyxmoto-api.onrender.com"
+      "apiUrl": "https://miyxmoto-api.onrender.com",
+      "eas": {
+        "projectId": "7c88cbf1-ae33-44fb-89af-7ac67028dcb3"
+      }
     }
   }
 }
