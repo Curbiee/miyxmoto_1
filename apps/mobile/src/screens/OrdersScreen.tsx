@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useState } from 'react';
 import {
   Alert,
   FlatList,
+  Image,
   Modal,
   RefreshControl,
   ScrollView,
@@ -38,7 +39,12 @@ interface MobileOrder {
     quantity: number;
   }>;
   fieldValues: Array<{ id: string; label: string; value: string }>;
-  payments: Array<{ id: string; status: string; manualRef: string | null }>;
+  payments: Array<{
+    id: string;
+    status: string;
+    manualRef: string | null;
+    manualProofUrl: string | null;
+  }>;
 }
 
 export function OrdersScreen({
@@ -251,8 +257,21 @@ export function OrdersScreen({
             {selected.payments[0]?.status === 'AWAITING_REVIEW' && (
               <View style={styles.manualBox}>
                 <Text style={{ fontWeight: '800', marginBottom: 8 }}>
-                  Manual Ref: {selected.payments[0].manualRef}
+                  Manual Ref: {selected.payments[0].manualRef || 'Screenshot'}
                 </Text>
+                {selected.payments[0].manualProofUrl && (
+                  <Image
+                    source={{ uri: selected.payments[0].manualProofUrl }}
+                    style={{
+                      width: '100%',
+                      height: 220,
+                      borderRadius: 10,
+                      marginBottom: 10,
+                      backgroundColor: '#FFF',
+                    }}
+                    resizeMode="contain"
+                  />
+                )}
                 <View style={{ flexDirection: 'row', gap: 10 }}>
                   <TouchableOpacity
                     style={[styles.actionBtn, { backgroundColor: '#047857', flex: 1 }]}

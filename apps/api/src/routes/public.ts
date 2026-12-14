@@ -1,5 +1,8 @@
 import crypto from 'crypto';
+import fs from 'fs';
+import path from 'path';
 import { Router } from 'express';
+import multer from 'multer';
 import {
   createOrderSchema,
   ProductCustomFieldDTO,
@@ -14,6 +17,30 @@ import { createPaymentSession } from '../lib/paymongo';
 import { publicOrderRateLimiter } from '../middleware/auth';
 
 const router = Router();
+
+const uploadsDir = path.resolve(process.cwd(), 'uploads');
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+}
+
+const proofUpload = multer({
+  storage: multer.diskStorage({
+    destination: (_req, _file, cb) => cb(null, uploadsDir),
+    filename: (_req, file, cb) => {
+      const ext = path.extname(file.originalname).toLowerCase();
+      cb(null, `proof-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
+    },
+  }),
+  limits: { fileSize: 5 * 1024 * 1024 },
+  fileFilter: (_req, file, cb) => {
+    const allowed = ['image/jpeg', 'image/png', 'image/webp'];
+    if (!allowed.includes(file.mimetype)) {
+      cb(new Error('Only JPG, PNG, and WebP screenshots up to 5MB are allowed.'));
+      return;
+    }
+    cb(null, true);
+  },
+});
 
 function parseValidationRules(raw: string | null) {
   if (!raw) return null;
@@ -80,6 +107,12 @@ router.get('/settings', async (_req, res) => {
     banners: JSON.parse(settings.bannersJson || '[]'),
     enabledPaymentMethods: JSON.parse(settings.enabledPaymentMethods || '["GCASH","QRPH","MANUAL"]'),
     manualPaymentInstructions: settings.manualPaymentInstructions,
+    gcashAccountName: settings.gcashAccountName,
+    gcashAccountNumber: settings.gcashAccountNumber,
+    gcashQrUrl: settings.gcashQrUrl,
+    maribankAccountName: settings.maribankAccountName,
+    maribankAccountNumber: settings.maribankAccountNumber,
+    maribankQrUrl: settings.maribankQrUrl,
     currency: settings.currency,
     timezone: settings.timezone,
     maintenanceMode: settings.maintenanceMode,
@@ -414,6 +447,22 @@ router.post('/orders', publicOrderRateLimiter, async (req, res) => {
   });
 });
 
+router.post(
+  '/orders/upload-proof',
+  publicOrderRateLimiter,
+  proofUpload.single('screenshot'),
+  (req, res) => {
+    if (!req.file) {
+      return res.status(400).json({ error: 'Please select a receipt screenshot image.' });
+    }
+    const publicBase = process.env.PUBLIC_API_URL || 'http://localhost:4000';
+    return res.status(201).json({
+      url: `${publicBase}/uploads/${req.file.filename}`,
+      filename: req.file.filename,
+    });
+  },
+);
+
 router.post('/orders/manual-proof', publicOrderRateLimiter, async (req, res) => {
   const orderRef = typeof req.body?.orderRef === 'string' ? req.body.orderRef.trim() : '';
   const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
@@ -421,10 +470,10 @@ router.post('/orders/manual-proof', publicOrderRateLimiter, async (req, res) => 
   const manualProofUrl =
     typeof req.body?.manualProofUrl === 'string' ? req.body.manualProofUrl.trim() : null;
 
-  if (!orderRef || !email || !manualRef) {
+  if (!orderRef || !email || (!manualRef && !manualProofUrl)) {
     return res
       .status(400)
-      .json({ error: 'Order reference, email, and payment reference number are required.' });
+      .json({ error: 'Order reference, email, and either a reference number or receipt screenshot are required.' });
   }
 
   const order = await prisma.order.findFirst({
@@ -446,7 +495,7 @@ router.post('/orders/manual-proof', publicOrderRateLimiter, async (req, res) => 
     await tx.payment.update({
       where: { id: latestPayment.id },
       data: {
-        manualRef,
+        manualRef: manualRef || 'Screenshot Submitted',
         manualProofUrl,
         status: 'AWAITING_REVIEW',
       },
@@ -460,7 +509,7 @@ router.post('/orders/manual-proof', publicOrderRateLimiter, async (req, res) => 
         orderId: order.id,
         fromStatus: order.status,
         toStatus: order.status,
-        customerMessage: `Manual payment reference (${manualRef}) submitted for admin verification.`,
+        customerMessage: `Payment proof submitted${manualRef ? ` (Ref: ${manualRef})` : ''} for admin verification.`,
       },
     });
   });

@@ -910,6 +910,16 @@ router.put('/settings', async (req, res) => {
         typeof body.manualPaymentInstructions === 'string'
           ? body.manualPaymentInstructions
           : undefined,
+      gcashAccountName:
+        body.gcashAccountName !== undefined ? body.gcashAccountName : undefined,
+      gcashAccountNumber:
+        body.gcashAccountNumber !== undefined ? body.gcashAccountNumber : undefined,
+      gcashQrUrl: body.gcashQrUrl !== undefined ? body.gcashQrUrl : undefined,
+      maribankAccountName:
+        body.maribankAccountName !== undefined ? body.maribankAccountName : undefined,
+      maribankAccountNumber:
+        body.maribankAccountNumber !== undefined ? body.maribankAccountNumber : undefined,
+      maribankQrUrl: body.maribankQrUrl !== undefined ? body.maribankQrUrl : undefined,
       maintenanceMode:
         typeof body.maintenanceMode === 'boolean' ? body.maintenanceMode : undefined,
       maintenanceMessage:

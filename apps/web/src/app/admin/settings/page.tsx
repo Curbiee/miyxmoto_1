@@ -22,6 +22,12 @@ export default function AdminSettingsPage() {
   const [contactPhone, setContactPhone] = useState('');
   const [announcementText, setAnnouncementText] = useState('');
   const [manualPaymentInstructions, setManualPaymentInstructions] = useState('');
+  const [gcashAccountName, setGcashAccountName] = useState('');
+  const [gcashAccountNumber, setGcashAccountNumber] = useState('');
+  const [gcashQrUrl, setGcashQrUrl] = useState('');
+  const [maribankAccountName, setMaribankAccountName] = useState('');
+  const [maribankAccountNumber, setMaribankAccountNumber] = useState('');
+  const [maribankQrUrl, setMaribankQrUrl] = useState('');
   const [enabledPaymentMethods, setEnabledPaymentMethods] = useState<PaymentMethod[]>([
     'GCASH',
     'QRPH',
@@ -47,6 +53,12 @@ export default function AdminSettingsPage() {
     setContactPhone(String(s.contactPhone || ''));
     setAnnouncementText(String(s.announcementText || ''));
     setManualPaymentInstructions(String(s.manualPaymentInstructions || ''));
+    setGcashAccountName(String(s.gcashAccountName || ''));
+    setGcashAccountNumber(String(s.gcashAccountNumber || ''));
+    setGcashQrUrl(String(s.gcashQrUrl || ''));
+    setMaribankAccountName(String(s.maribankAccountName || ''));
+    setMaribankAccountNumber(String(s.maribankAccountNumber || ''));
+    setMaribankQrUrl(String(s.maribankQrUrl || ''));
     setEnabledPaymentMethods(
       (s.enabledPaymentMethods as PaymentMethod[]) || ['GCASH', 'QRPH', 'MANUAL'],
     );
@@ -65,6 +77,24 @@ export default function AdminSettingsPage() {
     );
   };
 
+  const handleQrUpload = async (
+    e: React.ChangeEvent<HTMLInputElement>,
+    setter: (url: string) => void,
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const token = getAdminAccessToken();
+    if (!token) return;
+    const fd = new FormData();
+    fd.append('image', file);
+    const res = await apiFetch<{ url: string }>('/api/admin/upload', {
+      method: 'POST',
+      token,
+      body: fd,
+    });
+    setter(res.url);
+  };
+
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = getAdminAccessToken();
@@ -80,6 +110,12 @@ export default function AdminSettingsPage() {
         contactPhone,
         announcementText,
         manualPaymentInstructions,
+        gcashAccountName: gcashAccountName || null,
+        gcashAccountNumber: gcashAccountNumber || null,
+        gcashQrUrl: gcashQrUrl || null,
+        maribankAccountName: maribankAccountName || null,
+        maribankAccountNumber: maribankAccountNumber || null,
+        maribankQrUrl: maribankQrUrl || null,
         enabledPaymentMethods,
         maintenanceMode,
         maintenanceMessage,
@@ -194,6 +230,102 @@ export default function AdminSettingsPage() {
               onChange={(e) => setManualPaymentInstructions(e.target.value)}
               className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
             />
+          </div>
+
+          {/* Seller GCash Details */}
+          <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+            <h3 className="text-xs font-extrabold uppercase text-[#800020]">
+              Seller GCash Details (Shown to Buyers at Checkout)
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                value={gcashAccountName}
+                onChange={(e) => setGcashAccountName(e.target.value)}
+                placeholder="GCash Account Name"
+                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+              />
+              <input
+                type="text"
+                value={gcashAccountNumber}
+                onChange={(e) => setGcashAccountNumber(e.target.value)}
+                placeholder="GCash Number (09XX...)"
+                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={gcashQrUrl}
+                onChange={(e) => setGcashQrUrl(e.target.value)}
+                placeholder="GCash QR Image URL (or upload)"
+                className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+              />
+              <label className="cursor-pointer rounded-lg bg-white px-3 py-2 text-xs font-bold ring-1 ring-neutral-300 hover:bg-neutral-100">
+                Upload QR
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => handleQrUpload(e, setGcashQrUrl)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            {gcashQrUrl && (
+              <img
+                src={gcashQrUrl}
+                alt="GCash QR Preview"
+                className="h-28 w-28 rounded-lg border object-contain bg-white"
+              />
+            )}
+          </div>
+
+          {/* Seller MariBank Details */}
+          <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
+            <h3 className="text-xs font-extrabold uppercase text-[#800020]">
+              Seller MariBank / QR Ph Details (Shown to Buyers at Checkout)
+            </h3>
+            <div className="grid gap-3 sm:grid-cols-2">
+              <input
+                type="text"
+                value={maribankAccountName}
+                onChange={(e) => setMaribankAccountName(e.target.value)}
+                placeholder="MariBank Account Name"
+                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+              />
+              <input
+                type="text"
+                value={maribankAccountNumber}
+                onChange={(e) => setMaribankAccountNumber(e.target.value)}
+                placeholder="MariBank Account / Mobile Number"
+                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+              />
+            </div>
+            <div className="flex items-center gap-2">
+              <input
+                type="text"
+                value={maribankQrUrl}
+                onChange={(e) => setMaribankQrUrl(e.target.value)}
+                placeholder="MariBank QR Image URL (or upload)"
+                className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+              />
+              <label className="cursor-pointer rounded-lg bg-white px-3 py-2 text-xs font-bold ring-1 ring-neutral-300 hover:bg-neutral-100">
+                Upload QR
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  onChange={(e) => handleQrUpload(e, setMaribankQrUrl)}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            {maribankQrUrl && (
+              <img
+                src={maribankQrUrl}
+                alt="MariBank QR Preview"
+                className="h-28 w-28 rounded-lg border object-contain bg-white"
+              />
+            )}
           </div>
 
           <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">

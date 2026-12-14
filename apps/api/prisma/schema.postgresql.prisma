@@ -274,7 +274,13 @@ model StoreSettings {
   announcementText       String?  @default("Welcome to MiyxMoto Shop! Instant PHP checkout via GCash & QR Ph.")
   bannersJson            String   @default("[]")
   enabledPaymentMethods  String   @default("[\"GCASH\",\"QRPH\",\"MANUAL\"]")
-  manualPaymentInstructions String @default("Send payment via GCash or MariBank QR Ph and submit your reference number for admin verification.")
+  manualPaymentInstructions String @default("Send payment via GCash or MariBank QR Ph and submit your reference number and receipt screenshot for admin verification.")
+  gcashAccountName       String?
+  gcashAccountNumber     String?
+  gcashQrUrl             String?
+  maribankAccountName    String?
+  maribankAccountNumber  String?
+  maribankQrUrl          String?
   currency               String   @default("PHP")
   timezone               String   @default("Asia/Manila")
   maintenanceMode        Boolean  @default(false)

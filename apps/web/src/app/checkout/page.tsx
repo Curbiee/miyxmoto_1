@@ -17,6 +17,12 @@ import { DynamicFieldsRenderer } from '@/components/DynamicFieldsRenderer';
 interface StoreSettingsPublic {
   enabledPaymentMethods: PaymentMethod[];
   manualPaymentInstructions: string;
+  gcashAccountName?: string | null;
+  gcashAccountNumber?: string | null;
+  gcashQrUrl?: string | null;
+  maribankAccountName?: string | null;
+  maribankAccountNumber?: string | null;
+  maribankQrUrl?: string | null;
 }
 
 interface CreatedOrderResponse {
@@ -53,6 +59,8 @@ export default function CheckoutPage() {
 
   const [createdOrder, setCreatedOrder] = useState<CreatedOrderResponse | null>(null);
   const [manualRef, setManualRef] = useState('');
+  const [manualProofUrl, setManualProofUrl] = useState('');
+  const [uploadingProof, setUploadingProof] = useState(false);
   const [manualSubmitting, setManualSubmitting] = useState(false);
   const [paymentMessage, setPaymentMessage] = useState<string | null>(null);
 
@@ -135,9 +143,33 @@ export default function CheckoutPage() {
     }
   };
 
+  const handleProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingProof(true);
+    setError(null);
+    try {
+      const fd = new FormData();
+      fd.append('screenshot', file);
+      const res = await apiFetch<{ url: string }>('/api/store/orders/upload-proof', {
+        method: 'POST',
+        body: fd,
+      });
+      setManualProofUrl(res.url);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Screenshot upload failed.');
+    } finally {
+      setUploadingProof(false);
+    }
+  };
+
   const handleManualSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!createdOrder) return;
+    if (!manualRef.trim() && !manualProofUrl) {
+      setError('Please upload your receipt screenshot or enter your reference number.');
+      return;
+    }
     setManualSubmitting(true);
     setError(null);
     try {
@@ -146,12 +178,13 @@ export default function CheckoutPage() {
         body: JSON.stringify({
           orderRef: createdOrder.order.orderRef,
           email: customerEmail,
-          manualRef,
+          manualRef: manualRef.trim(),
+          manualProofUrl: manualProofUrl || null,
         }),
       });
       setPaymentMessage(res.message);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit manual reference.');
+      setError(err instanceof Error ? err.message : 'Failed to submit payment proof.');
     } finally {
       setManualSubmitting(false);
     }
@@ -194,70 +227,165 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            {createdOrder.order.paymentMethod === 'MANUAL' ? (
+            {createdOrder.payment.checkoutUrl && !createdOrder.payment.isSandbox ? (
               <div className="mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-6">
                 <h2 className="text-base font-bold text-[#101010]">
-                  Manual Payment Instructions
+                  Complete Payment via Gateway
                 </h2>
-                <p className="mt-2 text-sm text-neutral-700">
-                  {settings?.manualPaymentInstructions}
-                </p>
-                <form onSubmit={handleManualSubmit} className="mt-4 space-y-3">
-                  <input
-                    type="text"
-                    required
-                    value={manualRef}
-                    onChange={(e) => setManualRef(e.target.value)}
-                    placeholder="Enter GCash / MariBank Reference Number"
-                    className="w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#800020]"
-                  />
-                  <button
-                    type="submit"
-                    disabled={manualSubmitting}
-                    className="btn-primary rounded-xl px-5 py-2.5 text-sm font-bold disabled:opacity-50"
-                  >
-                    {manualSubmitting ? 'Submitting...' : 'Submit Reference for Admin Review'}
-                  </button>
-                </form>
+                <a
+                  href={createdOrder.payment.checkoutUrl}
+                  className="btn-primary mt-4 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
+                >
+                  Continue to Payment Gateway →
+                </a>
               </div>
             ) : (
-              <div className="mt-6 rounded-2xl border border-neutral-200 bg-neutral-50 p-6">
-                <h2 className="text-base font-bold text-[#101010]">
-                  {createdOrder.order.paymentMethod === 'QRPH'
-                    ? 'QR Ph Payment (MariBank & Compatible Banking Apps)'
-                    : 'GCash Payment Session'}
-                </h2>
-                {createdOrder.payment.qrData && (
-                  <div className="mt-4 rounded-2xl border border-dashed border-[#800020]/40 bg-white p-4 text-center">
-                    <QrCode className="mx-auto h-20 w-20 text-[#800020]" />
-                    <p className="mt-2 text-xs font-semibold text-neutral-600">
-                      Dynamic QR Ph Payload Ready ({createdOrder.payment.gatewayRef})
-                    </p>
+              <div className="mt-6 space-y-5 rounded-2xl border border-neutral-200 bg-neutral-50 p-6">
+                <div>
+                  <h2 className="text-lg font-extrabold text-[#101010]">
+                    {createdOrder.order.paymentMethod === 'GCASH'
+                      ? 'Pay via GCash'
+                      : createdOrder.order.paymentMethod === 'QRPH'
+                        ? 'Pay via MariBank / QR Ph'
+                        : 'Manual Payment Instructions'}
+                  </h2>
+                  <p className="mt-1 text-sm text-neutral-600">
+                    {settings?.manualPaymentInstructions}
+                  </p>
+                </div>
+
+                {/* Seller GCash Card */}
+                {createdOrder.order.paymentMethod === 'GCASH' && (
+                  <div className="rounded-2xl border border-[#800020]/20 bg-white p-5">
+                    <div className="grid items-center gap-4 sm:grid-cols-2">
+                      <div>
+                        <span className="text-xs font-bold uppercase text-[#800020]">
+                          Seller GCash Details
+                        </span>
+                        <p className="mt-2 text-sm text-neutral-600">Account Name:</p>
+                        <p className="text-base font-extrabold text-[#101010]">
+                          {settings?.gcashAccountName || 'Not yet set in Admin Settings'}
+                        </p>
+                        <p className="mt-2 text-sm text-neutral-600">GCash Number:</p>
+                        <p className="text-lg font-extrabold text-[#800020]">
+                          {settings?.gcashAccountNumber || 'Not yet set in Admin Settings'}
+                        </p>
+                      </div>
+                      {settings?.gcashQrUrl && (
+                        <div className="flex flex-col items-center">
+                          <img
+                            src={settings.gcashQrUrl}
+                            alt="Seller GCash QR Code"
+                            className="h-48 w-48 rounded-xl border border-neutral-200 object-contain"
+                          />
+                          <span className="mt-1 text-xs text-neutral-500">
+                            Scan with GCash App
+                          </span>
+                        </div>
+                      )}
+                    </div>
                   </div>
                 )}
 
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {createdOrder.payment.checkoutUrl && !createdOrder.payment.isSandbox && (
-                    <a
-                      href={createdOrder.payment.checkoutUrl}
-                      className="btn-primary inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
+                {/* Seller MariBank Card */}
+                {createdOrder.order.paymentMethod === 'QRPH' && (
+                  <div className="rounded-2xl border border-[#800020]/20 bg-white p-5">
+                    <div className="grid items-center gap-4 sm:grid-cols-2">
+                      <div>
+                        <span className="text-xs font-bold uppercase text-[#800020]">
+                          Seller MariBank / QR Ph Details
+                        </span>
+                        <p className="mt-2 text-sm text-neutral-600">Account Name:</p>
+                        <p className="text-base font-extrabold text-[#101010]">
+                          {settings?.maribankAccountName || 'Not yet set in Admin Settings'}
+                        </p>
+                        <p className="mt-2 text-sm text-neutral-600">Account / Number:</p>
+                        <p className="text-lg font-extrabold text-[#800020]">
+                          {settings?.maribankAccountNumber || 'Not yet set in Admin Settings'}
+                        </p>
+                      </div>
+                      {settings?.maribankQrUrl && (
+                        <div className="flex flex-col items-center">
+                          <img
+                            src={settings.maribankQrUrl}
+                            alt="Seller MariBank QR Code"
+                            className="h-48 w-48 rounded-xl border border-neutral-200 object-contain"
+                          />
+                          <span className="mt-1 text-xs text-neutral-500">
+                            Scan with MariBank / QR Ph App
+                          </span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                )}
+
+                {/* Receipt Screenshot + Reference Submission */}
+                {!paymentMessage && (
+                  <form onSubmit={handleManualSubmit} className="space-y-4 border-t border-neutral-200 pt-4">
+                    <div>
+                      <label className="block text-sm font-bold text-[#101010]">
+                        1. Upload Receipt Screenshot <span className="text-[#D94A65]">*</span>
+                      </label>
+                      <input
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={handleProofUpload}
+                        className="mt-1.5 block w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                      />
+                      {uploadingProof && (
+                        <p className="mt-1 text-xs font-semibold text-[#800020]">
+                          Uploading screenshot...
+                        </p>
+                      )}
+                      {manualProofUrl && (
+                        <img
+                          src={manualProofUrl}
+                          alt="Uploaded Receipt Preview"
+                          className="mt-2 h-32 rounded-xl border border-neutral-200 bg-white object-contain"
+                        />
+                      )}
+                    </div>
+
+                    <div>
+                      <label className="block text-sm font-bold text-[#101010]">
+                        2. Reference Number
+                      </label>
+                      <input
+                        type="text"
+                        value={manualRef}
+                        onChange={(e) => setManualRef(e.target.value)}
+                        placeholder="Enter GCash / MariBank Reference Number"
+                        className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#800020]"
+                      />
+                    </div>
+
+                    <button
+                      type="submit"
+                      disabled={manualSubmitting || uploadingProof}
+                      className="btn-primary rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50"
                     >
-                      Continue to Payment Gateway →
-                    </a>
-                  )}
-                  {createdOrder.payment.isSandbox && !paymentMessage && (
+                      {manualSubmitting
+                        ? 'Submitting Proof...'
+                        : 'Submit Receipt & Reference for Admin Review'}
+                    </button>
+                  </form>
+                )}
+
+                {createdOrder.payment.isSandbox && !paymentMessage && (
+                  <div className="border-t border-neutral-200 pt-3">
                     <button
                       type="button"
                       onClick={handleSandboxVerify}
                       disabled={submitting}
-                      className="btn-primary rounded-xl px-5 py-3 text-sm font-bold"
+                      className="text-xs font-semibold text-neutral-500 underline hover:text-[#800020]"
                     >
                       {submitting
                         ? 'Verifying...'
-                        : 'Simulate Verified Payment Webhook (Dev Sandbox)'}
+                        : 'Dev Test Only: Simulate Instant Gateway Webhook'}
                     </button>
-                  )}
-                </div>
+                  </div>
+                )}
               </div>
             )}
 
@@ -402,15 +530,15 @@ export default function CheckoutPage() {
                         )}
                         <span className="mt-2 text-sm font-bold text-[#101010]">
                           {method === 'QRPH'
-                            ? 'QR Ph (MariBank)'
+                            ? 'MariBank (QR Ph)'
                             : method === 'GCASH'
                               ? 'GCash'
                               : 'Manual Payment'}
                         </span>
                         <span className="mt-0.5 text-[11px] text-neutral-500">
                           {method === 'MANUAL'
-                            ? 'Admin-verified reference'
-                            : 'Gateway verified'}
+                            ? 'Reference & screenshot'
+                            : 'Scan QR & upload receipt'}
                         </span>
                       </button>
                     );
