@@ -254,12 +254,15 @@ export function OrdersScreen({
               </Text>
             ))}
 
-            {selected.payments[0]?.status === 'AWAITING_REVIEW' && (
+            {(selected.payments[0]?.manualRef ||
+              selected.payments[0]?.manualProofUrl ||
+              selected.payments[0]?.status === 'AWAITING_REVIEW') && (
               <View style={styles.manualBox}>
                 <Text style={{ fontWeight: '800', marginBottom: 8 }}>
-                  Manual Ref: {selected.payments[0].manualRef || 'Screenshot'}
+                  Manual Ref: {selected.payments[0]?.manualRef || 'Screenshot'} (
+                  {selected.payments[0]?.status})
                 </Text>
-                {selected.payments[0].manualProofUrl && (
+                {selected.payments[0]?.manualProofUrl && (
                   <Image
                     source={{ uri: selected.payments[0].manualProofUrl }}
                     style={{
@@ -272,23 +275,25 @@ export function OrdersScreen({
                     resizeMode="contain"
                   />
                 )}
-                <View style={{ flexDirection: 'row', gap: 10 }}>
-                  <TouchableOpacity
-                    style={[styles.actionBtn, { backgroundColor: '#047857', flex: 1 }]}
-                    onPress={() => verifyManual(selected, true)}
-                  >
-                    <Text style={styles.actionText}>Approve PAID</Text>
-                  </TouchableOpacity>
-                  <TouchableOpacity
-                    style={[
-                      styles.actionBtn,
-                      { backgroundColor: BRAND_COLORS.accentRed, flex: 1 },
-                    ]}
-                    onPress={() => verifyManual(selected, false)}
-                  >
-                    <Text style={styles.actionText}>Reject</Text>
-                  </TouchableOpacity>
-                </View>
+                {selected.payments[0]?.status === 'AWAITING_REVIEW' && (
+                  <View style={{ flexDirection: 'row', gap: 10 }}>
+                    <TouchableOpacity
+                      style={[styles.actionBtn, { backgroundColor: '#047857', flex: 1 }]}
+                      onPress={() => verifyManual(selected, true)}
+                    >
+                      <Text style={styles.actionText}>Approve PAID</Text>
+                    </TouchableOpacity>
+                    <TouchableOpacity
+                      style={[
+                        styles.actionBtn,
+                        { backgroundColor: BRAND_COLORS.accentRed, flex: 1 },
+                      ]}
+                      onPress={() => verifyManual(selected, false)}
+                    >
+                      <Text style={styles.actionText}>Reject</Text>
+                    </TouchableOpacity>
+                  </View>
+                )}
               </View>
             )}
 

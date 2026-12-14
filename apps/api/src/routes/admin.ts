@@ -22,27 +22,13 @@ import { requireAdmin } from '../middleware/auth';
 const router = Router();
 router.use(requireAdmin);
 
-const uploadsDir = path.resolve(process.cwd(), 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
-const storage = multer.diskStorage({
-  destination: (_req, _file, cb) => cb(null, uploadsDir),
-  filename: (_req, file, cb) => {
-    const ext = path.extname(file.originalname).toLowerCase();
-    const safeName = `${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`;
-    cb(null, safeName);
-  },
-});
-
 const upload = multer({
-  storage,
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowed.includes(file.mimetype)) {
-      cb(new Error('Only JPG, PNG, and WebP images up to 5MB are allowed.'));
+      cb(new Error('Only JPG, PNG, and WebP images up to 2MB are allowed.'));
       return;
     }
     cb(null, true);
@@ -53,16 +39,15 @@ router.post('/upload', upload.single('image'), async (req, res) => {
   if (!req.file) {
     return res.status(400).json({ error: 'No image file provided' });
   }
-  const publicBase = process.env.PUBLIC_API_URL || 'http://localhost:4000';
-  const url = `${publicBase}/uploads/${req.file.filename}`;
+  const url = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
   await recordAuditLog({
     adminId: req.admin!.id,
     action: 'UPLOAD_IMAGE',
     entityType: 'Media',
-    details: { filename: req.file.filename, size: req.file.size },
+    details: { filename: req.file.originalname, size: req.file.size },
     ipAddress: req.ip,
   });
-  return res.status(201).json({ url, filename: req.file.filename });
+  return res.status(201).json({ url, filename: req.file.originalname });
 });
 
 router.get('/overview', async (_req, res) => {

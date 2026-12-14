@@ -48,7 +48,7 @@ app.use('/api/webhooks/paymongo', express.raw({ type: 'application/json' }), (re
   next();
 });
 
-app.use(express.json({ limit: '2mb' }));
+app.use(express.json({ limit: '5mb' }));
 app.use('/uploads', express.static(path.resolve(process.cwd(), 'uploads')));
 
 app.get('/api/health', (_req, res) => {

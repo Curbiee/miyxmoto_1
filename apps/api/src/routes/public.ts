@@ -18,24 +18,13 @@ import { publicOrderRateLimiter } from '../middleware/auth';
 
 const router = Router();
 
-const uploadsDir = path.resolve(process.cwd(), 'uploads');
-if (!fs.existsSync(uploadsDir)) {
-  fs.mkdirSync(uploadsDir, { recursive: true });
-}
-
 const proofUpload = multer({
-  storage: multer.diskStorage({
-    destination: (_req, _file, cb) => cb(null, uploadsDir),
-    filename: (_req, file, cb) => {
-      const ext = path.extname(file.originalname).toLowerCase();
-      cb(null, `proof-${Date.now()}-${Math.random().toString(36).slice(2, 8)}${ext}`);
-    },
-  }),
-  limits: { fileSize: 5 * 1024 * 1024 },
+  storage: multer.memoryStorage(),
+  limits: { fileSize: 2 * 1024 * 1024 },
   fileFilter: (_req, file, cb) => {
     const allowed = ['image/jpeg', 'image/png', 'image/webp'];
     if (!allowed.includes(file.mimetype)) {
-      cb(new Error('Only JPG, PNG, and WebP screenshots up to 5MB are allowed.'));
+      cb(new Error('Only JPG, PNG, and WebP screenshots up to 2MB are allowed.'));
       return;
     }
     cb(null, true);
@@ -455,10 +444,10 @@ router.post(
     if (!req.file) {
       return res.status(400).json({ error: 'Please select a receipt screenshot image.' });
     }
-    const publicBase = process.env.PUBLIC_API_URL || 'http://localhost:4000';
+    const dataUrl = `data:${req.file.mimetype};base64,${req.file.buffer.toString('base64')}`;
     return res.status(201).json({
-      url: `${publicBase}/uploads/${req.file.filename}`,
-      filename: req.file.filename,
+      url: dataUrl,
+      filename: req.file.originalname,
     });
   },
 );

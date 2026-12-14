@@ -341,45 +341,51 @@ export default function AdminOrdersPage() {
                   </div>
                 </div>
 
-                {/* Manual Payment Review */}
-                {selected.payments[0]?.status === 'AWAITING_REVIEW' && (
+                {/* Payment Proof & Screenshot (visible whenever uploaded) */}
+                {(selected.payments[0]?.manualRef ||
+                  selected.payments[0]?.manualProofUrl ||
+                  selected.payments[0]?.status === 'AWAITING_REVIEW') && (
                   <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
                     <div className="text-xs font-bold text-amber-900">
-                      Payment Proof Submitted • Ref: {selected.payments[0].manualRef || 'N/A'}
+                      Payment Proof • Ref: {selected.payments[0]?.manualRef || 'N/A'} (
+                      {selected.payments[0]?.status})
                     </div>
-                    {selected.payments[0].manualProofUrl && (
-                      <a
-                        href={selected.payments[0].manualProofUrl}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="mt-3 block w-fit"
-                      >
+                    {selected.payments[0]?.manualProofUrl && (
+                      <div className="mt-3">
                         <img
                           src={selected.payments[0].manualProofUrl}
                           alt="Customer Payment Receipt"
-                          className="max-h-56 rounded-lg border border-amber-300 bg-white object-contain"
+                          className="max-h-64 rounded-lg border border-amber-300 bg-white object-contain"
                         />
-                        <span className="mt-1 block text-[11px] font-semibold text-[#800020] underline">
-                          Open Full Receipt Image ↗
-                        </span>
-                      </a>
+                        <a
+                          href={selected.payments[0].manualProofUrl}
+                          download={`receipt-${selected.orderRef}.png`}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="mt-1.5 inline-block text-[11px] font-semibold text-[#800020] underline"
+                        >
+                          Open / Download Receipt ↗
+                        </a>
+                      </div>
                     )}
-                    <div className="mt-3 flex gap-2">
-                      <button
-                        type="button"
-                        onClick={() => handleVerifyManual(true)}
-                        className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white"
-                      >
-                        Approve &amp; Mark PAID
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleVerifyManual(false)}
-                        className="rounded-lg bg-[#D94A65] px-3 py-1.5 text-xs font-bold text-white"
-                      >
-                        Reject
-                      </button>
-                    </div>
+                    {selected.payments[0]?.status === 'AWAITING_REVIEW' && (
+                      <div className="mt-3 flex gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleVerifyManual(true)}
+                          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          Approve &amp; Mark PAID
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleVerifyManual(false)}
+                          className="rounded-lg bg-[#D94A65] px-3 py-1.5 text-xs font-bold text-white"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    )}
                   </div>
                 )}
 
