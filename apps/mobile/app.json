@@ -21,7 +21,7 @@
       "expo-notifications"
     ],
     "extra": {
-      "apiUrl": "http://10.0.2.2:4000"
+      "apiUrl": "https://miyxmoto-api.onrender.com"
     }
   }
 }
