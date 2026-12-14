@@ -21,6 +21,8 @@ import {
   ProductDTO,
 } from '@miyxmoto/shared';
 import { mobileFetch } from '../lib/api';
+import { StatusPill } from '../components/StatusPill';
+import { MOBILE_THEME, sharedStyles } from '../theme';
 
 export function CatalogScreen() {
   const [tab, setTab] = useState<'products' | 'categories'>('products');
@@ -155,8 +157,8 @@ export function CatalogScreen() {
   return (
     <View style={styles.container}>
       {syncMsg && (
-        <View style={styles.banner}>
-          <Text style={styles.bannerText}>{syncMsg}</Text>
+        <View style={[sharedStyles.banner, { backgroundColor: '#D1FAE5' }]}>
+          <Text style={sharedStyles.bannerText}>{syncMsg}</Text>
         </View>
       )}
 
@@ -197,7 +199,8 @@ export function CatalogScreen() {
                   <Switch
                     value={p.isActive}
                     onValueChange={() => toggleProductActive(p)}
-                    trackColor={{ true: BRAND_COLORS.primaryMaroon }}
+                    trackColor={{ true: BRAND_COLORS.primaryMaroon, false: '#D4D4D8' }}
+                    thumbColor={BRAND_COLORS.white}
                   />
                 </View>
 
@@ -223,7 +226,8 @@ export function CatalogScreen() {
                   <Switch
                     value={c.isActive}
                     onValueChange={() => toggleCategoryActive(c)}
-                    trackColor={{ true: BRAND_COLORS.primaryMaroon }}
+                    trackColor={{ true: BRAND_COLORS.primaryMaroon, false: '#D4D4D8' }}
+                    thumbColor={BRAND_COLORS.white}
                   />
                 </View>
               </View>
@@ -247,11 +251,12 @@ export function CatalogScreen() {
             <View style={{ marginTop: 16 }}>
               {builderProduct.customFields.map((f) => (
                 <View key={f.id} style={styles.fieldRow}>
-                  <View>
+                  <View style={{ flex: 1, paddingRight: 8 }}>
                     <Text style={{ fontWeight: '800', fontSize: 14 }}>{f.label}</Text>
-                    <Text style={{ fontSize: 12, color: '#666' }}>
-                      {f.fieldType} • {f.isRequired ? 'Required' : 'Optional'}
-                    </Text>
+                    <View style={{ flexDirection: 'row', alignItems: 'center', gap: 6, marginTop: 3 }}>
+                      <Text style={{ fontSize: 12, color: MOBILE_THEME.muted }}>{f.fieldType}</Text>
+                      <StatusPill value={f.isRequired ? 'Required' : 'Optional'} />
+                    </View>
                   </View>
                   <TouchableOpacity
                     onPress={() => handleDeleteField(f)}
@@ -299,7 +304,8 @@ export function CatalogScreen() {
                 <Switch
                   value={newRequired}
                   onValueChange={setNewRequired}
-                  trackColor={{ true: BRAND_COLORS.primaryMaroon }}
+                  trackColor={{ true: BRAND_COLORS.primaryMaroon, false: '#D4D4D8' }}
+                  thumbColor={BRAND_COLORS.white}
                 />
               </View>
               <TouchableOpacity style={styles.addBtn} onPress={handleAddField}>
@@ -316,40 +322,25 @@ export function CatalogScreen() {
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  banner: {
-    backgroundColor: '#D1FAE5',
-    padding: 10,
-    marginHorizontal: 16,
-    marginTop: 10,
-    borderRadius: 10,
-  },
-  bannerText: { fontSize: 12, fontWeight: '700', color: '#065F46' },
+  container: sharedStyles.screen,
   segmentRow: { flexDirection: 'row', gap: 10, padding: 16, paddingBottom: 4 },
   segBtn: {
     flex: 1,
-    minHeight: 44,
+    minHeight: 46,
     borderRadius: 12,
-    backgroundColor: '#FFF',
+    backgroundColor: MOBILE_THEME.surface,
     alignItems: 'center',
     justifyContent: 'center',
     borderWidth: 1,
-    borderColor: '#E5E5E5',
+    borderColor: MOBILE_THEME.border,
   },
   segActive: { backgroundColor: BRAND_COLORS.primaryMaroon, borderColor: BRAND_COLORS.primaryMaroon },
-  segText: { fontWeight: '700', color: '#444' },
-  segTextActive: { color: '#FFF' },
-  card: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-  },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 15, fontWeight: '800', color: '#101010' },
-  sub: { fontSize: 12, color: '#666', marginTop: 2 },
+  segText: { fontWeight: '800', color: MOBILE_THEME.muted },
+  segTextActive: { color: MOBILE_THEME.surface },
+  card: sharedStyles.card,
+  rowBetween: sharedStyles.rowBetween,
+  title: sharedStyles.title,
+  sub: sharedStyles.sub,
   fieldBtn: {
     marginTop: 12,
     backgroundColor: '#FDE8EC',
@@ -379,11 +370,7 @@ const styles = StyleSheet.create({
     borderColor: '#E5E5E5',
   },
   input: {
-    borderWidth: 1,
-    borderColor: '#DDD',
-    borderRadius: 10,
-    paddingHorizontal: 12,
-    minHeight: 44,
+    ...sharedStyles.input,
     marginBottom: 10,
   },
   typeRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
@@ -395,10 +382,7 @@ const styles = StyleSheet.create({
   },
   typeChipActive: { backgroundColor: BRAND_COLORS.primaryMaroon },
   addBtn: {
-    backgroundColor: BRAND_COLORS.primaryMaroon,
-    borderRadius: 12,
+    ...sharedStyles.primaryButton,
     minHeight: 46,
-    alignItems: 'center',
-    justifyContent: 'center',
   },
 });

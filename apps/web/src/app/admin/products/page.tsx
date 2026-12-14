@@ -277,24 +277,28 @@ export default function AdminProductsPage() {
         </div>
       )}
 
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 xl:grid-cols-12 xl:gap-6">
         {/* Product Create / Edit Form */}
         <form
           onSubmit={handleSaveProduct}
-          className="h-fit space-y-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm lg:col-span-5"
+          className="card h-fit space-y-4 p-4 sm:p-5 xl:col-span-5"
         >
-          <h2 className="text-base font-extrabold text-[#101010]">
-            {editingProduct ? `Edit: ${editingProduct.name}` : 'Add New Product'}
-          </h2>
+          <div className="border-b border-neutral-100 pb-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#800020]">Catalog</p>
+            <h2 className="mt-1 text-base font-extrabold text-[#101010] sm:text-lg">
+              {editingProduct ? `Edit: ${editingProduct.name}` : 'Add New Product'}
+            </h2>
+            <p className="mt-1 text-xs text-neutral-500">Create products and manage variations for checkout.</p>
+          </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Category
             </label>
             <select
               value={categoryId}
               onChange={(e) => setCategoryId(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm"
+              className="field mt-1.5 w-full bg-white text-sm"
             >
               {categories.map((c) => (
                 <option key={c.id} value={c.id}>
@@ -305,7 +309,7 @@ export default function AdminProductsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Product Name
             </label>
             <input
@@ -313,37 +317,39 @@ export default function AdminProductsPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+              className="field mt-1.5 w-full text-sm"
+              placeholder="e.g. Mobile Legends Diamonds"
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Description
             </label>
             <textarea
-              rows={3}
+              rows={4}
               required
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+              className="field mt-1.5 w-full text-sm"
+              placeholder="Describe what the customer is buying..."
             />
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Product Image (URL or Upload)
             </label>
-            <div className="mt-1 flex gap-2">
+            <div className="mt-1.5 flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
                 value={imageUrl}
                 onChange={(e) => setImageUrl(e.target.value)}
                 placeholder="https://... or upload"
-                className="flex-1 rounded-xl border border-neutral-300 px-3 py-2 text-xs"
+                className="field min-w-0 flex-1 text-sm"
               />
-              <label className="cursor-pointer rounded-xl bg-neutral-100 px-3 py-2 text-xs font-bold hover:bg-neutral-200">
-                Upload
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl bg-neutral-100 px-4 py-2 text-sm font-semibold text-neutral-800 ring-1 ring-neutral-200 hover:bg-neutral-200">
+                Upload Image
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
@@ -352,12 +358,18 @@ export default function AdminProductsPage() {
                 />
               </label>
             </div>
+            {imageUrl ? (
+              <div className="mt-2 flex items-center gap-3 rounded-xl border border-neutral-200 bg-neutral-50 p-2">
+                <img src={imageUrl} alt="Product preview" className="h-16 w-16 rounded-lg border border-neutral-200 bg-white object-cover" />
+                <p className="min-w-0 truncate text-xs text-neutral-500">{imageUrl}</p>
+              </div>
+            ) : null}
           </div>
 
           {/* Variations */}
           <div>
-            <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase text-neutral-500">
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+              <label className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                 Variations / Denominations (PHP)
               </label>
               <button
@@ -368,62 +380,75 @@ export default function AdminProductsPage() {
                     { name: '', pricePesos: '100', isAvailable: true },
                   ])
                 }
-                className="text-xs font-bold text-[#800020] hover:underline"
+                className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#800020]/20 bg-[#800020]/5 px-3 py-2 text-sm font-semibold text-[#800020] hover:bg-[#800020]/10"
               >
                 + Add Variation
               </button>
             </div>
             <div className="mt-2 space-y-2">
               {variations.map((v, idx) => (
-                <div key={idx} className="flex items-center gap-2">
-                  <input
-                    type="text"
-                    required
-                    value={v.name}
-                    onChange={(e) =>
-                      setVariations((prev) =>
-                        prev.map((item, i) =>
-                          i === idx ? { ...item, name: e.target.value } : item,
-                        ),
-                      )
-                    }
-                    placeholder="Variation name"
-                    className="flex-1 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs"
-                  />
-                  <input
-                    type="number"
-                    step="0.01"
-                    min="1"
-                    required
-                    value={v.pricePesos}
-                    onChange={(e) =>
-                      setVariations((prev) =>
-                        prev.map((item, i) =>
-                          i === idx ? { ...item, pricePesos: e.target.value } : item,
-                        ),
-                      )
-                    }
-                    placeholder="PHP"
-                    className="w-24 rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs"
-                  />
-                  {variations.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setVariations((prev) => prev.filter((_, i) => i !== idx))
-                      }
-                      className="text-xs font-bold text-[#D94A65]"
-                    >
-                      ✕
-                    </button>
-                  )}
+                <div key={idx} className="rounded-xl border border-neutral-200 bg-neutral-50/70 p-3">
+                  <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_140px_auto] sm:items-end">
+                    <div>
+                      <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-neutral-500">Name</label>
+                      <input
+                        type="text"
+                        required
+                        value={v.name}
+                        onChange={(e) =>
+                          setVariations((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, name: e.target.value } : item,
+                            ),
+                          )
+                        }
+                        placeholder="Variation name"
+                        className="field w-full bg-white text-sm"
+                      />
+                    </div>
+                    <div>
+                      <label className="mb-1 block text-[10px] font-bold uppercase tracking-wide text-neutral-500">Price (PHP)</label>
+                      <input
+                        type="number"
+                        step="0.01"
+                        min="1"
+                        required
+                        value={v.pricePesos}
+                        onChange={(e) =>
+                          setVariations((prev) =>
+                            prev.map((item, i) =>
+                              i === idx ? { ...item, pricePesos: e.target.value } : item,
+                            ),
+                          )
+                        }
+                        placeholder="0.00"
+                        className="field w-full bg-white text-sm"
+                      />
+                    </div>
+                    <div className="flex items-end">
+                      {variations.length > 1 ? (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setVariations((prev) => prev.filter((_, i) => i !== idx))
+                          }
+                          className="inline-flex min-h-[44px] w-full items-center justify-center rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm font-semibold text-[#D94A65] hover:bg-red-100 sm:w-auto"
+                          aria-label={`Remove variation ${idx + 1}`}
+                        >
+                          Remove
+                        </button>
+                      ) : (
+                        <div className="hidden min-h-[44px] sm:block" />
+                      )}
+                    </div>
+                  </div>
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="flex flex-wrap gap-4 text-xs font-semibold">
-            <label className="flex items-center gap-1.5">
+          <div className="grid gap-2 rounded-xl border border-neutral-200 bg-neutral-50/70 p-3 text-sm sm:grid-cols-3">
+            <label className="flex min-h-[44px] items-center gap-2 font-medium text-neutral-800">
               <input
                 type="checkbox"
                 checked={isAvailable}
@@ -431,7 +456,7 @@ export default function AdminProductsPage() {
               />
               In Stock
             </label>
-            <label className="flex items-center gap-1.5">
+            <label className="flex min-h-[44px] items-center gap-2 font-medium text-neutral-800">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -439,7 +464,7 @@ export default function AdminProductsPage() {
               />
               Active
             </label>
-            <label className="flex items-center gap-1.5">
+            <label className="flex min-h-[44px] items-center gap-2 font-medium text-neutral-800">
               <input
                 type="checkbox"
                 checked={isFeatured}
@@ -449,10 +474,10 @@ export default function AdminProductsPage() {
             </label>
           </div>
 
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="submit"
-              className="btn-primary flex-1 rounded-xl py-2.5 text-sm font-bold"
+              className="btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-4 py-3 text-sm font-bold"
             >
               {editingProduct ? 'Save Changes' : 'Create Product'}
             </button>
@@ -460,7 +485,7 @@ export default function AdminProductsPage() {
               <button
                 type="button"
                 onClick={resetProductForm}
-                className="rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-semibold"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
               >
                 Cancel
               </button>
@@ -469,240 +494,295 @@ export default function AdminProductsPage() {
         </form>
 
         {/* Product List + Dynamic Checkout Information Builder */}
-        <div className="space-y-6 lg:col-span-7">
+        <div className="space-y-5 xl:col-span-7">
           <div className="space-y-3">
-            {products.map((p) => (
-              <div
-                key={p.id}
-                className="flex flex-col justify-between gap-3 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm sm:flex-row sm:items-center"
-              >
-                <div>
-                  <div className="flex items-center gap-2">
-                    <span className="text-sm font-extrabold text-[#101010]">
-                      {p.name}
-                    </span>
-                    {!p.isActive && (
-                      <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[10px] font-bold">
-                        INACTIVE
-                      </span>
-                    )}
-                  </div>
-                  <div className="text-xs text-neutral-500">
-                    {p.category?.name} • {p.variations.length} variations •{' '}
-                    {p.customFields.length} checkout fields • From{' '}
-                    {formatPhpFromCentavos(p.basePriceCentavos)}
-                  </div>
-                </div>
-                <div className="flex flex-wrap gap-2">
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setBuilderProduct(p);
-                      setFields(p.customFields || []);
-                    }}
-                    className="rounded-lg bg-[#800020]/10 px-3 py-1.5 text-xs font-bold text-[#800020] hover:bg-[#800020] hover:text-white"
-                  >
-                    Checkout Fields
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setEditingProduct(p);
-                      setName(p.name);
-                      setCategoryId(p.categoryId);
-                      setDescription(p.description);
-                      setImageUrl(p.imageUrl || '');
-                      setIsAvailable(p.isAvailable);
-                      setIsActive(p.isActive);
-                      setIsFeatured(p.isFeatured);
-                      setVariations(
-                        p.variations.map((v) => ({
-                          id: v.id,
-                          name: v.name,
-                          pricePesos: (v.priceCentavos / 100).toFixed(2),
-                          isAvailable: v.isAvailable,
-                        })),
-                      );
-                    }}
-                    className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-bold"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => handleDeleteProduct(p)}
-                    className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-[#D94A65]"
-                  >
-                    Delete
-                  </button>
-                </div>
+            {products.length === 0 ? (
+              <div className="card border-dashed p-8 text-center text-sm text-neutral-500">
+                No products yet. Create your first product using the form.
               </div>
-            ))}
-          </div>
-
-          {/* Dynamic Checkout Information Builder */}
-          {builderProduct && (
-            <div className="rounded-2xl border-2 border-[#800020]/30 bg-white p-6 shadow-sm">
-              <div className="flex items-center justify-between border-b border-neutral-100 pb-3">
-                <div>
-                  <span className="text-[11px] font-bold uppercase text-[#800020]">
-                    Dynamic Checkout Information Builder
-                  </span>
-                  <h3 className="text-lg font-extrabold text-[#101010]">
-                    {builderProduct.name}
-                  </h3>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setBuilderProduct(null)}
-                  className="text-xs font-bold text-neutral-500 hover:text-[#101010]"
+            ) : (
+              products.map((p) => (
+                <div
+                  key={p.id}
+                  className="card p-4 sm:p-5"
                 >
-                  Close
-                </button>
-              </div>
-
-              {/* Existing Fields */}
-              <div className="mt-4 space-y-2">
-                {fields.map((f, idx) => (
-                  <div
-                    key={f.id}
-                    className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs"
-                  >
-                    <div>
-                      <span className="font-bold text-[#101010]">{f.label}</span>{' '}
-                      <span className="rounded bg-neutral-200 px-1.5 py-0.5 text-[10px]">
-                        {f.fieldType}
-                      </span>{' '}
-                      {f.isRequired && (
-                        <span className="font-bold text-[#D94A65]">Required</span>
-                      )}
-                      {!f.isActive && (
-                        <span className="ml-1 text-neutral-400">(Disabled)</span>
-                      )}
+                  <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="text-base font-extrabold text-[#101010]">
+                          {p.name}
+                        </span>
+                        {!p.isActive && (
+                          <span className="rounded-full bg-neutral-200 px-2.5 py-1 text-[10px] font-bold text-neutral-700">
+                            INACTIVE
+                          </span>
+                        )}
+                        {p.isFeatured && (
+                          <span className="rounded-full bg-[#800020]/10 px-2.5 py-1 text-[10px] font-bold text-[#800020]">
+                            FEATURED
+                          </span>
+                        )}
+                      </div>
+                      <div className="mt-1 text-xs leading-relaxed text-neutral-500">
+                        {p.category?.name || 'Uncategorized'} • {p.variations.length} variation{p.variations.length === 1 ? '' : 's'} • {p.customFields.length} checkout field{p.customFields.length === 1 ? '' : 's'}
+                      </div>
+                      <div className="mt-2 text-sm font-semibold text-[#101010]">
+                        From {formatPhpFromCentavos(p.basePriceCentavos)}
+                      </div>
                     </div>
-                    <div className="flex items-center gap-1.5">
+                    <div className="grid grid-cols-1 gap-2 sm:w-auto sm:grid-cols-3">
                       <button
                         type="button"
-                        onClick={() => moveField(idx, -1)}
-                        className="rounded border bg-white px-2 py-1 font-bold"
+                        onClick={() => {
+                          setBuilderProduct(p);
+                          setFields(p.customFields || []);
+                        }}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#800020]/10 px-3 py-2 text-sm font-bold text-[#800020] hover:bg-[#800020] hover:text-white"
                       >
-                        ↑
+                        Checkout Fields
                       </button>
                       <button
                         type="button"
-                        onClick={() => moveField(idx, 1)}
-                        className="rounded border bg-white px-2 py-1 font-bold"
+                        onClick={() => {
+                          setEditingProduct(p);
+                          setName(p.name);
+                          setCategoryId(p.categoryId);
+                          setDescription(p.description);
+                          setImageUrl(p.imageUrl || '');
+                          setIsAvailable(p.isAvailable);
+                          setIsActive(p.isActive);
+                          setIsFeatured(p.isFeatured);
+                          setVariations(
+                            p.variations.map((v) => ({
+                              id: v.id,
+                              name: v.name,
+                              pricePesos: (v.priceCentavos / 100).toFixed(2),
+                              isAvailable: v.isAvailable,
+                            })),
+                          );
+                          window.scrollTo({ top: 0, behavior: 'smooth' });
+                        }}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-bold text-neutral-800 hover:bg-neutral-50"
                       >
-                        ↓
+                        Edit
                       </button>
                       <button
                         type="button"
-                        onClick={() => toggleFieldActive(f)}
-                        className="rounded border bg-white px-2 py-1 font-semibold"
-                      >
-                        {f.isActive ? 'Disable' : 'Enable'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => deleteField(f)}
-                        className="rounded bg-red-50 px-2 py-1 font-bold text-[#D94A65]"
+                        onClick={() => handleDeleteProduct(p)}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-3 py-2 text-sm font-bold text-[#D94A65] hover:bg-red-100"
                       >
                         Delete
                       </button>
                     </div>
                   </div>
-                ))}
+                </div>
+              ))
+            )}
+          </div>
+
+          {/* Dynamic Checkout Information Builder */}
+          {builderProduct && (
+            <div className="card border-[#800020]/25 p-4 ring-1 ring-[#800020]/10 sm:p-6">
+              <div className="flex flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                  <span className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#800020]">
+                    Dynamic Checkout Information Builder
+                  </span>
+                  <h3 className="mt-1 text-lg font-extrabold text-[#101010]">
+                    {builderProduct.name}
+                  </h3>
+                  <p className="mt-1 text-xs text-neutral-500">Add the info customers must provide at checkout (no passwords/OTPs).</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setBuilderProduct(null)}
+                  className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+                >
+                  Close Builder
+                </button>
+              </div>
+
+              {/* Existing Fields */}
+              <div className="mt-4 space-y-2">
+                {fields.length === 0 ? (
+                  <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-4 text-sm text-neutral-500">
+                    No checkout fields yet. Add one below.
+                  </div>
+                ) : (
+                  fields.map((f, idx) => (
+                    <div
+                      key={f.id}
+                      className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 sm:p-4"
+                    >
+                      <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
+                        <div className="min-w-0">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="text-sm font-bold text-[#101010]">{f.label}</span>
+                            <span className="rounded-full bg-white px-2 py-0.5 text-[10px] font-bold uppercase tracking-wide text-neutral-600 ring-1 ring-neutral-200">
+                              {f.fieldType}
+                            </span>
+                            {f.isRequired && (
+                              <span className="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-bold text-[#D94A65] ring-1 ring-red-100">Required</span>
+                            )}
+                            {!f.isActive && (
+                              <span className="rounded-full bg-neutral-200 px-2 py-0.5 text-[10px] font-bold text-neutral-600">Disabled</span>
+                            )}
+                          </div>
+                          <p className="mt-1 text-xs text-neutral-500">Key: {f.fieldKey}{f.placeholder ? ` • Placeholder: ${f.placeholder}` : ''}</p>
+                        </div>
+                        <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap sm:justify-end">
+                          <button
+                            type="button"
+                            onClick={() => moveField(idx, -1)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+                          >
+                            Up
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => moveField(idx, 1)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+                          >
+                            Down
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => toggleFieldActive(f)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+                          >
+                            {f.isActive ? 'Disable' : 'Enable'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => deleteField(f)}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-[#D94A65] hover:bg-red-100"
+                          >
+                            Delete
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ))
+                )}
               </div>
 
               {/* Add Field Form */}
               <form
                 onSubmit={handleAddField}
-                className="mt-5 grid gap-3 rounded-xl border border-neutral-200 p-4 sm:grid-cols-2"
+                className="mt-5 grid gap-3 rounded-2xl border border-neutral-200 bg-white p-4 sm:grid-cols-2"
               >
-                <input
-                  type="text"
-                  required
-                  value={fieldLabel}
-                  onChange={(e) => setFieldLabel(e.target.value)}
-                  placeholder="Field Label (e.g. Player ID)"
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-xs"
-                />
-                <select
-                  value={fieldType}
-                  onChange={(e) => setFieldType(e.target.value as CustomFieldType)}
-                  className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold"
-                >
-                  {FIELD_TYPES.map((t) => (
-                    <option key={t} value={t}>
-                      {t}
-                    </option>
-                  ))}
-                </select>
-                <input
-                  type="text"
-                  value={fieldPlaceholder}
-                  onChange={(e) => setFieldPlaceholder(e.target.value)}
-                  placeholder="Placeholder"
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-xs"
-                />
-                <input
-                  type="text"
-                  value={fieldInstructions}
-                  onChange={(e) => setFieldInstructions(e.target.value)}
-                  placeholder="Helper instructions"
-                  className="rounded-lg border border-neutral-300 px-3 py-2 text-xs"
-                />
-                {(fieldType === 'dropdown' || fieldType === 'multiple_choice') && (
+                <div className="sm:col-span-2">
+                  <p className="text-sm font-bold text-[#101010]">Add a checkout field</p>
+                  <p className="mt-0.5 text-xs text-neutral-500">Use labels your customers understand (Player ID, Server, Email, etc.).</p>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Field Label</label>
                   <input
                     type="text"
-                    value={fieldOptionsCsv}
-                    onChange={(e) => setFieldOptionsCsv(e.target.value)}
-                    placeholder="Options (comma-separated, e.g. Asia, America, Europe)"
-                    className="rounded-lg border border-neutral-300 px-3 py-2 text-xs sm:col-span-2"
+                    required
+                    value={fieldLabel}
+                    onChange={(e) => setFieldLabel(e.target.value)}
+                    placeholder="e.g. Player ID"
+                    className="field w-full text-sm"
                   />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Field Type</label>
+                  <select
+                    value={fieldType}
+                    onChange={(e) => setFieldType(e.target.value as CustomFieldType)}
+                    className="field w-full bg-white text-sm font-semibold"
+                  >
+                    {FIELD_TYPES.map((t) => (
+                      <option key={t} value={t}>
+                        {t}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Placeholder</label>
+                  <input
+                    type="text"
+                    value={fieldPlaceholder}
+                    onChange={(e) => setFieldPlaceholder(e.target.value)}
+                    placeholder="Placeholder text"
+                    className="field w-full text-sm"
+                  />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Helper Instructions</label>
+                  <input
+                    type="text"
+                    value={fieldInstructions}
+                    onChange={(e) => setFieldInstructions(e.target.value)}
+                    placeholder="Optional instructions"
+                    className="field w-full text-sm"
+                  />
+                </div>
+                {(fieldType === 'dropdown' || fieldType === 'multiple_choice') && (
+                  <div className="sm:col-span-2">
+                    <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Options (comma-separated)</label>
+                    <input
+                      type="text"
+                      value={fieldOptionsCsv}
+                      onChange={(e) => setFieldOptionsCsv(e.target.value)}
+                      placeholder="Asia, America, Europe"
+                      className="field w-full text-sm"
+                    />
+                  </div>
                 )}
-                <div className="flex gap-2">
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Min Length</label>
                   <input
                     type="number"
                     value={fieldMinLen}
                     onChange={(e) => setFieldMinLen(e.target.value)}
-                    placeholder="Min length"
-                    className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-xs"
+                    placeholder="Optional"
+                    className="field w-full text-sm"
                   />
+                </div>
+                <div>
+                  <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Max Length</label>
                   <input
                     type="number"
                     value={fieldMaxLen}
                     onChange={(e) => setFieldMaxLen(e.target.value)}
-                    placeholder="Max length"
-                    className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-xs"
+                    placeholder="Optional"
+                    className="field w-full text-sm"
                   />
                 </div>
-                <label className="flex items-center gap-2 text-xs font-semibold">
+                <label className="flex min-h-[44px] items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm font-semibold text-neutral-800 sm:col-span-2">
                   <input
                     type="checkbox"
                     checked={fieldRequired}
                     onChange={(e) => setFieldRequired(e.target.checked)}
                   />
-                  Required at Checkout
+                  Required at checkout
                 </label>
                 <button
                   type="submit"
-                  className="btn-primary rounded-xl py-2 text-xs font-bold sm:col-span-2"
+                  className="btn-primary inline-flex min-h-[48px] items-center justify-center rounded-xl px-4 py-3 text-sm font-bold sm:col-span-2"
                 >
-                  + Add Checkout Field (No Passwords/OTPs Allowed)
+                  + Add Checkout Field
                 </button>
               </form>
 
               {/* Live Customer Preview */}
               <div className="mt-5 border-t border-neutral-100 pt-4">
-                <h4 className="mb-2 text-xs font-bold uppercase text-neutral-500">
-                  Live Customer Checkout Preview
-                </h4>
-                <DynamicFieldsRenderer
-                  fields={fields}
-                  values={previewValues}
-                  onChange={(k, v) => setPreviewValues((p) => ({ ...p, [k]: v }))}
-                />
+                <div className="mb-3 flex items-center justify-between gap-2">
+                  <h4 className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                    Live Customer Checkout Preview
+                  </h4>
+                  <span className="text-[11px] text-neutral-400">Preview only</span>
+                </div>
+                <div className="rounded-2xl border border-neutral-200 bg-neutral-50/60 p-4">
+                  <DynamicFieldsRenderer
+                    fields={fields}
+                    values={previewValues}
+                    onChange={(k, v) => setPreviewValues((p) => ({ ...p, [k]: v }))}
+                  />
+                </div>
               </div>
             </div>
           )}

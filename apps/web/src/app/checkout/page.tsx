@@ -10,8 +10,7 @@ import {
 } from '@miyxmoto/shared';
 import { apiFetch } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { PageShell } from '@/components/PageShell';
 import { DynamicFieldsRenderer } from '@/components/DynamicFieldsRenderer';
 
 interface StoreSettingsPublic {
@@ -193,11 +192,10 @@ export default function CheckoutPage() {
   const enabledMethods = settings?.enabledPaymentMethods || ['GCASH', 'QRPH', 'MANUAL'];
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
+    <PageShell title="Checkout" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
+      <div className="mx-auto w-full max-w-5xl">
         {createdOrder ? (
-          <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-10">
+          <div className="card p-5 sm:p-10">
             <div className="flex items-center gap-3 text-[#800020]">
               <CheckCircle2 className="h-7 w-7" />
               <span className="text-sm font-bold uppercase tracking-wider">
@@ -234,7 +232,7 @@ export default function CheckoutPage() {
                 </h2>
                 <a
                   href={createdOrder.payment.checkoutUrl}
-                  className="btn-primary mt-4 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
+                  className="btn-primary mt-4 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold sm:w-auto"
                 >
                   Continue to Payment Gateway →
                 </a>
@@ -255,7 +253,7 @@ export default function CheckoutPage() {
                 </div>
 
                 {/* Emphasized Exact Amount Banner */}
-                <div className="rounded-2xl bg-[#800020] p-4 text-center text-white shadow-sm">
+                <div className="rounded-2xl bg-[#800020] p-5 text-center text-white shadow-sm sm:p-6">
                   <span className="block text-xs font-bold uppercase tracking-wider text-pink-100">
                     Exact Amount to Send
                   </span>
@@ -269,7 +267,7 @@ export default function CheckoutPage() {
 
                 {/* Seller GCash Card */}
                 {createdOrder.order.paymentMethod === 'GCASH' && (
-                  <div className="rounded-2xl border border-[#800020]/20 bg-white p-5">
+                  <div className="rounded-2xl border border-[#800020]/20 bg-white p-4 sm:p-5">
                     <div className="grid items-center gap-4 sm:grid-cols-2">
                       <div>
                         <span className="text-xs font-bold uppercase text-[#800020]">
@@ -289,7 +287,7 @@ export default function CheckoutPage() {
                           <img
                             src={settings.gcashQrUrl}
                             alt="Seller GCash QR Code"
-                            className="h-48 w-48 rounded-xl border border-neutral-200 object-contain"
+                            className="h-40 w-40 rounded-xl border border-neutral-200 object-contain sm:h-48 sm:w-48"
                           />
                           <span className="mt-1 text-xs text-neutral-500">
                             Scan with GCash App
@@ -302,7 +300,7 @@ export default function CheckoutPage() {
 
                 {/* Seller MariBank Card */}
                 {createdOrder.order.paymentMethod === 'QRPH' && (
-                  <div className="rounded-2xl border border-[#800020]/20 bg-white p-5">
+                  <div className="rounded-2xl border border-[#800020]/20 bg-white p-4 sm:p-5">
                     <div className="grid items-center gap-4 sm:grid-cols-2">
                       <div>
                         <span className="text-xs font-bold uppercase text-[#800020]">
@@ -322,7 +320,7 @@ export default function CheckoutPage() {
                           <img
                             src={settings.maribankQrUrl}
                             alt="Seller MariBank QR Code"
-                            className="h-48 w-48 rounded-xl border border-neutral-200 object-contain"
+                            className="h-40 w-40 rounded-xl border border-neutral-200 object-contain sm:h-48 sm:w-48"
                           />
                           <span className="mt-1 text-xs text-neutral-500">
                             Scan with MariBank / QR Ph App
@@ -344,7 +342,7 @@ export default function CheckoutPage() {
                         type="file"
                         accept="image/jpeg,image/png,image/webp"
                         onChange={handleProofUpload}
-                        className="mt-1.5 block w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+                        className="mt-1.5 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-xs sm:text-sm"
                       />
                       {uploadingProof && (
                         <p className="mt-1 text-xs font-semibold text-[#800020]">
@@ -355,7 +353,7 @@ export default function CheckoutPage() {
                         <img
                           src={manualProofUrl}
                           alt="Uploaded Receipt Preview"
-                          className="mt-2 h-32 rounded-xl border border-neutral-200 bg-white object-contain"
+                          className="mt-2 h-32 w-full max-w-xs rounded-xl border border-neutral-200 bg-white object-contain"
                         />
                       )}
                     </div>
@@ -369,14 +367,14 @@ export default function CheckoutPage() {
                         value={manualRef}
                         onChange={(e) => setManualRef(e.target.value)}
                         placeholder="Enter GCash / MariBank Reference Number"
-                        className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm outline-none focus:border-[#800020]"
+                        className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm outline-none focus:border-[#800020]"
                       />
                     </div>
 
                     <button
                       type="submit"
                       disabled={manualSubmitting || uploadingProof}
-                      className="btn-primary rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50"
+                      className="btn-primary flex min-h-12 w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50 sm:w-auto"
                     >
                       {manualSubmitting
                         ? 'Submitting Proof...'
@@ -391,7 +389,7 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={handleSandboxVerify}
                       disabled={submitting}
-                      className="text-xs font-semibold text-neutral-500 underline hover:text-[#800020]"
+                      className="min-h-11 text-xs font-semibold text-neutral-500 underline hover:text-[#800020]"
                     >
                       {submitting
                         ? 'Verifying...'
@@ -402,18 +400,18 @@ export default function CheckoutPage() {
               </div>
             )}
 
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-8 grid gap-3 sm:flex sm:flex-wrap">
               <Link
                 href={`/orders?ref=${encodeURIComponent(
                   createdOrder.order.orderRef,
                 )}&email=${encodeURIComponent(customerEmail)}`}
-                className="rounded-xl bg-[#101010] px-5 py-3 text-sm font-bold text-white hover:bg-[#800020]"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl bg-[#101010] px-5 py-3 text-sm font-bold text-white hover:bg-[#800020] sm:w-auto"
               >
                 Track Order Status →
               </Link>
               <Link
                 href="/products"
-                className="rounded-xl border border-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100"
+                className="inline-flex min-h-11 w-full items-center justify-center rounded-xl border border-neutral-300 px-5 py-3 text-sm font-semibold text-neutral-700 hover:bg-neutral-100 sm:w-auto"
               >
                 Continue Shopping
               </Link>
@@ -422,7 +420,7 @@ export default function CheckoutPage() {
         ) : (
           <form onSubmit={handleCheckout} className="grid gap-8 lg:grid-cols-12">
             <div className="space-y-6 lg:col-span-7">
-              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6">
                 <h1 className="text-2xl font-extrabold text-[#101010]">Guest Checkout</h1>
                 <p className="mt-1 text-xs text-neutral-500">
                   No account required. Keep your email accurate for order tracking and receipts.
@@ -445,7 +443,7 @@ export default function CheckoutPage() {
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder="Juan Dela Cruz"
-                      className="mt-1 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#800020]"
+                      className="mt-1 w-full rounded-xl border border-neutral-300 px-3.5 py-3 text-sm outline-none focus:border-[#800020]"
                     />
                   </div>
                   <div className="grid gap-4 sm:grid-cols-2">
@@ -459,7 +457,7 @@ export default function CheckoutPage() {
                         value={customerEmail}
                         onChange={(e) => setCustomerEmail(e.target.value)}
                         placeholder="juan@example.com"
-                        className="mt-1 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#800020]"
+                        className="mt-1 w-full rounded-xl border border-neutral-300 px-3.5 py-3 text-sm outline-none focus:border-[#800020]"
                       />
                     </div>
                     <div>
@@ -471,7 +469,7 @@ export default function CheckoutPage() {
                         value={customerPhone}
                         onChange={(e) => setCustomerPhone(e.target.value)}
                         placeholder="0917 000 0000"
-                        className="mt-1 w-full rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#800020]"
+                        className="mt-1 w-full rounded-xl border border-neutral-300 px-3.5 py-3 text-sm outline-none focus:border-[#800020]"
                       />
                     </div>
                   </div>
@@ -479,7 +477,7 @@ export default function CheckoutPage() {
               </div>
 
               {/* Product-Specific Dynamic Fields Review */}
-              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6">
                 <h2 className="text-lg font-extrabold text-[#101010]">
                   Product-Specific Information
                 </h2>
@@ -516,7 +514,7 @@ export default function CheckoutPage() {
               </div>
 
               {/* Payment Method */}
-              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6">
                 <h2 className="text-lg font-extrabold text-[#101010]">
                   Select Payment Method
                 </h2>
@@ -528,7 +526,7 @@ export default function CheckoutPage() {
                         key={method}
                         type="button"
                         onClick={() => setPaymentMethod(method)}
-                        className={`flex flex-col items-start rounded-2xl border p-4 text-left transition ${
+                        className={`flex min-h-[92px] w-full flex-col items-start rounded-2xl border p-4 text-left transition ${
                           selected
                             ? 'border-[#800020] bg-[#800020]/5 ring-2 ring-[#800020]/20'
                             : 'border-neutral-200 hover:border-[#800020]/40'
@@ -562,7 +560,7 @@ export default function CheckoutPage() {
 
             {/* Right Summary */}
             <div className="lg:col-span-5">
-              <div className="sticky top-24 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
                 <h2 className="text-lg font-extrabold text-[#101010]">Order Review</h2>
                 <div className="mt-4 space-y-3 border-b border-neutral-100 pb-4 text-sm">
                   {items.map((item) => (
@@ -597,8 +595,7 @@ export default function CheckoutPage() {
             </div>
           </form>
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </PageShell>
   );
 }

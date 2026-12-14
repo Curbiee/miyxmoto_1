@@ -12,7 +12,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#800020]/40 hover:shadow-md"
+      className="group flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#800020]/40 hover:shadow-md active:scale-[0.99]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#4A0018] via-[#800020] to-[#101010]">
         {product.imageUrl ? (
@@ -43,7 +43,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-4">
+      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#800020]">
             {product.category?.name}
@@ -51,7 +51,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           <h3 className="mt-1 line-clamp-2 text-base font-bold text-[#101010] group-hover:text-[#800020]">
             {product.name}
           </h3>
-          <p className="mt-1.5 line-clamp-2 text-xs text-neutral-600">
+          <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-600">
             {product.description}
           </p>
         </div>

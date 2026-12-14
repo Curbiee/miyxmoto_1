@@ -127,88 +127,93 @@ export default function AdminSettingsPage() {
 
   return (
     <AdminShell title="Store Settings & Audit Logs">
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 xl:grid-cols-12 xl:gap-6">
         <form
           onSubmit={handleSave}
-          className="space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm lg:col-span-6"
+          className="card space-y-5 p-4 sm:p-6 xl:col-span-7"
         >
-          <h2 className="text-base font-extrabold text-[#101010]">
-            Store Configuration (PHP • Asia/Manila)
-          </h2>
+          <div className="border-b border-neutral-100 pb-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#800020]">Configuration</p>
+            <h2 className="mt-1 text-base font-extrabold text-[#101010] sm:text-lg">
+              Store Settings (PHP · Asia/Manila)
+            </h2>
+            <p className="mt-1 text-sm text-neutral-600">Update storefront details, payment instructions, and maintenance mode.</p>
+          </div>
           {savedMsg && (
-            <div className="rounded-xl bg-emerald-50 p-3 text-xs font-bold text-emerald-800">
+            <div className="rounded-xl border border-emerald-200 bg-emerald-50 p-3 text-sm font-semibold text-emerald-800">
               {savedMsg}
             </div>
           )}
 
-          <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
-              Store Name
-            </label>
-            <input
-              type="text"
-              value={storeName}
-              onChange={(e) => setStoreName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
-            />
-          </div>
+          <div className="grid gap-4 sm:grid-cols-2">
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                Store Name
+              </label>
+              <input
+                type="text"
+                value={storeName}
+                onChange={(e) => setStoreName(e.target.value)}
+                className="field mt-1.5 w-full text-sm"
+              />
+            </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
-              Tagline
-            </label>
-            <input
-              type="text"
-              value={tagline}
-              onChange={(e) => setTagline(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
-            />
-          </div>
+            <div className="sm:col-span-2">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                Tagline
+              </label>
+              <input
+                type="text"
+                value={tagline}
+                onChange={(e) => setTagline(e.target.value)}
+                className="field mt-1.5 w-full text-sm"
+              />
+            </div>
 
-          <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="block text-xs font-bold uppercase text-neutral-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                 Contact Email
               </label>
               <input
                 type="email"
                 value={contactEmail}
                 onChange={(e) => setContactEmail(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+                className="field mt-1.5 w-full text-sm"
               />
             </div>
             <div>
-              <label className="block text-xs font-bold uppercase text-neutral-500">
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                 Contact Phone
               </label>
               <input
                 type="text"
                 value={contactPhone}
                 onChange={(e) => setContactPhone(e.target.value)}
-                className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+                className="field mt-1.5 w-full text-sm"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Announcement Banner
             </label>
             <input
               type="text"
               value={announcementText}
               onChange={(e) => setAnnouncementText(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+              className="field mt-1.5 w-full text-sm"
+              placeholder="Optional message shown to customers"
             />
           </div>
 
-          <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+          <div className="rounded-2xl border border-neutral-200 bg-neutral-50/70 p-4">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Enabled Payment Methods
             </label>
-            <div className="mt-2 flex flex-wrap gap-3">
+            <div className="mt-3 grid gap-2 sm:grid-cols-3">
               {PAYMENT_METHODS.map((m) => (
-                <label key={m} className="flex items-center gap-1.5 text-xs font-semibold">
+                <label key={m} className="flex min-h-[44px] items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 py-2 text-sm font-semibold text-neutral-800">
                   <input
                     type="checkbox"
                     checked={enabledPaymentMethods.includes(m)}
@@ -221,47 +226,57 @@ export default function AdminSettingsPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Manual Payment Instructions
             </label>
             <textarea
-              rows={2}
+              rows={3}
               value={manualPaymentInstructions}
               onChange={(e) => setManualPaymentInstructions(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+              className="field mt-1.5 w-full text-sm"
+              placeholder="Instructions customers see for manual payment"
             />
           </div>
 
           {/* Seller GCash Details */}
-          <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-            <h3 className="text-xs font-extrabold uppercase text-[#800020]">
-              Seller GCash Details (Shown to Buyers at Checkout)
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                value={gcashAccountName}
-                onChange={(e) => setGcashAccountName(e.target.value)}
-                placeholder="GCash Account Name"
-                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
-              />
-              <input
-                type="text"
-                value={gcashAccountNumber}
-                onChange={(e) => setGcashAccountNumber(e.target.value)}
-                placeholder="GCash Number (09XX...)"
-                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
-              />
+          <div className="space-y-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+            <div>
+              <h3 className="text-sm font-extrabold text-[#800020]">
+                Seller GCash Details
+              </h3>
+              <p className="mt-0.5 text-xs text-neutral-500">Shown to buyers at checkout when GCash/manual is used.</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Account Name</label>
+                <input
+                  type="text"
+                  value={gcashAccountName}
+                  onChange={(e) => setGcashAccountName(e.target.value)}
+                  placeholder="GCash Account Name"
+                  className="field w-full bg-white text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Account Number</label>
+                <input
+                  type="text"
+                  value={gcashAccountNumber}
+                  onChange={(e) => setGcashAccountNumber(e.target.value)}
+                  placeholder="09XX..."
+                  className="field w-full bg-white text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
                 value={gcashQrUrl}
                 onChange={(e) => setGcashQrUrl(e.target.value)}
                 placeholder="GCash QR Image URL (or upload)"
-                className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+                className="field min-w-0 flex-1 bg-white text-sm"
               />
-              <label className="cursor-pointer rounded-lg bg-white px-3 py-2 text-xs font-bold ring-1 ring-neutral-300 hover:bg-neutral-100">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-100">
                 Upload QR
                 <input
                   type="file"
@@ -272,44 +287,56 @@ export default function AdminSettingsPage() {
               </label>
             </div>
             {gcashQrUrl && (
-              <img
-                src={gcashQrUrl}
-                alt="GCash QR Preview"
-                className="h-28 w-28 rounded-lg border object-contain bg-white"
-              />
+              <div className="rounded-xl border border-neutral-200 bg-white p-3">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-neutral-500">GCash QR Preview</p>
+                <img
+                  src={gcashQrUrl}
+                  alt="GCash QR Preview"
+                  className="h-40 w-40 max-w-full rounded-lg border border-neutral-200 bg-white object-contain p-1"
+                />
+              </div>
             )}
           </div>
 
           {/* Seller MariBank Details */}
-          <div className="space-y-3 rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-            <h3 className="text-xs font-extrabold uppercase text-[#800020]">
-              Seller MariBank / QR Ph Details (Shown to Buyers at Checkout)
-            </h3>
-            <div className="grid gap-3 sm:grid-cols-2">
-              <input
-                type="text"
-                value={maribankAccountName}
-                onChange={(e) => setMaribankAccountName(e.target.value)}
-                placeholder="MariBank Account Name"
-                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
-              />
-              <input
-                type="text"
-                value={maribankAccountNumber}
-                onChange={(e) => setMaribankAccountNumber(e.target.value)}
-                placeholder="MariBank Account / Mobile Number"
-                className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
-              />
+          <div className="space-y-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-4">
+            <div>
+              <h3 className="text-sm font-extrabold text-[#800020]">
+                Seller MariBank / QR Ph Details
+              </h3>
+              <p className="mt-0.5 text-xs text-neutral-500">Shown to buyers at checkout when QR Ph/manual is used.</p>
             </div>
-            <div className="flex items-center gap-2">
+            <div className="grid gap-3 sm:grid-cols-2">
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Account Name</label>
+                <input
+                  type="text"
+                  value={maribankAccountName}
+                  onChange={(e) => setMaribankAccountName(e.target.value)}
+                  placeholder="MariBank Account Name"
+                  className="field w-full bg-white text-sm"
+                />
+              </div>
+              <div>
+                <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Account / Mobile Number</label>
+                <input
+                  type="text"
+                  value={maribankAccountNumber}
+                  onChange={(e) => setMaribankAccountNumber(e.target.value)}
+                  placeholder="Account or mobile number"
+                  className="field w-full bg-white text-sm"
+                />
+              </div>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row">
               <input
                 type="text"
                 value={maribankQrUrl}
                 onChange={(e) => setMaribankQrUrl(e.target.value)}
                 placeholder="MariBank QR Image URL (or upload)"
-                className="flex-1 rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+                className="field min-w-0 flex-1 bg-white text-sm"
               />
-              <label className="cursor-pointer rounded-lg bg-white px-3 py-2 text-xs font-bold ring-1 ring-neutral-300 hover:bg-neutral-100">
+              <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-100">
                 Upload QR
                 <input
                   type="file"
@@ -320,67 +347,86 @@ export default function AdminSettingsPage() {
               </label>
             </div>
             {maribankQrUrl && (
-              <img
-                src={maribankQrUrl}
-                alt="MariBank QR Preview"
-                className="h-28 w-28 rounded-lg border object-contain bg-white"
-              />
+              <div className="rounded-xl border border-neutral-200 bg-white p-3">
+                <p className="mb-2 text-[11px] font-bold uppercase tracking-wide text-neutral-500">MariBank QR Preview</p>
+                <img
+                  src={maribankQrUrl}
+                  alt="MariBank QR Preview"
+                  className="h-40 w-40 max-w-full rounded-lg border border-neutral-200 bg-white object-contain p-1"
+                />
+              </div>
             )}
           </div>
 
-          <div className="rounded-xl border border-neutral-200 bg-neutral-50 p-4">
-            <label className="flex items-center gap-2 text-sm font-bold text-[#800020]">
+          <div className="rounded-2xl border border-[#800020]/15 bg-[#800020]/[0.03] p-4">
+            <label className="flex min-h-[44px] items-start gap-3 text-sm font-bold text-[#800020]">
               <input
                 type="checkbox"
                 checked={maintenanceMode}
                 onChange={(e) => setMaintenanceMode(e.target.checked)}
+                className="mt-1"
               />
-              Enable Storefront Maintenance Mode
+              <span>
+                Enable Storefront Maintenance Mode
+                <span className="mt-1 block text-xs font-medium text-neutral-600">Temporarily show a maintenance message on the customer storefront.</span>
+              </span>
             </label>
             <input
               type="text"
               value={maintenanceMessage}
               onChange={(e) => setMaintenanceMessage(e.target.value)}
               placeholder="Maintenance message"
-              className="mt-2 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-xs"
+              className="field mt-3 w-full bg-white text-sm"
             />
           </div>
 
           <button
             type="submit"
-            className="btn-primary w-full rounded-xl py-3 text-sm font-bold"
+            className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold sm:w-auto"
           >
             Save Store Settings
           </button>
         </form>
 
         {/* Audit Logs */}
-        <div className="rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm lg:col-span-6">
-          <h2 className="text-base font-extrabold text-[#101010]">
-            Recent Audit Logs
-          </h2>
-          <div className="mt-4 max-h-[600px] space-y-2.5 overflow-y-auto">
-            {logs.map((log) => (
-              <div
-                key={log.id}
-                className="rounded-xl border border-neutral-100 bg-neutral-50 p-3 text-xs"
-              >
-                <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-[#800020]">{log.action}</span>
-                  <span className="text-neutral-400">
-                    {formatManilaDateTime(log.createdAt)}
-                  </span>
-                </div>
-                <div className="mt-1 text-neutral-600">
-                  {log.entityType} • By: {log.admin?.name || 'System'}
-                </div>
-                {log.details && (
-                  <div className="mt-1 truncate font-mono text-[11px] text-neutral-500">
-                    {log.details}
-                  </div>
-                )}
+        <div className="card p-4 sm:p-6 xl:col-span-5">
+          <div className="border-b border-neutral-100 pb-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#800020]">Activity</p>
+            <h2 className="mt-1 text-base font-extrabold text-[#101010] sm:text-lg">
+              Recent Audit Logs
+            </h2>
+            <p className="mt-1 text-sm text-neutral-600">Track important admin actions for accountability.</p>
+          </div>
+          <div className="mt-4 max-h-[520px] space-y-2.5 overflow-y-auto pr-1 sm:max-h-[720px]">
+            {logs.length === 0 ? (
+              <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-sm text-neutral-500">
+                No audit logs yet.
               </div>
-            ))}
+            ) : (
+              logs.map((log) => (
+                <div
+                  key={log.id}
+                  className="rounded-xl border border-neutral-200 bg-neutral-50 p-3 text-xs"
+                >
+                  <div className="flex flex-col gap-1 sm:flex-row sm:items-start sm:justify-between">
+                    <span className="font-extrabold text-[#800020]">{log.action}</span>
+                    <span className="text-neutral-500">
+                      {formatManilaDateTime(log.createdAt)}
+                    </span>
+                  </div>
+                  <div className="mt-1.5 text-neutral-700">
+                    <span className="font-medium">{log.entityType}</span>
+                    <span className="text-neutral-400"> · </span>
+                    <span>By: {log.admin?.name || 'System'}</span>
+                  </div>
+                  {log.details && (
+                    <div className="mt-2 break-words rounded-lg bg-white px-2.5 py-2 font-mono text-[11px] leading-relaxed text-neutral-600 ring-1 ring-neutral-200">
+                      {log.details}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
           </div>
         </div>
       </div>

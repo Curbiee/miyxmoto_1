@@ -124,12 +124,23 @@ export default function App() {
       <StatusBar style="light" />
       <Tab.Navigator
         screenOptions={{
-          headerStyle: { backgroundColor: BRAND_COLORS.primaryMaroon },
+          headerStyle: {
+            backgroundColor: BRAND_COLORS.primaryMaroon,
+            elevation: 0,
+            shadowOpacity: 0,
+          },
           headerTintColor: BRAND_COLORS.white,
-          headerTitleStyle: { fontWeight: '800' },
+          headerTitleStyle: { fontWeight: '800', fontSize: 17 },
           tabBarActiveTintColor: BRAND_COLORS.primaryMaroon,
-          tabBarInactiveTintColor: '#737373',
-          tabBarStyle: { height: 62, paddingBottom: 8, paddingTop: 6 },
+          tabBarInactiveTintColor: '#8A8A8F',
+          tabBarStyle: {
+            height: 66,
+            paddingBottom: 10,
+            paddingTop: 6,
+            borderTopColor: '#E7E7EA',
+            backgroundColor: BRAND_COLORS.white,
+          },
+          tabBarLabelStyle: { fontWeight: '800', fontSize: 10 },
         }}
       >
         <Tab.Screen

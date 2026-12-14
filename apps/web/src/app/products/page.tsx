@@ -5,8 +5,7 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { Search, SlidersHorizontal } from 'lucide-react';
 import { CategoryDTO, ProductDTO } from '@miyxmoto/shared';
 import { apiFetch, API_URL } from '@/lib/api';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { PageShell } from '@/components/PageShell';
 import { ProductCard } from '@/components/ProductCard';
 
 function ProductsContent() {
@@ -66,31 +65,29 @@ function ProductsContent() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="flex flex-col gap-4 border-b border-neutral-200 pb-6 md:flex-row md:items-end md:justify-between">
-          <div>
-            <h1 className="text-3xl font-extrabold text-[#101010]">Product Catalog</h1>
+    <PageShell title="Shop" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
+      <div className="flex flex-col gap-4 border-b border-neutral-200 pb-6 md:flex-row md:items-end md:justify-between">
+        <div>
+          <h1 className="text-2xl font-extrabold text-[#101010] sm:text-3xl">Product Catalog</h1>
             <p className="mt-1 text-sm text-neutral-600">
               Browse game top-ups, subscriptions, and digital essentials in PHP.
             </p>
           </div>
 
-          <form onSubmit={handleSearch} className="flex flex-wrap items-center gap-2">
-            <div className="flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-3 py-2">
-              <Search className="h-4 w-4 text-neutral-400" />
+          <form onSubmit={handleSearch} className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+            <div className="flex w-full items-center gap-2 rounded-xl border border-neutral-300 bg-white px-3 py-2 sm:w-56">
+              <Search className="h-4 w-4 shrink-0 text-neutral-400" />
               <input
                 type="text"
                 value={q}
                 onChange={(e) => setQ(e.target.value)}
                 placeholder="Search products..."
-                className="w-44 text-sm outline-none sm:w-56"
+                className="w-full text-sm outline-none"
               />
             </div>
             <button
               type="submit"
-              className="btn-primary rounded-xl px-4 py-2 text-sm font-semibold"
+              className="btn-primary min-h-11 rounded-xl px-4 text-sm font-semibold"
             >
               Search
             </button>
@@ -103,7 +100,7 @@ function ProductsContent() {
             <button
               type="button"
               onClick={() => setCategory('')}
-              className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+              className={`min-h-11 rounded-full px-4 text-xs font-semibold transition sm:text-sm ${
                 category === ''
                   ? 'bg-[#800020] text-white'
                   : 'bg-white text-neutral-700 ring-1 ring-neutral-200 hover:ring-[#800020]'
@@ -116,7 +113,7 @@ function ProductsContent() {
                 key={c.id}
                 type="button"
                 onClick={() => setCategory(c.slug)}
-                className={`rounded-full px-4 py-1.5 text-xs font-semibold transition ${
+                className={`min-h-11 rounded-full px-4 text-xs font-semibold transition sm:text-sm ${
                   category === c.slug
                     ? 'bg-[#800020] text-white'
                     : 'bg-white text-neutral-700 ring-1 ring-neutral-200 hover:ring-[#800020]'
@@ -127,12 +124,12 @@ function ProductsContent() {
             ))}
           </div>
 
-          <div className="flex items-center gap-2">
-            <SlidersHorizontal className="h-4 w-4 text-neutral-500" />
+          <div className="flex w-full items-center gap-2 sm:w-auto">
+            <SlidersHorizontal className="h-4 w-4 shrink-0 text-neutral-500" />
             <select
               value={sort}
               onChange={(e) => setSort(e.target.value)}
-              className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold text-neutral-800 outline-none"
+              className="w-full rounded-xl border border-neutral-300 bg-white px-3 text-sm font-semibold text-neutral-800 outline-none sm:w-auto"
             >
               <option value="featured">Featured</option>
               <option value="bestsellers">Best Sellers</option>
@@ -165,9 +162,7 @@ function ProductsContent() {
             ))}
           </div>
         )}
-      </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }
 

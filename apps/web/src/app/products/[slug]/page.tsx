@@ -18,8 +18,7 @@ import {
 } from '@miyxmoto/shared';
 import { apiFetch, API_URL } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { PageShell } from '@/components/PageShell';
 import { DynamicFieldsRenderer } from '@/components/DynamicFieldsRenderer';
 
 interface ProductDetailResponse {
@@ -128,13 +127,11 @@ export default function ProductDetailPage() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        {loading ? (
+    <PageShell title="Product" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
+      {loading ? (
           <div className="h-96 animate-pulse rounded-3xl bg-neutral-200" />
         ) : !product ? (
-          <div className="rounded-3xl border border-neutral-200 bg-white p-12 text-center">
+          <div className="card p-8 text-center sm:p-12">
             <h1 className="text-xl font-bold">Product not found</h1>
             <Link href="/products" className="mt-4 inline-block text-sm font-bold text-[#800020]">
               ← Back to Catalog
@@ -142,7 +139,7 @@ export default function ProductDetailPage() {
           </div>
         ) : (
           <>
-            <div className="mb-6 text-xs text-neutral-500">
+            <div className="mb-5 text-[11px] text-neutral-500 sm:text-xs">
               <Link href="/" className="hover:text-[#800020]">
                 Home
               </Link>{' '}
@@ -156,10 +153,10 @@ export default function ProductDetailPage() {
               / <span className="font-semibold text-[#101010]">{product.name}</span>
             </div>
 
-            <div className="grid gap-8 lg:grid-cols-12">
+            <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
               {/* Left: Image & Info */}
               <div className="lg:col-span-5">
-                <div className="overflow-hidden rounded-3xl border border-neutral-200 bg-gradient-to-br from-[#4A0018] via-[#800020] to-[#101010] shadow-sm">
+                <div className="overflow-hidden rounded-2xl border border-neutral-200 bg-gradient-to-br from-[#4A0018] via-[#800020] to-[#101010] shadow-sm sm:rounded-3xl">
                   {product.imageUrl ? (
                     <img
                       src={product.imageUrl}
@@ -176,12 +173,12 @@ export default function ProductDetailPage() {
                   )}
                 </div>
 
-                <div className="mt-4 grid grid-cols-2 gap-3 text-xs">
-                  <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-3.5">
+                <div className="mt-4 grid grid-cols-2 gap-2.5 text-[11px] sm:gap-3 sm:text-xs">
+                  <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-3 sm:p-3.5">
                     <ShieldCheck className="h-4 w-4 text-[#800020]" />
                     <span className="font-semibold">No Password Required</span>
                   </div>
-                  <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-3.5">
+                  <div className="flex items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-3 sm:p-3.5">
                     <Zap className="h-4 w-4 text-[#800020]" />
                     <span className="font-semibold">Manual Fast Fulfillment</span>
                   </div>
@@ -190,7 +187,7 @@ export default function ProductDetailPage() {
 
               {/* Right: Variations & Dynamic Checkout Fields */}
               <div className="space-y-6 lg:col-span-7">
-                <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+                <div className="card p-5 sm:p-8">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="rounded-full bg-[#800020]/10 px-3 py-1 text-xs font-bold text-[#800020]">
                       {product.category?.name}
@@ -224,7 +221,7 @@ export default function ProductDetailPage() {
                             type="button"
                             disabled={!v.isAvailable}
                             onClick={() => setSelectedVariationId(v.id)}
-                            className={`flex items-center justify-between rounded-2xl border p-3.5 text-left transition ${
+                            className={`flex min-h-14 items-center justify-between gap-2 rounded-2xl border p-3 text-left transition sm:p-3.5 ${
                               !v.isAvailable
                                 ? 'cursor-not-allowed border-neutral-200 bg-neutral-100 opacity-50'
                                 : selected
@@ -232,10 +229,10 @@ export default function ProductDetailPage() {
                                   : 'border-neutral-200 bg-white hover:border-[#800020]/50'
                             }`}
                           >
-                            <span className="text-sm font-bold text-[#101010]">
+                            <span className="text-xs font-bold text-[#101010] sm:text-sm">
                               {v.name}
                             </span>
-                            <span className="text-sm font-extrabold text-[#800020]">
+                            <span className="shrink-0 text-sm font-extrabold text-[#800020] sm:text-base">
                               {formatPhpFromCentavos(v.priceCentavos)}
                             </span>
                           </button>
@@ -265,22 +262,22 @@ export default function ProductDetailPage() {
                         <button
                           type="button"
                           onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-                          className="px-3 py-1.5 text-sm font-bold hover:bg-neutral-100"
+                          className="min-h-11 min-w-11 text-base font-bold hover:bg-neutral-100"
                         >
                           -
                         </button>
-                        <span className="px-3 py-1.5 text-sm font-bold">{quantity}</span>
+                        <span className="min-w-10 px-2 text-center text-sm font-bold">{quantity}</span>
                         <button
                           type="button"
                           onClick={() => setQuantity((q) => Math.min(50, q + 1))}
-                          className="px-3 py-1.5 text-sm font-bold hover:bg-neutral-100"
+                          className="min-h-11 min-w-11 text-base font-bold hover:bg-neutral-100"
                         >
                           +
                         </button>
                       </div>
                     </div>
 
-                    <div className="text-right">
+                    <div className="text-left sm:text-right">
                       <span className="block text-xs text-neutral-500">Subtotal</span>
                       <span className="text-xl font-extrabold text-[#101010]">
                         {selectedVariation
@@ -296,7 +293,7 @@ export default function ProductDetailPage() {
                         <CheckCircle2 className="h-4 w-4" />
                         Added to your cart!
                       </span>
-                      <Link href="/cart" className="underline">
+                      <Link href="/cart" className="inline-flex min-h-11 items-center underline">
                         View Cart →
                       </Link>
                     </div>
@@ -307,7 +304,7 @@ export default function ProductDetailPage() {
                       type="button"
                       disabled={!product.isAvailable || !selectedVariation?.isAvailable}
                       onClick={() => handleAddToCart(false)}
-                      className="flex items-center justify-center gap-2 rounded-2xl border-2 border-[#101010] bg-white px-5 py-3.5 text-sm font-bold text-[#101010] transition hover:bg-neutral-100 disabled:opacity-50"
+                      className="flex min-h-14 w-full items-center justify-center gap-2 rounded-2xl border-2 border-[#101010] bg-white px-5 py-3.5 text-sm font-bold text-[#101010] transition hover:bg-neutral-100 disabled:opacity-50 sm:text-base"
                     >
                       <ShoppingBag className="h-4 w-4" />
                       Add to Cart
@@ -316,7 +313,7 @@ export default function ProductDetailPage() {
                       type="button"
                       disabled={!product.isAvailable || !selectedVariation?.isAvailable}
                       onClick={() => handleAddToCart(true)}
-                      className="btn-primary rounded-2xl px-5 py-3.5 text-sm font-bold shadow disabled:opacity-50"
+                      className="btn-primary min-h-14 w-full rounded-2xl px-5 py-3.5 text-sm font-bold shadow disabled:opacity-50 sm:text-base"
                     >
                       Buy Now (Guest Checkout)
                     </button>
@@ -324,8 +321,8 @@ export default function ProductDetailPage() {
                 </div>
 
                 {/* Approved Reviews */}
-                <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
-                  <h2 className="text-lg font-extrabold text-[#101010]">
+                <div className="card p-5 sm:p-8">
+                  <h2 className="text-base font-extrabold text-[#101010] sm:text-lg">
                     Verified Customer Reviews ({product.reviews?.length || 0})
                   </h2>
                   {!product.reviews || product.reviews.length === 0 ? (
@@ -362,8 +359,6 @@ export default function ProductDetailPage() {
             </div>
           </>
         )}
-      </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

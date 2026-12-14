@@ -1,4 +1,4 @@
-'use client';
+﻿'use client';
 
 import React, { useEffect, useState } from 'react';
 import {
@@ -42,6 +42,29 @@ interface AdminOrder {
     status: string;
   }>;
 }
+
+const statusTone = (status: string) => {
+  switch (status) {
+    case 'COMPLETED':
+      return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
+    case 'CANCELLED':
+      return 'bg-red-50 text-[#D94A65] ring-red-200';
+    case 'PAID':
+    case 'PROCESSING':
+      return 'bg-amber-50 text-amber-800 ring-amber-200';
+    case 'PENDING_PAYMENT':
+      return 'bg-[#800020]/5 text-[#800020] ring-[#800020]/15';
+    default:
+      return 'bg-neutral-100 text-neutral-700 ring-neutral-200';
+  }
+};
+
+const paymentTone = (status: string) => {
+  if (status === 'PAID') return 'text-emerald-700';
+  if (status === 'AWAITING_REVIEW' || status === 'PENDING') return 'text-amber-700';
+  if (status === 'FAILED' || status === 'REJECTED') return 'text-[#D94A65]';
+  return 'text-neutral-600';
+};
 
 export default function AdminOrdersPage() {
   const [orders, setOrders] = useState<AdminOrder[]>([]);
@@ -163,69 +186,92 @@ export default function AdminOrdersPage() {
 
   return (
     <AdminShell title="Orders & Manual Fulfillment">
-      <div className="space-y-4">
+      <div className="space-y-4 sm:space-y-5">
         {/* Filters */}
-        <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-neutral-200 bg-white p-4 shadow-sm">
-          <input
-            type="text"
-            value={q}
-            onChange={(e) => setQ(e.target.value)}
-            placeholder="Search ref, name, or email..."
-            className="rounded-xl border border-neutral-300 px-3 py-2 text-sm outline-none focus:border-[#800020]"
-          />
-          <button
-            type="button"
-            onClick={loadOrders}
-            className="btn-primary rounded-xl px-4 py-2 text-xs font-bold"
-          >
-            Search
-          </button>
-
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold"
-          >
-            <option value="">All Statuses</option>
-            {ORDER_STATUSES.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-
-          <select
-            value={methodFilter}
-            onChange={(e) => setMethodFilter(e.target.value)}
-            className="rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs font-semibold"
-          >
-            <option value="">All Payment Methods</option>
-            {PAYMENT_METHODS.map((m) => (
-              <option key={m} value={m}>
-                {m}
-              </option>
-            ))}
-          </select>
-
-          <input
-            type="date"
-            value={fromDate}
-            onChange={(e) => setFromDate(e.target.value)}
-            className="rounded-xl border border-neutral-300 px-2.5 py-2 text-xs"
-          />
-          <input
-            type="date"
-            value={toDate}
-            onChange={(e) => setToDate(e.target.value)}
-            className="rounded-xl border border-neutral-300 px-2.5 py-2 text-xs"
-          />
+        <div className="card p-4 sm:p-5">
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#800020]">Order queue</p>
+              <p className="mt-1 text-sm text-neutral-600">Search, filter, and review payment proofs quickly on any device.</p>
+            </div>
+            <p className="text-xs text-neutral-500">{orders.length} order{orders.length === 1 ? '' : 's'} shown</p>
+          </div>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-12">
+            <div className="sm:col-span-2 xl:col-span-4">
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Search</label>
+              <input
+                type="text"
+                value={q}
+                onChange={(e) => setQ(e.target.value)}
+                placeholder="Ref, name, or email..."
+                className="field w-full text-sm"
+              />
+            </div>
+            <div className="xl:col-span-2">
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Status</label>
+              <select
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value)}
+                className="field w-full bg-white text-sm font-semibold"
+              >
+                <option value="">All Statuses</option>
+                {ORDER_STATUSES.map((s) => (
+                  <option key={s} value={s}>
+                    {s}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="xl:col-span-2">
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Payment</label>
+              <select
+                value={methodFilter}
+                onChange={(e) => setMethodFilter(e.target.value)}
+                className="field w-full bg-white text-sm font-semibold"
+              >
+                <option value="">All Methods</option>
+                {PAYMENT_METHODS.map((m) => (
+                  <option key={m} value={m}>
+                    {m}
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div className="xl:col-span-2">
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">From</label>
+              <input
+                type="date"
+                value={fromDate}
+                onChange={(e) => setFromDate(e.target.value)}
+                className="field w-full text-sm"
+              />
+            </div>
+            <div className="xl:col-span-2">
+              <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">To</label>
+              <input
+                type="date"
+                value={toDate}
+                onChange={(e) => setToDate(e.target.value)}
+                className="field w-full text-sm"
+              />
+            </div>
+            <div className="sm:col-span-2 xl:col-span-12">
+              <button
+                type="button"
+                onClick={loadOrders}
+                className="btn-primary mt-1 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl px-5 py-2.5 text-sm font-bold sm:w-auto"
+              >
+                Search Orders
+              </button>
+            </div>
+          </div>
         </div>
 
-        <div className="grid gap-6 lg:grid-cols-12">
+        <div className="grid gap-5 xl:grid-cols-12 xl:gap-6">
           {/* Orders List */}
-          <div className="space-y-3 lg:col-span-6">
+          <div className="space-y-3 xl:col-span-5">
             {orders.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-8 text-center text-sm text-neutral-500">
+              <div className="card border-dashed p-8 text-center text-sm text-neutral-500">
                 No orders match your filters.
               </div>
             ) : (
@@ -234,31 +280,33 @@ export default function AdminOrdersPage() {
                   key={o.id}
                   type="button"
                   onClick={() => selectOrder(o)}
-                  className={`w-full rounded-2xl border bg-white p-4 text-left shadow-sm transition ${
+                  className={`card w-full p-4 text-left transition sm:p-5 ${
                     selected?.id === o.id
                       ? 'border-[#800020] ring-2 ring-[#800020]/20'
-                      : 'border-neutral-200 hover:border-[#800020]/50'
+                      : 'hover:border-[#800020]/40 hover:shadow-md'
                   }`}
                 >
-                  <div className="flex items-center justify-between">
-                    <span className="text-sm font-extrabold text-[#800020]">
-                      {o.orderRef}
-                    </span>
-                    <span className="rounded-full bg-neutral-100 px-2.5 py-0.5 text-[11px] font-bold">
-                      {o.status}
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <span className="block text-sm font-extrabold text-[#800020]">
+                        {o.orderRef}
+                      </span>
+                      <span className="mt-1 block truncate text-sm font-medium text-[#101010]">{o.customerName}</span>
+                    </div>
+                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${statusTone(o.status)}`}>
+                      {o.status.replace('_', ' ')}
                     </span>
                   </div>
-                  <div className="mt-1 flex items-center justify-between text-xs text-neutral-600">
-                    <span>
-                      {o.customerName} ({o.paymentMethod})
-                    </span>
-                    <span className="font-bold text-[#101010]">
+                  <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600">
+                    <span className="font-medium">{o.paymentMethod}</span>
+                    <span className="text-neutral-300">•</span>
+                    <span className={`font-semibold ${paymentTone(o.paymentStatus)}`}>{o.paymentStatus}</span>
+                  </div>
+                  <div className="mt-3 flex items-end justify-between gap-3 border-t border-neutral-100 pt-3">
+                    <span className="text-[11px] leading-relaxed text-neutral-500">{formatManilaDateTime(o.createdAt)}</span>
+                    <span className="text-base font-extrabold text-[#101010]">
                       {formatPhpFromCentavos(o.totalCentavos)}
                     </span>
-                  </div>
-                  <div className="mt-1 flex items-center justify-between text-[11px] text-neutral-400">
-                    <span>Payment: {o.paymentStatus}</span>
-                    <span>{formatManilaDateTime(o.createdAt)}</span>
                   </div>
                 </button>
               ))
@@ -266,55 +314,64 @@ export default function AdminOrdersPage() {
           </div>
 
           {/* Selected Order Detail & Fulfillment */}
-          <div className="lg:col-span-6">
+          <div className="xl:col-span-7">
             {!selected ? (
-              <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">
-                Select an order to inspect submitted product fields, verify payment, and fulfill.
+              <div className="card border-dashed p-8 text-center sm:p-10">
+                <p className="text-sm font-semibold text-neutral-700">No order selected</p>
+                <p className="mt-1 text-sm text-neutral-500">Select an order to inspect submitted fields, verify payment proof, and fulfill.</p>
               </div>
             ) : (
-              <div className="space-y-5 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm">
-                <div className="flex items-start justify-between border-b border-neutral-100 pb-4">
-                  <div>
-                    <h2 className="text-xl font-extrabold text-[#101010]">
-                      {selected.orderRef}
-                    </h2>
-                    <p className="text-xs text-neutral-500">
-                      {selected.customerName} • {selected.customerEmail}{' '}
-                      {selected.customerPhone ? `• ${selected.customerPhone}` : ''}
+              <div className="card space-y-5 p-4 sm:p-6">
+                <div className="flex flex-col gap-3 border-b border-neutral-100 pb-4 sm:flex-row sm:items-start sm:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <h2 className="text-xl font-extrabold text-[#101010]">
+                        {selected.orderRef}
+                      </h2>
+                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${statusTone(selected.status)}`}>
+                        {selected.status.replace('_', ' ')}
+                      </span>
+                    </div>
+                    <p className="mt-2 text-sm font-medium text-neutral-800">{selected.customerName}</p>
+                    <p className="mt-0.5 break-words text-xs text-neutral-500">
+                      {selected.customerEmail}
+                      {selected.customerPhone ? ` • ${selected.customerPhone}` : ''}
                     </p>
+                    <p className="mt-1 text-xs text-neutral-400">{formatManilaDateTime(selected.createdAt)}</p>
                   </div>
-                  <div className="text-right">
-                    <div className="text-lg font-extrabold text-[#800020]">
+                  <div className="rounded-xl bg-[#800020]/5 px-4 py-3 sm:text-right">
+                    <div className="text-xl font-extrabold text-[#800020]">
                       {formatPhpFromCentavos(selected.totalCentavos)}
                     </div>
-                    <div className="text-xs font-semibold text-neutral-500">
-                      {selected.paymentMethod} • {selected.paymentStatus}
+                    <div className="mt-1 text-xs font-semibold text-neutral-600">
+                      {selected.paymentMethod} • <span className={paymentTone(selected.paymentStatus)}>{selected.paymentStatus}</span>
                     </div>
                   </div>
                 </div>
 
                 {feedback && (
-                  <div className="rounded-xl bg-[#800020]/10 p-3 text-xs font-bold text-[#800020]">
+                  <div className="rounded-xl border border-[#800020]/15 bg-[#800020]/5 p-3 text-sm font-semibold text-[#800020]">
                     {feedback}
                   </div>
                 )}
 
                 {/* Items */}
                 <div>
-                  <h3 className="text-xs font-bold uppercase text-neutral-500">
+                  <h3 className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                     Ordered Items
                   </h3>
                   <div className="mt-2 space-y-2">
                     {selected.items.map((item) => (
                       <div
                         key={item.id}
-                        className="flex justify-between rounded-xl bg-neutral-50 p-3 text-sm"
+                        className="flex flex-col gap-1 rounded-xl bg-neutral-50 p-3 text-sm sm:flex-row sm:items-center sm:justify-between"
                       >
-                        <span>
-                          <strong>{item.productNameSnapshot}</strong> —{' '}
-                          {item.variationNameSnapshot} × {item.quantity}
+                        <span className="text-neutral-800">
+                          <strong className="text-[#101010]">{item.productNameSnapshot}</strong>
+                          <span className="text-neutral-500"> — {item.variationNameSnapshot}</span>
+                          <span className="ml-1 font-semibold text-neutral-700">× {item.quantity}</span>
                         </span>
-                        <span className="font-bold">
+                        <span className="font-bold text-[#101010]">
                           {formatPhpFromCentavos(item.subtotalCentavos)}
                         </span>
                       </div>
@@ -324,17 +381,17 @@ export default function AdminOrdersPage() {
 
                 {/* Customer Submitted Dynamic Fields */}
                 <div>
-                  <h3 className="text-xs font-bold uppercase text-neutral-500">
-                    Customer-Submitted Product Fields
+                  <h3 className="text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                    Customer-Submitted Fields
                   </h3>
-                  <div className="mt-2 space-y-1.5 rounded-xl border border-neutral-200 p-3 text-sm">
+                  <div className="mt-2 space-y-2 rounded-xl border border-neutral-200 bg-white p-3 sm:p-4">
                     {selected.fieldValues.length === 0 ? (
-                      <span className="text-xs text-neutral-500">No custom fields.</span>
+                      <span className="text-sm text-neutral-500">No custom fields.</span>
                     ) : (
                       selected.fieldValues.map((fv) => (
-                        <div key={fv.id} className="flex justify-between gap-2">
-                          <span className="font-semibold text-neutral-600">{fv.label}:</span>
-                          <span className="font-bold text-[#101010]">{fv.value}</span>
+                        <div key={fv.id} className="flex flex-col gap-0.5 border-b border-neutral-100 pb-2 last:border-0 last:pb-0 sm:flex-row sm:items-start sm:justify-between sm:gap-4">
+                          <span className="text-xs font-semibold uppercase tracking-wide text-neutral-500 sm:pt-0.5">{fv.label}</span>
+                          <span className="break-words text-sm font-semibold text-[#101010] sm:text-right">{fv.value}</span>
                         </div>
                       ))
                     )}
@@ -345,44 +402,66 @@ export default function AdminOrdersPage() {
                 {(selected.payments[0]?.manualRef ||
                   selected.payments[0]?.manualProofUrl ||
                   selected.payments[0]?.status === 'AWAITING_REVIEW') && (
-                  <div className="rounded-xl border border-amber-300 bg-amber-50 p-4">
-                    <div className="text-xs font-bold text-amber-900">
-                      Payment Proof • Ref: {selected.payments[0]?.manualRef || 'N/A'} (
-                      {selected.payments[0]?.status})
+                  <div className="rounded-2xl border border-amber-200 bg-amber-50/80 p-4">
+                    <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between">
+                      <div className="text-sm font-bold text-amber-950">
+                        Payment Proof
+                      </div>
+                      <div className="text-xs font-semibold text-amber-800">
+                        Ref: {selected.payments[0]?.manualRef || 'N/A'} · {selected.payments[0]?.status}
+                      </div>
                     </div>
                     {selected.payments[0]?.manualProofUrl && (
                       <div className="mt-3">
-                        <img
-                          src={selected.payments[0].manualProofUrl}
-                          alt="Customer Payment Receipt"
-                          className="max-h-64 rounded-lg border border-amber-300 bg-white object-contain"
-                        />
                         <a
                           href={selected.payments[0].manualProofUrl}
-                          download={`receipt-${selected.orderRef}.png`}
                           target="_blank"
                           rel="noreferrer"
-                          className="mt-1.5 inline-block text-[11px] font-semibold text-[#800020] underline"
+                          className="block overflow-hidden rounded-xl border border-amber-200 bg-white"
                         >
-                          Open / Download Receipt ↗
+                          <img
+                            src={selected.payments[0].manualProofUrl}
+                            alt="Customer Payment Receipt"
+                            className="mx-auto max-h-[420px] w-full object-contain"
+                          />
                         </a>
+                        <div className="mt-2 flex flex-wrap gap-2">
+                          <a
+                            href={selected.payments[0].manualProofUrl}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-amber-300 bg-white px-4 py-2 text-sm font-semibold text-amber-950 hover:bg-amber-100"
+                          >
+                            Open full size
+                          </a>
+                          <a
+                            href={selected.payments[0].manualProofUrl}
+                            download={`receipt-${selected.orderRef}.png`}
+                            target="_blank"
+                            rel="noreferrer"
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[#800020]/20 bg-[#800020]/5 px-4 py-2 text-sm font-semibold text-[#800020] hover:bg-[#800020]/10"
+                          >
+                            Download receipt
+                          </a>
+                        </div>
+                        <p className="mt-2 text-[11px] text-amber-800/80">Tip: tap the image to view it clearly on mobile.</p>
                       </div>
                     )}
                     {selected.payments[0]?.status === 'AWAITING_REVIEW' && (
-                      <div className="mt-3 flex gap-2">
+                      <div className="mt-4 grid gap-2 sm:grid-cols-2">
                         <button
                           type="button"
                           onClick={() => handleVerifyManual(true)}
-                          className="rounded-lg bg-emerald-700 px-3 py-1.5 text-xs font-bold text-white"
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800"
                         >
                           Approve &amp; Mark PAID
                         </button>
                         <button
                           type="button"
                           onClick={() => handleVerifyManual(false)}
-                          className="rounded-lg bg-[#D94A65] px-3 py-1.5 text-xs font-bold text-white"
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#D94A65] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#c13f58]"
                         >
-                          Reject
+                          Reject Payment
                         </button>
                       </div>
                     )}
@@ -390,15 +469,15 @@ export default function AdminOrdersPage() {
                 )}
 
                 {/* Status Update Form */}
-                <form onSubmit={handleStatusUpdate} className="space-y-3 border-t border-neutral-100 pt-4">
+                <form onSubmit={handleStatusUpdate} className="space-y-4 border-t border-neutral-100 pt-4">
                   <div>
-                    <label className="block text-xs font-bold uppercase text-neutral-500">
+                    <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
                       Update Order Status
                     </label>
                     <select
                       value={targetStatus}
                       onChange={(e) => setTargetStatus(e.target.value as OrderStatus)}
-                      className="mt-1 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold"
+                      className="field mt-1.5 w-full bg-white text-sm font-semibold"
                     >
                       {ORDER_STATUSES.map((s) => (
                         <option key={s} value={s}>
@@ -406,37 +485,40 @@ export default function AdminOrdersPage() {
                         </option>
                       ))}
                     </select>
+                    <p className="mt-1.5 text-[11px] text-neutral-500">Sensitive or unpaid transitions may ask for confirmation.</p>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-neutral-500">
-                      Customer-Visible Update (shown on tracking page &amp; email)
+                    <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                      Customer-Visible Update
                     </label>
                     <input
                       type="text"
                       value={customerMessage}
                       onChange={(e) => setCustomerMessage(e.target.value)}
                       placeholder="e.g. Top-up completed! Thank you."
-                      className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+                      className="field mt-1.5 w-full text-sm"
                     />
+                    <p className="mt-1.5 text-[11px] text-neutral-500">Shown on the tracking page and email.</p>
                   </div>
 
                   <div>
-                    <label className="block text-xs font-bold uppercase text-neutral-500">
-                      Internal Admin Notes (private, never shown to customer)
+                    <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                      Internal Admin Notes
                     </label>
                     <textarea
-                      rows={2}
+                      rows={3}
                       value={internalNotes}
                       onChange={(e) => setInternalNotes(e.target.value)}
                       placeholder="Supplier ref, verification notes..."
-                      className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+                      className="field mt-1.5 w-full text-sm"
                     />
+                    <p className="mt-1.5 text-[11px] text-neutral-500">Private. Never shown to the customer.</p>
                   </div>
 
                   <button
                     type="submit"
-                    className="btn-primary w-full rounded-xl py-2.5 text-sm font-bold"
+                    className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold"
                   >
                     Save Order Update
                   </button>

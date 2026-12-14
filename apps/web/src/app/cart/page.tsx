@@ -5,20 +5,18 @@ import Link from 'next/link';
 import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { formatPhpFromCentavos } from '@miyxmoto/shared';
 import { useCart } from '@/context/CartContext';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { PageShell } from '@/components/PageShell';
 
 export default function CartPage() {
   const { items, totalCentavos, updateQuantity, removeItem } = useCart();
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="mx-auto w-full max-w-5xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-extrabold text-[#101010]">Shopping Cart</h1>
+    <PageShell title="Cart" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
+      <div className="mx-auto w-full max-w-5xl">
+        <h1 className="text-2xl font-extrabold text-[#101010] sm:text-3xl">Shopping Cart</h1>
 
         {items.length === 0 ? (
-          <div className="mt-8 rounded-3xl border border-dashed border-neutral-300 bg-white p-12 text-center">
+          <div className="mt-8 rounded-3xl border border-dashed border-neutral-300 bg-white p-8 text-center sm:p-12">
             <ShoppingBag className="mx-auto h-10 w-10 text-neutral-400" />
             <h2 className="mt-4 text-lg font-bold text-[#101010]">Your cart is empty</h2>
             <p className="mt-1 text-sm text-neutral-500">
@@ -26,7 +24,7 @@ export default function CartPage() {
             </p>
             <Link
               href="/products"
-              className="btn-primary mt-6 inline-flex items-center gap-2 rounded-xl px-5 py-3 text-sm font-bold"
+              className="btn-primary mt-6 inline-flex w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold sm:w-auto"
             >
               Browse Products <ArrowRight className="h-4 w-4" />
             </Link>
@@ -37,7 +35,7 @@ export default function CartPage() {
               {items.map((item) => (
                 <div
                   key={item.id}
-                  className="rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm"
+                  className="card p-4 sm:p-5"
                 >
                   <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-start">
                     <div>
@@ -81,17 +79,17 @@ export default function CartPage() {
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, item.quantity - 1)}
-                            className="px-2.5 py-1 text-sm font-bold"
+                            className="min-h-11 min-w-11 text-base font-bold"
                           >
                             -
                           </button>
-                          <span className="px-2.5 py-1 text-sm font-bold">
+                          <span className="min-w-10 px-2 text-center text-sm font-bold">
                             {item.quantity}
                           </span>
                           <button
                             type="button"
                             onClick={() => updateQuantity(item.id, item.quantity + 1)}
-                            className="px-2.5 py-1 text-sm font-bold"
+                            className="min-h-11 min-w-11 text-base font-bold"
                           >
                             +
                           </button>
@@ -100,7 +98,7 @@ export default function CartPage() {
                           type="button"
                           onClick={() => removeItem(item.id)}
                           aria-label="Remove item"
-                          className="rounded-xl p-2 text-neutral-400 hover:bg-red-50 hover:text-[#D94A65]"
+                          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-neutral-400 hover:bg-red-50 hover:text-[#D94A65]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -112,7 +110,7 @@ export default function CartPage() {
             </div>
 
             <div className="lg:col-span-4">
-              <div className="sticky top-24 rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6 lg:sticky lg:top-24">
                 <h2 className="text-lg font-extrabold text-[#101010]">Order Summary</h2>
                 <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-4 text-sm">
                   <span className="text-neutral-600">Estimated Total</span>
@@ -133,8 +131,7 @@ export default function CartPage() {
             </div>
           </div>
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </PageShell>
   );
 }

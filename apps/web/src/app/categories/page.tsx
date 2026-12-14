@@ -2,8 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { CategoryDTO } from '@miyxmoto/shared';
 import { API_URL } from '@/lib/api';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { PageShell } from '@/components/PageShell';
 
 async function getCategories() {
   try {
@@ -20,20 +19,18 @@ export default async function CategoriesPage() {
   const categories = await getCategories();
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <h1 className="text-3xl font-extrabold text-[#101010]">All Categories</h1>
+    <PageShell title="Categories" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
+      <h1 className="text-2xl font-extrabold text-[#101010] sm:text-3xl">All Categories</h1>
         <p className="mt-1 text-sm text-neutral-600">
           Choose a category to explore available denominations and digital passes.
         </p>
 
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-8 grid gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
           {categories.map((cat) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
-              className="group flex flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm transition hover:border-[#800020] hover:shadow-md"
+              className="group flex min-h-[170px] flex-col justify-between rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm transition hover:border-[#800020] hover:shadow-md sm:p-6"
             >
               <div>
                 <div className="flex items-center justify-between">
@@ -51,14 +48,12 @@ export default async function CategoriesPage() {
                   {cat.description || 'Browse available digital items in this category.'}
                 </p>
               </div>
-              <span className="mt-5 inline-block text-sm font-bold text-[#800020]">
+              <span className="mt-5 inline-flex min-h-11 items-center text-sm font-bold text-[#800020]">
                 Explore {cat.name} →
               </span>
             </Link>
           ))}
         </div>
-      </main>
-      <Footer />
-    </div>
+    </PageShell>
   );
 }

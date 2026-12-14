@@ -95,21 +95,25 @@ export default function AdminCategoriesPage() {
 
   return (
     <AdminShell title="Category Management">
-      <div className="grid gap-6 lg:grid-cols-12">
+      <div className="grid gap-5 xl:grid-cols-12 xl:gap-6">
         <form
           onSubmit={handleSave}
-          className="h-fit space-y-4 rounded-2xl border border-neutral-200 bg-white p-6 shadow-sm lg:col-span-4"
+          className="card h-fit space-y-4 p-4 sm:p-6 xl:col-span-4"
         >
-          <h2 className="text-base font-extrabold text-[#101010]">
-            {editingId ? 'Edit Category' : 'New Category'}
-          </h2>
+          <div className="border-b border-neutral-100 pb-3">
+            <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#800020]">Catalog</p>
+            <h2 className="mt-1 text-base font-extrabold text-[#101010] sm:text-lg">
+              {editingId ? 'Edit Category' : 'New Category'}
+            </h2>
+            <p className="mt-1 text-xs text-neutral-500">Organize products into clear, customer-friendly groups.</p>
+          </div>
           {error && (
-            <div className="rounded-xl bg-red-50 p-3 text-xs font-semibold text-[#D94A65]">
+            <div className="rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-[#D94A65]">
               {error}
             </div>
           )}
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Name
             </label>
             <input
@@ -117,33 +121,35 @@ export default function AdminCategoriesPage() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+              className="field mt-1.5 w-full text-sm"
+              placeholder="e.g. Game Credits"
             />
           </div>
           <div>
-            <label className="block text-xs font-bold uppercase text-neutral-500">
+            <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
               Description
             </label>
             <textarea
-              rows={2}
+              rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+              className="field mt-1.5 w-full text-sm"
+              placeholder="Optional short description"
             />
           </div>
-          <div className="flex items-center justify-between gap-4">
-            <div className="flex-1">
-              <label className="block text-xs font-bold uppercase text-neutral-500">
-                Order
+          <div className="grid gap-3 sm:grid-cols-2">
+            <div>
+              <label className="block text-[11px] font-bold uppercase tracking-wide text-neutral-500">
+                Display Order
               </label>
               <input
                 type="number"
                 value={displayOrder}
                 onChange={(e) => setDisplayOrder(Number(e.target.value))}
-                className="mt-1 w-full rounded-xl border border-neutral-300 px-3 py-2 text-sm"
+                className="field mt-1.5 w-full text-sm"
               />
             </div>
-            <label className="mt-5 flex items-center gap-2 text-sm font-semibold">
+            <label className="flex min-h-[44px] items-center gap-2 self-end rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2 text-sm font-semibold text-neutral-800">
               <input
                 type="checkbox"
                 checked={isActive}
@@ -152,18 +158,18 @@ export default function AdminCategoriesPage() {
               Active
             </label>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="submit"
-              className="btn-primary flex-1 rounded-xl py-2.5 text-sm font-bold"
+              className="btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-4 py-3 text-sm font-bold"
             >
-              {editingId ? 'Update' : 'Create Category'}
+              {editingId ? 'Update Category' : 'Create Category'}
             </button>
             {editingId && (
               <button
                 type="button"
                 onClick={resetForm}
-                className="rounded-xl border border-neutral-300 px-4 py-2.5 text-sm font-semibold"
+                className="inline-flex min-h-[48px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-3 text-sm font-semibold text-neutral-800 hover:bg-neutral-50"
               >
                 Cancel
               </button>
@@ -171,74 +177,90 @@ export default function AdminCategoriesPage() {
           </div>
         </form>
 
-        <div className="space-y-3 lg:col-span-8">
-          {categories.map((cat) => (
-            <div
-              key={cat.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="text-base font-extrabold text-[#101010]">
-                    {cat.name}
-                  </span>
-                  <span
-                    className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${
-                      cat.isActive
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : 'bg-neutral-100 text-neutral-500'
-                    }`}
-                  >
-                    {cat.isActive ? 'ACTIVE' : 'HIDDEN'}
-                  </span>
-                </div>
-                <p className="mt-1 text-xs text-neutral-500">
-                  Slug: {cat.slug} • Products: {cat._count?.products ?? 0}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {(cat._count?.products ?? 0) > 0 && (
-                  <select
-                    value={reassignTarget[cat.id] || ''}
-                    onChange={(e) =>
-                      setReassignTarget((p) => ({ ...p, [cat.id]: e.target.value }))
-                    }
-                    className="rounded-lg border border-neutral-300 px-2 py-1.5 text-xs"
-                  >
-                    <option value="">Reassign to...</option>
-                    {categories
-                      .filter((other) => other.id !== cat.id)
-                      .map((other) => (
-                        <option key={other.id} value={other.id}>
-                          {other.name}
-                        </option>
-                      ))}
-                  </select>
-                )}
-                <button
-                  type="button"
-                  onClick={() => {
-                    setEditingId(cat.id);
-                    setName(cat.name);
-                    setDescription(cat.description || '');
-                    setDisplayOrder(cat.displayOrder);
-                    setIsActive(cat.isActive);
-                  }}
-                  className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-bold hover:bg-neutral-100"
-                >
-                  Edit
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleDelete(cat)}
-                  className="rounded-lg bg-red-50 px-3 py-1.5 text-xs font-bold text-[#D94A65] hover:bg-red-100"
-                >
-                  Delete
-                </button>
-              </div>
+        <div className="space-y-3 xl:col-span-8">
+          {categories.length === 0 ? (
+            <div className="card border-dashed p-8 text-center text-sm text-neutral-500">
+              No categories yet. Create one to start organizing products.
             </div>
-          ))}
+          ) : (
+            categories.map((cat) => (
+              <div
+                key={cat.id}
+                className="card p-4 sm:p-5"
+              >
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-base font-extrabold text-[#101010]">
+                        {cat.name}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ${
+                          cat.isActive
+                            ? 'bg-emerald-50 text-emerald-700 ring-emerald-200'
+                            : 'bg-neutral-100 text-neutral-600 ring-neutral-200'
+                        }`}
+                      >
+                        {cat.isActive ? 'ACTIVE' : 'HIDDEN'}
+                      </span>
+                      <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-[10px] font-bold text-neutral-600 ring-1 ring-neutral-200">
+                        {cat._count?.products ?? 0} product{(cat._count?.products ?? 0) === 1 ? '' : 's'}
+                      </span>
+                    </div>
+                    {cat.description ? (
+                      <p className="mt-2 text-sm text-neutral-600">{cat.description}</p>
+                    ) : null}
+                    <p className="mt-2 text-xs text-neutral-500">
+                      Slug: <span className="font-medium text-neutral-700">{cat.slug}</span> · Order: {cat.displayOrder}
+                    </p>
+                  </div>
+
+                  <div className="flex w-full flex-col gap-2 sm:flex-row sm:flex-wrap lg:w-auto lg:justify-end">
+                    {(cat._count?.products ?? 0) > 0 && (
+                      <select
+                        value={reassignTarget[cat.id] || ''}
+                        onChange={(e) =>
+                          setReassignTarget((p) => ({ ...p, [cat.id]: e.target.value }))
+                        }
+                        className="field min-h-[44px] w-full bg-white text-sm sm:w-[220px]"
+                        aria-label={`Reassign products from ${cat.name}`}
+                      >
+                        <option value="">Reassign to...</option>
+                        {categories
+                          .filter((other) => other.id !== cat.id)
+                          .map((other) => (
+                            <option key={other.id} value={other.id}>
+                              {other.name}
+                            </option>
+                          ))}
+                      </select>
+                    )}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setEditingId(cat.id);
+                        setName(cat.name);
+                        setDescription(cat.description || '');
+                        setDisplayOrder(cat.displayOrder);
+                        setIsActive(cat.isActive);
+                        window.scrollTo({ top: 0, behavior: 'smooth' });
+                      }}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-bold text-neutral-800 hover:bg-neutral-50"
+                    >
+                      Edit
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleDelete(cat)}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-[#D94A65] hover:bg-red-100"
+                    >
+                      Delete
+                    </button>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
         </div>
       </div>
     </AdminShell>

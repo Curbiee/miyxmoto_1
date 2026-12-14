@@ -16,6 +16,8 @@ import {
   mobileFetch,
   setBiometricPreference,
 } from '../lib/api';
+import { StatusPill } from '../components/StatusPill';
+import { MOBILE_THEME, sharedStyles } from '../theme';
 
 interface MobileReview {
   id: string;
@@ -108,7 +110,8 @@ export function ReviewsSettingsScreen({
           <Switch
             value={maintenanceMode}
             onValueChange={toggleMaintenance}
-            trackColor={{ true: BRAND_COLORS.primaryMaroon }}
+            trackColor={{ true: BRAND_COLORS.primaryMaroon, false: '#D4D4D8' }}
+            thumbColor={BRAND_COLORS.white}
           />
         </View>
       </View>
@@ -122,7 +125,8 @@ export function ReviewsSettingsScreen({
           <Switch
             value={biometricEnabled}
             onValueChange={toggleBiometric}
-            trackColor={{ true: BRAND_COLORS.primaryMaroon }}
+            trackColor={{ true: BRAND_COLORS.primaryMaroon, false: '#D4D4D8' }}
+            thumbColor={BRAND_COLORS.white}
           />
         </View>
       </View>
@@ -134,7 +138,7 @@ export function ReviewsSettingsScreen({
             <Text style={styles.title}>
               {rev.customerName} ({rev.rating}/5)
             </Text>
-            <Text style={styles.chip}>{rev.status}</Text>
+            <StatusPill value={rev.status} />
           </View>
           <Text style={styles.sub}>{rev.product.name}</Text>
           <Text style={styles.comment}>{rev.comment}</Text>
@@ -163,37 +167,16 @@ export function ReviewsSettingsScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  sectionTitle: {
-    fontSize: 16,
-    fontWeight: '800',
-    color: '#101010',
-    marginTop: 8,
-    marginBottom: 10,
-  },
-  card: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-  },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
-  title: { fontSize: 15, fontWeight: '800', color: '#101010' },
-  sub: { fontSize: 12, color: '#666', marginTop: 2 },
-  chip: {
-    fontSize: 10,
-    fontWeight: '700',
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 99,
-  },
-  comment: { fontSize: 13, color: '#333', marginTop: 6 },
+  container: sharedStyles.screen,
+  sectionTitle: sharedStyles.sectionTitle,
+  card: sharedStyles.card,
+  rowBetween: sharedStyles.rowBetween,
+  title: sharedStyles.title,
+  sub: sharedStyles.sub,
+  comment: { fontSize: 13, color: MOBILE_THEME.text, marginTop: 8, lineHeight: 18 },
   modBtn: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 44,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
@@ -203,7 +186,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     backgroundColor: BRAND_COLORS.accentRed,
     borderRadius: 14,
-    minHeight: 48,
+    minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',
   },

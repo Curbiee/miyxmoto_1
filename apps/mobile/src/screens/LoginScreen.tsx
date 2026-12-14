@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import {
   ActivityIndicator,
+  Image,
   KeyboardAvoidingView,
   Platform,
   StyleSheet,
@@ -49,10 +50,13 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
       style={styles.container}
     >
       <View style={styles.card}>
+        <View style={styles.logoWrap}>
+          <Image source={require('../../assets/logo.png')} style={styles.logo} />
+        </View>
         <Text style={styles.brand}>MIYXMOTO SHOP</Text>
         <Text style={styles.title}>Admin Mobile App</Text>
         <Text style={styles.subtitle}>
-          Sign in with your administrator credentials.
+          Sign in with your administrator credentials to manage orders, catalog, and reviews.
         </Text>
 
         {error && <Text style={styles.error}>{error}</Text>}
@@ -102,8 +106,29 @@ const styles = StyleSheet.create({
   },
   card: {
     backgroundColor: BRAND_COLORS.white,
-    borderRadius: 24,
+    borderRadius: 26,
     padding: 24,
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOpacity: 0.18,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+  logoWrap: {
+    width: 72,
+    height: 72,
+    borderRadius: 36,
+    borderWidth: 2,
+    borderColor: BRAND_COLORS.primaryMaroon,
+    overflow: 'hidden',
+    backgroundColor: BRAND_COLORS.white,
+    marginBottom: 10,
+  },
+  logo: {
+    width: '100%',
+    height: '100%',
+    resizeMode: 'cover',
   },
   brand: {
     fontSize: 12,
@@ -140,20 +165,26 @@ const styles = StyleSheet.create({
   },
   input: {
     borderWidth: 1,
-    borderColor: '#D4D4D4',
-    borderRadius: 12,
+    borderColor: '#D4D4D8',
+    borderRadius: 14,
+    backgroundColor: '#FAFAFA',
     paddingHorizontal: 14,
-    paddingVertical: 12,
-    fontSize: 15,
+    paddingVertical: 13,
+    fontSize: 16,
     marginBottom: 14,
   },
   button: {
     backgroundColor: BRAND_COLORS.primaryMaroon,
     borderRadius: 14,
-    minHeight: 48,
+    minHeight: 52,
     alignItems: 'center',
     justifyContent: 'center',
     marginTop: 6,
+    shadowColor: BRAND_COLORS.primaryMaroon,
+    shadowOpacity: 0.25,
+    shadowRadius: 8,
+    shadowOffset: { width: 0, height: 4 },
+    elevation: 4,
   },
   buttonText: {
     color: BRAND_COLORS.white,

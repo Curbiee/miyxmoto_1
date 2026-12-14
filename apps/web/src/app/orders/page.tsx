@@ -9,8 +9,7 @@ import {
   OrderStatus,
 } from '@miyxmoto/shared';
 import { apiFetch, API_URL } from '@/lib/api';
-import { Navbar } from '@/components/Navbar';
-import { Footer } from '@/components/Footer';
+import { PageShell } from '@/components/PageShell';
 
 interface TrackedOrder {
   orderRef: string;
@@ -144,10 +143,9 @@ function OrdersTrackingContent() {
   const activeStep = order ? getStepIndex(order.status, order.paymentStatus) : 0;
 
   return (
-    <div className="flex min-h-screen flex-col">
-      <Navbar />
-      <main className="mx-auto w-full max-w-4xl flex-1 px-4 py-8 sm:px-6 lg:px-8">
-        <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm sm:p-8">
+    <PageShell title="Track Order" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
+      <div className="mx-auto w-full max-w-4xl">
+        <div className="card p-5 sm:p-8">
           <h1 className="text-2xl font-extrabold text-[#101010] sm:text-3xl">
             Track Your Order
           </h1>
@@ -162,7 +160,7 @@ function OrdersTrackingContent() {
               value={orderRef}
               onChange={(e) => setOrderRef(e.target.value)}
               placeholder="Order Reference (e.g. MXM-DEMO-0001)"
-              className="rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#800020] sm:col-span-5"
+              className="min-h-11 rounded-xl border border-neutral-300 px-3.5 py-3 text-sm outline-none focus:border-[#800020] sm:col-span-5"
             />
             <input
               type="email"
@@ -170,12 +168,12 @@ function OrdersTrackingContent() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="Checkout Email (e.g. aria@example.com)"
-              className="rounded-xl border border-neutral-300 px-3.5 py-2.5 text-sm outline-none focus:border-[#800020] sm:col-span-5"
+              className="min-h-11 rounded-xl border border-neutral-300 px-3.5 py-3 text-sm outline-none focus:border-[#800020] sm:col-span-5"
             />
             <button
               type="submit"
               disabled={loading}
-              className="btn-primary flex items-center justify-center gap-2 rounded-xl px-4 py-2.5 text-sm font-bold sm:col-span-2"
+              className="btn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold sm:col-span-2"
             >
               <Search className="h-4 w-4" />
               {loading ? '...' : 'Track'}
@@ -192,7 +190,7 @@ function OrdersTrackingContent() {
         {order && (
           <div className="mt-6 space-y-6">
             {/* Progress Tracker */}
-            <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+            <div className="card p-5 sm:p-6">
               <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <span className="text-xs font-bold uppercase tracking-wider text-[#800020]">
@@ -229,7 +227,7 @@ function OrdersTrackingContent() {
                         ) : (
                           <Clock className="mx-auto h-5 w-5" />
                         )}
-                        <span className="mt-1.5 block text-xs font-bold">{step.label}</span>
+                        <span className="mt-1.5 block text-[11px] font-bold sm:text-xs">{step.label}</span>
                       </div>
                     );
                   })}
@@ -245,7 +243,7 @@ function OrdersTrackingContent() {
 
             {/* Items & Submitted Fields */}
             <div className="grid gap-6 md:grid-cols-2">
-              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6">
                 <h3 className="flex items-center gap-2 text-base font-extrabold text-[#101010]">
                   <PackageCheck className="h-5 w-5 text-[#800020]" /> Purchased Items
                 </h3>
@@ -275,7 +273,7 @@ function OrdersTrackingContent() {
                 </div>
               </div>
 
-              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6">
                 <h3 className="text-base font-extrabold text-[#101010]">
                   Status Timeline
                 </h3>
@@ -299,7 +297,7 @@ function OrdersTrackingContent() {
 
             {/* Post-Completion Review */}
             {order.canReview && (
-              <div className="rounded-3xl border border-neutral-200 bg-white p-6 shadow-sm">
+              <div className="card p-5 sm:p-6">
                 <h3 className="text-lg font-extrabold text-[#101010]">
                   Leave a Product Review
                 </h3>
@@ -316,7 +314,7 @@ function OrdersTrackingContent() {
                         key={star}
                         type="button"
                         onClick={() => setRating(star)}
-                        className="p-1"
+                        className="min-h-11 min-w-11 p-2"
                       >
                         <Star
                           className={`h-6 w-6 ${
@@ -338,7 +336,7 @@ function OrdersTrackingContent() {
                   />
                   <button
                     type="submit"
-                    className="btn-primary rounded-xl px-5 py-2.5 text-sm font-bold"
+                    className="btn-primary flex min-h-11 w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold sm:w-auto"
                   >
                     Submit Review
                   </button>
@@ -347,9 +345,8 @@ function OrdersTrackingContent() {
             )}
           </div>
         )}
-      </main>
-      <Footer />
-    </div>
+      </div>
+    </PageShell>
   );
 }
 

@@ -18,7 +18,7 @@ export function Footer({
 }: FooterProps) {
   return (
     <footer className="mt-16 border-t border-neutral-800 bg-[#101010] text-neutral-300">
-      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-12 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
+      <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
           <div className="flex items-center gap-3">
             <img

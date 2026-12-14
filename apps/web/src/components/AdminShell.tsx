@@ -22,6 +22,7 @@ import {
   getAdminAccessToken,
   API_URL,
 } from '@/lib/api';
+import { AdminMobileNav } from '@/components/AdminMobileNav';
 
 const ADMIN_NAV = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
@@ -232,8 +233,9 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6">{children}</main>
+        <main className="flex-1 p-4 pb-28 sm:p-6 lg:pb-6">{children}</main>
       </div>
+      <AdminMobileNav />
     </div>
   );
 }

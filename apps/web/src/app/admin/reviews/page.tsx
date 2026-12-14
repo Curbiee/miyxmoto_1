@@ -17,6 +17,12 @@ interface AdminReview {
   order: { orderRef: string };
 }
 
+const statusTone = (status: ReviewStatus) => {
+  if (status === 'APPROVED') return 'bg-emerald-50 text-emerald-700 ring-emerald-200';
+  if (status === 'HIDDEN') return 'bg-neutral-100 text-neutral-600 ring-neutral-200';
+  return 'bg-amber-50 text-amber-800 ring-amber-200';
+};
+
 export default function AdminReviewsPage() {
   const [reviews, setReviews] = useState<AdminReview[]>([]);
 
@@ -46,66 +52,75 @@ export default function AdminReviewsPage() {
 
   return (
     <AdminShell title="Review Moderation">
-      <div className="space-y-4">
+      <div className="space-y-4 sm:space-y-5">
+        <div className="card p-4 sm:p-5">
+          <p className="text-[11px] font-bold uppercase tracking-[0.16em] text-[#800020]">Customer feedback</p>
+          <h2 className="mt-1 text-base font-extrabold text-[#101010] sm:text-lg">Moderate reviews</h2>
+          <p className="mt-1 text-sm text-neutral-600">Approve helpful reviews or hide ones that should not appear on the storefront.</p>
+        </div>
+
         {reviews.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-neutral-300 bg-white p-10 text-center text-sm text-neutral-500">
+          <div className="card border-dashed p-8 text-center text-sm text-neutral-500 sm:p-10">
             No customer reviews submitted yet.
           </div>
         ) : (
-          reviews.map((rev) => (
-            <div
-              key={rev.id}
-              className="flex flex-col justify-between gap-4 rounded-2xl border border-neutral-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
-            >
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-extrabold text-[#101010]">
-                    {rev.customerName}
-                  </span>
-                  <span className="text-xs text-neutral-500">
-                    ({rev.order.orderRef} • {rev.product.name})
-                  </span>
-                  <span
-                    className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
-                      rev.status === 'APPROVED'
-                        ? 'bg-emerald-50 text-emerald-700'
-                        : rev.status === 'HIDDEN'
-                          ? 'bg-neutral-200 text-neutral-600'
-                          : 'bg-amber-50 text-amber-700'
-                    }`}
-                  >
-                    {rev.status}
-                  </span>
-                </div>
-                <div className="mt-1 flex items-center gap-0.5 text-amber-500">
-                  {Array.from({ length: rev.rating }).map((_, idx) => (
-                    <Star key={idx} className="h-3.5 w-3.5 fill-amber-400" />
-                  ))}
-                </div>
-                <p className="mt-2 text-sm text-neutral-700">{rev.comment}</p>
-                <p className="mt-1 text-[11px] text-neutral-400">
-                  {formatManilaDateTime(rev.createdAt)}
-                </p>
-              </div>
+          <div className="space-y-3">
+            {reviews.map((rev) => (
+              <div
+                key={rev.id}
+                className="card p-4 sm:p-5"
+              >
+                <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-base font-extrabold text-[#101010]">
+                        {rev.customerName}
+                      </span>
+                      <span
+                        className={`rounded-full px-2.5 py-1 text-[10px] font-bold ring-1 ${statusTone(rev.status)}`}
+                      >
+                        {rev.status}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-500">
+                      <span className="font-semibold text-neutral-700">{rev.product.name}</span>
+                      <span className="text-neutral-300">•</span>
+                      <span>Order {rev.order.orderRef}</span>
+                      <span className="text-neutral-300">•</span>
+                      <span>{formatManilaDateTime(rev.createdAt)}</span>
+                    </div>
+                    <div className="mt-3 flex items-center gap-1 text-amber-500" aria-label={`${rev.rating} out of 5 stars`}>
+                      {Array.from({ length: 5 }).map((_, idx) => (
+                        <Star
+                          key={idx}
+                          className={`h-4 w-4 ${idx < rev.rating ? 'fill-amber-400 text-amber-400' : 'fill-transparent text-neutral-300'}`}
+                        />
+                      ))}
+                      <span className="ml-2 text-xs font-semibold text-neutral-600">{rev.rating}/5</span>
+                    </div>
+                    <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-neutral-700">{rev.comment}</p>
+                  </div>
 
-              <div className="flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => updateStatus(rev.id, 'APPROVED')}
-                  className="rounded-xl bg-emerald-700 px-3 py-2 text-xs font-bold text-white"
-                >
-                  Approve
-                </button>
-                <button
-                  type="button"
-                  onClick={() => updateStatus(rev.id, 'HIDDEN')}
-                  className="rounded-xl border border-neutral-300 px-3 py-2 text-xs font-bold"
-                >
-                  Hide
-                </button>
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:w-[220px] lg:grid-cols-1">
+                    <button
+                      type="button"
+                      onClick={() => updateStatus(rev.id, 'APPROVED')}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800"
+                    >
+                      Approve
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => updateStatus(rev.id, 'HIDDEN')}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-bold text-neutral-800 hover:bg-neutral-50"
+                    >
+                      Hide
+                    </button>
+                  </div>
+                </div>
               </div>
-            </div>
-          ))
+            ))}
+          </div>
         )}
       </div>
     </AdminShell>

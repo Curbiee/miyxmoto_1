@@ -36,8 +36,8 @@ export function DynamicFieldsRenderer({
         const options = field.validationRules?.options ?? [];
 
         return (
-          <div key={field.id} className="space-y-1.5">
-            <label className="flex items-center justify-between text-sm font-semibold text-[#101010]">
+          <div key={field.id} className="space-y-1.5 rounded-xl border border-neutral-100 bg-neutral-50/60 p-3">
+            <div className="flex items-center justify-between text-sm font-semibold text-[#101010]">
               <span>
                 {field.label}
                 {field.isRequired && <span className="ml-1 text-[#D94A65]">*</span>}
@@ -45,7 +45,7 @@ export function DynamicFieldsRenderer({
               {!field.isRequired && (
                 <span className="text-xs font-normal text-neutral-500">Optional</span>
               )}
-            </label>
+            </div>
 
             {field.fieldType === 'textarea' ? (
               <textarea
@@ -53,7 +53,7 @@ export function DynamicFieldsRenderer({
                 value={val}
                 onChange={(e) => onChange(field.fieldKey, e.target.value)}
                 placeholder={field.placeholder || ''}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${
+                className={`field transition focus:ring-2 ${
                   err
                     ? 'border-[#D94A65] focus:ring-[#D94A65]/30'
                     : 'border-neutral-300 focus:border-[#800020] focus:ring-[#800020]/20'
@@ -63,7 +63,7 @@ export function DynamicFieldsRenderer({
               <select
                 value={val}
                 onChange={(e) => onChange(field.fieldKey, e.target.value)}
-                className={`w-full rounded-xl border bg-white px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${
+                className={`field transition focus:ring-2 ${
                   err
                     ? 'border-[#D94A65] focus:ring-[#D94A65]/30'
                     : 'border-neutral-300 focus:border-[#800020] focus:ring-[#800020]/20'
@@ -85,7 +85,7 @@ export function DynamicFieldsRenderer({
                       key={opt}
                       type="button"
                       onClick={() => onChange(field.fieldKey, opt)}
-                      className={`rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition ${
+                      className={`touch-target rounded-xl border px-3.5 py-2.5 text-left text-sm font-medium transition ${
                         selected
                           ? 'border-[#800020] bg-[#800020]/10 text-[#800020]'
                           : 'border-neutral-300 bg-white text-neutral-700 hover:border-neutral-400'
@@ -109,7 +109,7 @@ export function DynamicFieldsRenderer({
                 value={val}
                 onChange={(e) => onChange(field.fieldKey, e.target.value)}
                 placeholder={field.placeholder || ''}
-                className={`w-full rounded-xl border px-3.5 py-2.5 text-sm outline-none transition focus:ring-2 ${
+                className={`field transition focus:ring-2 ${
                   err
                     ? 'border-[#D94A65] focus:ring-[#D94A65]/30'
                     : 'border-neutral-300 focus:border-[#800020] focus:ring-[#800020]/20'

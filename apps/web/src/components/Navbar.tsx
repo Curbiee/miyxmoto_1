@@ -34,7 +34,7 @@ export function Navbar({
           {announcementText}
         </div>
       )}
-      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
+      <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-2.5 sm:px-6 sm:py-3 lg:px-8">
         <Link href="/" className="flex items-center gap-3">
           <img
             src="/logo.png"
@@ -76,14 +76,14 @@ export function Navbar({
           <Link
             href="/products"
             aria-label="Search products"
-            className="rounded-full p-2 text-neutral-700 hover:bg-neutral-100 hover:text-[#800020]"
+            className="hidden h-10 w-10 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 hover:text-[#800020] sm:flex"
           >
             <Search className="h-5 w-5" />
           </Link>
 
           <Link
             href="/cart"
-            className="relative inline-flex items-center gap-2 rounded-full bg-[#101010] px-3.5 py-2 text-xs font-semibold text-white transition hover:bg-[#800020] sm:text-sm"
+            className="relative inline-flex h-10 items-center gap-2 rounded-full bg-[#101010] px-3.5 text-xs font-semibold text-white transition hover:bg-[#800020] sm:text-sm"
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Cart</span>
@@ -97,7 +97,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="rounded-lg p-2 text-neutral-700 hover:bg-neutral-100 md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 md:hidden"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}

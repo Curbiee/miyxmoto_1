@@ -20,6 +20,8 @@ import {
   OrderStatus,
 } from '@miyxmoto/shared';
 import { mobileFetch } from '../lib/api';
+import { StatusPill } from '../components/StatusPill';
+import { MOBILE_THEME, sharedStyles } from '../theme';
 
 interface MobileOrder {
   id: string;
@@ -209,12 +211,15 @@ export function OrdersScreen({
           >
             <View style={styles.rowBetween}>
               <Text style={styles.ref}>{item.orderRef}</Text>
-              <Text style={styles.chip}>{item.status}</Text>
+              <StatusPill value={item.status} />
             </View>
             <Text style={styles.customer}>
-              {item.customerName} • {item.paymentMethod} ({item.paymentStatus})
+              {item.customerName} • {item.paymentMethod}
             </Text>
-            <Text style={styles.total}>{formatPhpFromCentavos(item.totalCentavos)}</Text>
+            <View style={styles.cardFooter}>
+              <Text style={styles.total}>{formatPhpFromCentavos(item.totalCentavos)}</Text>
+              <StatusPill value={item.paymentStatus} />
+            </View>
           </TouchableOpacity>
         )}
       />
@@ -235,10 +240,10 @@ export function OrdersScreen({
             <Text style={styles.meta}>
               {selected.customerName} • {selected.customerEmail}
             </Text>
-            <Text style={styles.meta}>
-              Total: {formatPhpFromCentavos(selected.totalCentavos)} • Payment:{' '}
-              {selected.paymentStatus}
-            </Text>
+            <View style={styles.modalTotalRow}>
+              <Text style={styles.modalTotal}>{formatPhpFromCentavos(selected.totalCentavos)}</Text>
+              <StatusPill value={selected.paymentStatus} />
+            </View>
 
             <Text style={styles.secLabel}>Items</Text>
             {selected.items.map((i) => (
@@ -314,6 +319,9 @@ export function OrdersScreen({
             />
 
             <Text style={styles.secLabel}>Update Status</Text>
+            <Text style={styles.helpText}>
+              Sensitive actions require confirmation. Unpaid orders cannot be completed without an audited override.
+            </Text>
             <View style={styles.statusGrid}>
               {ORDER_STATUSES.map((s) => (
                 <TouchableOpacity
@@ -333,54 +341,42 @@ export function OrdersScreen({
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1, backgroundColor: '#F5F5F5' },
-  syncBanner: { padding: 10, marginHorizontal: 16, marginTop: 10, borderRadius: 10 },
+  container: sharedStyles.screen,
+  syncBanner: sharedStyles.banner,
   syncPending: { backgroundColor: '#FEF3C7' },
   syncSuccess: { backgroundColor: '#D1FAE5' },
   syncFailed: { backgroundColor: '#FEE2E2' },
-  syncText: { fontSize: 12, fontWeight: '700', color: '#101010' },
+  syncText: sharedStyles.bannerText,
   searchRow: { flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 8 },
-  searchInput: {
-    flex: 1,
-    backgroundColor: BRAND_COLORS.white,
-    borderRadius: 12,
-    borderWidth: 1,
-    borderColor: '#DDD',
-    paddingHorizontal: 14,
-    minHeight: 46,
-  },
+  searchInput: sharedStyles.input,
   searchBtn: {
-    backgroundColor: BRAND_COLORS.primaryMaroon,
-    borderRadius: 12,
+    ...sharedStyles.primaryButton,
     paddingHorizontal: 18,
-    justifyContent: 'center',
     minHeight: 46,
   },
-  searchBtnText: { color: '#FFF', fontWeight: '800' },
-  card: {
-    backgroundColor: '#FFF',
-    borderRadius: 16,
-    padding: 16,
-    marginBottom: 10,
-    borderWidth: 1,
-    borderColor: '#E5E5E5',
-  },
-  rowBetween: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center' },
+  searchBtnText: sharedStyles.primaryButtonText,
+  card: sharedStyles.card,
+  rowBetween: sharedStyles.rowBetween,
   ref: { fontSize: 15, fontWeight: '800', color: BRAND_COLORS.primaryMaroon },
-  chip: {
-    fontSize: 11,
-    fontWeight: '700',
-    backgroundColor: '#F3F4F6',
-    paddingHorizontal: 8,
-    paddingVertical: 3,
-    borderRadius: 99,
+  customer: sharedStyles.sub,
+  cardFooter: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 8,
   },
-  customer: { fontSize: 12, color: '#555', marginTop: 4 },
-  total: { fontSize: 15, fontWeight: '800', color: '#101010', marginTop: 6 },
-  modalBody: { flex: 1, padding: 20, backgroundColor: '#FFF' },
+  total: { fontSize: 16, fontWeight: '800', color: MOBILE_THEME.text },
+  modalBody: { flex: 1, padding: 20, backgroundColor: MOBILE_THEME.surface },
   modalTitle: { fontSize: 22, fontWeight: '800', color: BRAND_COLORS.primaryMaroon },
+  modalTotalRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginTop: 10,
+  },
+  modalTotal: { fontSize: 18, fontWeight: '800', color: MOBILE_THEME.text },
   closeBtn: { padding: 10, backgroundColor: '#F3F4F6', borderRadius: 10 },
-  meta: { fontSize: 13, color: '#555', marginTop: 4 },
+  meta: sharedStyles.sub,
   secLabel: {
     fontSize: 12,
     fontWeight: '800',
@@ -389,12 +385,20 @@ const styles = StyleSheet.create({
     marginTop: 18,
     marginBottom: 6,
   },
-  itemText: { fontSize: 14, color: '#101010', marginBottom: 4 },
+  itemText: { fontSize: 14, color: MOBILE_THEME.text, marginBottom: 5 },
   manualBox: {
     backgroundColor: '#FEF3C7',
     borderRadius: 14,
     padding: 14,
     marginTop: 14,
+    borderWidth: 1,
+    borderColor: '#FDE68A',
+  },
+  helpText: {
+    fontSize: 12,
+    color: MOBILE_THEME.muted,
+    lineHeight: 17,
+    marginBottom: 8,
   },
   actionBtn: {
     minHeight: 44,
@@ -404,18 +408,19 @@ const styles = StyleSheet.create({
   },
   actionText: { color: '#FFF', fontWeight: '800', fontSize: 13 },
   textArea: {
-    borderWidth: 1,
-    borderColor: '#DDD',
-    borderRadius: 12,
-    padding: 12,
-    fontSize: 14,
+    ...sharedStyles.input,
+    minHeight: 88,
+    paddingTop: 12,
+    paddingBottom: 12,
+    textAlignVertical: 'top',
   },
   statusGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 6 },
   statusBtn: {
     backgroundColor: BRAND_COLORS.nearBlack,
     borderRadius: 10,
     paddingHorizontal: 14,
-    paddingVertical: 12,
+    minHeight: 44,
+    justifyContent: 'center',
   },
   statusBtnText: { color: '#FFF', fontSize: 12, fontWeight: '700' },
 });
