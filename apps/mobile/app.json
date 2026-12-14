@@ -1,0 +1,27 @@
+{
+  "expo": {
+    "name": "MiyxMoto Admin",
+    "slug": "miyxmoto-admin",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "android": {
+      "package": "com.miyxmoto.admin",
+      "adaptiveIcon": {
+        "backgroundColor": "#800020"
+      }
+    },
+    "ios": {
+      "bundleIdentifier": "com.miyxmoto.admin",
+      "supportsTablet": true
+    },
+    "plugins": [
+      "expo-secure-store",
+      "expo-local-authentication",
+      "expo-notifications"
+    ],
+    "extra": {
+      "apiUrl": "http://10.0.2.2:4000"
+    }
+  }
+}

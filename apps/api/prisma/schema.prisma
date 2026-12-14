@@ -1,0 +1,299 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Admin {
+  id           String   @id @default(cuid())
+  email        String   @unique
+  name         String
+  passwordHash String
+  role         String   @default("OWNER") // OWNER | STAFF
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  sessions      AdminSession[]
+  deviceTokens  NotificationDeviceToken[]
+  auditLogs     AuditLog[]
+  statusChanges OrderStatusHistory[]
+}
+
+model AdminSession {
+  id               String    @id @default(cuid())
+  adminId          String
+  refreshTokenHash String
+  deviceName       String?
+  expiresAt        DateTime
+  revokedAt        DateTime?
+  createdAt        DateTime  @default(now())
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+}
+
+model Category {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  description  String?
+  imageUrl     String?
+  isActive     Boolean  @default(true)
+  displayOrder Int      @default(0)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  products Product[]
+}
+
+model Product {
+  id                String   @id @default(cuid())
+  categoryId        String
+  name              String
+  slug              String   @unique
+  description       String
+  imageUrl          String?
+  basePriceCentavos Int      @default(0)
+  isAvailable       Boolean  @default(true)
+  isActive          Boolean  @default(true)
+  isFeatured        Boolean  @default(false)
+  salesCount        Int      @default(0)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  category     Category             @relation(fields: [categoryId], references: [id])
+  variations   ProductVariation[]
+  customFields ProductCustomField[]
+  orderItems   OrderItem[]
+  reviews      Review[]
+
+  @@index([categoryId])
+  @@index([isActive, isFeatured])
+}
+
+model ProductVariation {
+  id            String   @id @default(cuid())
+  productId     String
+  name          String
+  sku           String?
+  priceCentavos Int
+  isAvailable   Boolean  @default(true)
+  displayOrder  Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  product      Product              @relation(fields: [productId], references: [id], onDelete: Cascade)
+  customFields ProductCustomField[]
+  orderItems   OrderItem[]
+
+  @@index([productId])
+}
+
+model ProductCustomField {
+  id              String   @id @default(cuid())
+  productId       String
+  variationId     String?
+  fieldKey        String
+  label           String
+  fieldType       String   // text | number | email | dropdown | multiple_choice | textarea
+  placeholder     String?
+  instructions    String?
+  isRequired      Boolean  @default(true)
+  validationRules String?  // JSON string
+  displayOrder    Int      @default(0)
+  isActive        Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  product   Product           @relation(fields: [productId], references: [id], onDelete: Cascade)
+  variation ProductVariation? @relation(fields: [variationId], references: [id], onDelete: SetNull)
+
+  @@index([productId, displayOrder])
+}
+
+model Order {
+  id            String    @id @default(cuid())
+  orderRef      String    @unique
+  customerName  String
+  customerEmail String
+  customerPhone String?
+  totalCentavos Int
+  currency      String    @default("PHP")
+  status        String    @default("PENDING_PAYMENT")
+  paymentStatus String    @default("PENDING")
+  paymentMethod String
+  internalNotes String?
+  customerNote  String?
+  completedAt   DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  items         OrderItem[]
+  fieldValues   OrderCustomFieldValue[]
+  payments      Payment[]
+  statusHistory OrderStatusHistory[]
+  reviews       Review[]
+
+  @@index([orderRef, customerEmail])
+  @@index([status, createdAt])
+}
+
+model OrderItem {
+  id                     String   @id @default(cuid())
+  orderId                String
+  productId              String
+  variationId            String
+  productNameSnapshot    String
+  variationNameSnapshot  String
+  unitPriceCentavos      Int
+  quantity               Int
+  subtotalCentavos       Int
+  createdAt              DateTime @default(now())
+
+  order     Order            @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product   Product          @relation(fields: [productId], references: [id])
+  variation ProductVariation @relation(fields: [variationId], references: [id])
+
+  @@index([orderId])
+}
+
+model OrderCustomFieldValue {
+  id          String   @id @default(cuid())
+  orderId     String
+  orderItemId String?
+  fieldKey    String
+  label       String
+  value       String
+  createdAt   DateTime @default(now())
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model Payment {
+  id               String    @id @default(cuid())
+  orderId          String
+  provider         String    // PAYMONGO | MANUAL
+  method           String    // GCASH | QRPH | PAYMONGO_CHECKOUT | MANUAL
+  gatewayRef       String?   @unique
+  checkoutUrl      String?
+  qrData           String?
+  manualRef        String?
+  manualProofUrl   String?
+  amountCentavos   Int
+  currency         String    @default("PHP")
+  status           String    @default("PENDING") // PENDING | AWAITING_REVIEW | PAID | FAILED | EXPIRED | REFUNDED
+  idempotencyKey   String?   @unique
+  rawPayload       String?
+  expiresAt        DateTime?
+  paidAt           DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  order Order @relation(fields: [orderId], references: [id], onDelete: Cascade)
+
+  @@index([orderId])
+}
+
+model OrderStatusHistory {
+  id                String   @id @default(cuid())
+  orderId           String
+  fromStatus        String?
+  toStatus          String
+  changedByAdminId  String?
+  customerMessage   String?
+  internalNote      String?
+  createdAt         DateTime @default(now())
+
+  order   Order  @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  admin   Admin? @relation(fields: [changedByAdminId], references: [id], onDelete: SetNull)
+
+  @@index([orderId, createdAt])
+}
+
+model Review {
+  id           String   @id @default(cuid())
+  orderId      String
+  productId    String
+  customerName String
+  rating       Int
+  comment      String
+  status       String   @default("PENDING") // PENDING | APPROVED | HIDDEN
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  order   Order   @relation(fields: [orderId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([orderId, productId])
+  @@index([productId, status])
+}
+
+model Notification {
+  id        String   @id @default(cuid())
+  audience  String   @default("ADMIN") // ADMIN | CUSTOMER
+  title     String
+  body      String
+  type      String   // NEW_ORDER | PAYMENT_VERIFIED | MANUAL_PAYMENT | NEW_REVIEW | ORDER_ATTENTION
+  entityId  String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+
+  @@index([audience, isRead, createdAt])
+}
+
+model NotificationDeviceToken {
+  id        String   @id @default(cuid())
+  adminId   String
+  token     String   @unique
+  platform  String   @default("ANDROID") // ANDROID | IOS
+  isActive  Boolean  @default(true)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  admin Admin @relation(fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@index([adminId])
+}
+
+model StoreSettings {
+  id                     String   @id @default("default")
+  storeName              String   @default("MiyxMoto Shop")
+  tagline                String   @default("Digital Essentials & Game Top-Ups")
+  logoUrl                String   @default("/logo.png")
+  description            String   @default("Fast, reliable game top-ups, subscriptions, and digital essentials.")
+  contactEmail           String   @default("support@miyxmoto.shop")
+  contactPhone           String   @default("+63 917 000 0000")
+  socialLinksJson        String   @default("{}")
+  announcementText       String?  @default("Welcome to MiyxMoto Shop! Instant PHP checkout via GCash & QR Ph.")
+  bannersJson            String   @default("[]")
+  enabledPaymentMethods  String   @default("[\"GCASH\",\"QRPH\",\"MANUAL\"]")
+  manualPaymentInstructions String @default("Send payment via GCash or MariBank QR Ph and submit your reference number for admin verification.")
+  currency               String   @default("PHP")
+  timezone               String   @default("Asia/Manila")
+  maintenanceMode        Boolean  @default(false)
+  maintenanceMessage     String?  @default("We are performing scheduled maintenance. Please check back shortly.")
+  updatedAt              DateTime @updatedAt
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  adminId    String?
+  action     String
+  entityType String
+  entityId   String?
+  details    String?
+  ipAddress  String?
+  createdAt  DateTime @default(now())
+
+  admin Admin? @relation(fields: [adminId], references: [id], onDelete: SetNull)
+
+  @@index([createdAt])
+  @@index([entityType, entityId])
+}

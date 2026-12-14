@@ -1,0 +1,39 @@
+@import "tailwindcss";
+
+:root {
+  --maroon-primary: #800020;
+  --maroon-deep: #4A0018;
+  --near-black: #101010;
+  --white: #FFFFFF;
+  --accent-red: #D94A65;
+}
+
+body {
+  background-color: #fafafa;
+  color: #101010;
+  font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+}
+
+.bg-maroon-gradient {
+  background: linear-gradient(135deg, #4A0018 0%, #800020 55%, #101010 100%);
+}
+
+.btn-primary {
+  background-color: #800020;
+  color: #ffffff;
+  transition: background-color 150ms ease, transform 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: #4A0018;
+}
+
+.btn-accent {
+  background-color: #D94A65;
+  color: #ffffff;
+  transition: background-color 150ms ease;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: #b93650;
+}

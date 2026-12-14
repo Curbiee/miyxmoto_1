@@ -1,0 +1,80 @@
+import React from 'react';
+import Link from 'next/link';
+import { Star } from 'lucide-react';
+import { formatPhpFromCentavos, ProductDTO } from '@miyxmoto/shared';
+
+export function ProductCard({ product }: { product: ProductDTO }) {
+  const minPrice =
+    product.variations.length > 0
+      ? Math.min(...product.variations.map((v) => v.priceCentavos))
+      : product.basePriceCentavos;
+
+  return (
+    <Link
+      href={`/products/${product.slug}`}
+      className="group flex flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#800020]/40 hover:shadow-md"
+    >
+      <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#4A0018] via-[#800020] to-[#101010]">
+        {product.imageUrl ? (
+          <img
+            src={product.imageUrl}
+            alt={product.name}
+            className="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+          />
+        ) : (
+          <div className="flex h-full w-full flex-col items-center justify-center p-4 text-center">
+            <span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold text-white">
+              {product.category?.name || 'Digital Product'}
+            </span>
+            <span className="mt-2 text-lg font-extrabold text-white">
+              {product.name}
+            </span>
+          </div>
+        )}
+        {!product.isAvailable && (
+          <span className="absolute right-3 top-3 rounded-full bg-[#101010]/90 px-2.5 py-1 text-xs font-semibold text-white">
+            Out of Stock
+          </span>
+        )}
+        {product.isFeatured && product.isAvailable && (
+          <span className="absolute left-3 top-3 rounded-full bg-[#D94A65] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+            Featured
+          </span>
+        )}
+      </div>
+
+      <div className="flex flex-1 flex-col justify-between p-4">
+        <div>
+          <p className="text-xs font-semibold uppercase tracking-wide text-[#800020]">
+            {product.category?.name}
+          </p>
+          <h3 className="mt-1 line-clamp-2 text-base font-bold text-[#101010] group-hover:text-[#800020]">
+            {product.name}
+          </h3>
+          <p className="mt-1.5 line-clamp-2 text-xs text-neutral-600">
+            {product.description}
+          </p>
+        </div>
+
+        <div className="mt-4 flex items-center justify-between border-t border-neutral-100 pt-3">
+          <div>
+            <span className="block text-[11px] text-neutral-500">Starts at</span>
+            <span className="text-base font-extrabold text-[#101010]">
+              {formatPhpFromCentavos(minPrice)}
+            </span>
+          </div>
+          {product.averageRating ? (
+            <div className="flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-1 text-xs font-semibold text-amber-700">
+              <Star className="h-3.5 w-3.5 fill-amber-400 text-amber-400" />
+              <span>{product.averageRating}</span>
+            </div>
+          ) : (
+            <span className="rounded-full bg-neutral-100 px-2.5 py-1 text-xs font-medium text-neutral-600">
+              {product.variations.length} options
+            </span>
+          )}
+        </div>
+      </div>
+    </Link>
+  );
+}

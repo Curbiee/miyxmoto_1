@@ -1,0 +1,18 @@
+{
+  "name": "miyxmoto-shop-monorepo",
+  "version": "1.0.0",
+  "private": true,
+  "workspaces": [
+    "packages/*",
+    "apps/api",
+    "apps/web"
+  ],
+  "scripts": {
+    "dev:api": "npm --workspace=@miyxmoto/api run dev",
+    "dev:web": "npm --workspace=@miyxmoto/web run dev",
+    "dev:mobile": "npm --prefix apps/mobile run start",
+    "build": "npm --workspace=@miyxmoto/shared run build && npm --workspace=@miyxmoto/api run build && npm --workspace=@miyxmoto/web run build",
+    "seed": "npm --workspace=@miyxmoto/api run seed",
+    "typecheck": "npm --workspace=@miyxmoto/shared run typecheck && npm --workspace=@miyxmoto/api run typecheck && npm --workspace=@miyxmoto/web run typecheck && npm --prefix apps/mobile run typecheck"
+  }
+}

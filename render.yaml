@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: miyxmoto-api
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm --workspace=@miyxmoto/shared run build && npm --workspace=@miyxmoto/api exec prisma generate -- --schema=prisma/schema.postgresql.prisma && npm --workspace=@miyxmoto/api run build
+    startCommand: npm --workspace=@miyxmoto/api exec prisma db push -- --schema=prisma/schema.postgresql.prisma && npm --workspace=@miyxmoto/api run start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_ACCESS_SECRET
+        generateValue: true
+      - key: JWT_REFRESH_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        sync: false
+      - key: PUBLIC_API_URL
+        sync: false
+      - key: PUBLIC_WEB_URL
+        sync: false
+      - key: PAYMONGO_SECRET_KEY
+        sync: false
+      - key: PAYMONGO_WEBHOOK_SECRET
+        sync: false
