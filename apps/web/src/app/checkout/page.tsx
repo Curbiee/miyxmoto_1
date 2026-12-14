@@ -254,6 +254,19 @@ export default function CheckoutPage() {
                   </p>
                 </div>
 
+                {/* Emphasized Exact Amount Banner */}
+                <div className="rounded-2xl bg-[#800020] p-4 text-center text-white shadow-sm">
+                  <span className="block text-xs font-bold uppercase tracking-wider text-pink-100">
+                    Exact Amount to Send
+                  </span>
+                  <span className="mt-1 block text-3xl font-extrabold tracking-tight">
+                    {formatPhpFromCentavos(createdOrder.order.totalCentavos)}
+                  </span>
+                  <span className="mt-1 block text-[11px] text-pink-100">
+                    Please send the exact PHP amount shown above to avoid delays.
+                  </span>
+                </div>
+
                 {/* Seller GCash Card */}
                 {createdOrder.order.paymentMethod === 'GCASH' && (
                   <div className="rounded-2xl border border-[#800020]/20 bg-white p-5">
