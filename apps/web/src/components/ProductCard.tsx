@@ -12,7 +12,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:border-[#800020]/40 hover:shadow-md active:scale-[0.99]"
+      className="product-card group flex min-h-[260px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm transition hover:-translate-y-1.5 hover:border-[#800020]/40 hover:shadow-[0_16px_32px_rgba(128,0,32,0.12)] active:scale-[0.99]"
     >
       <div className="relative aspect-[16/10] w-full overflow-hidden bg-gradient-to-br from-[#4A0018] via-[#800020] to-[#101010]">
         {product.imageUrl ? (
@@ -37,13 +37,13 @@ export function ProductCard({ product }: { product: ProductDTO }) {
           </span>
         )}
         {product.isFeatured && product.isAvailable && (
-          <span className="absolute left-3 top-3 rounded-full bg-[#D94A65] px-2.5 py-1 text-[11px] font-bold text-white shadow">
+          <span className="absolute left-3 top-3 rounded-full bg-[#D94A65] px-2.5 py-1 text-[11px] font-bold text-white shadow ring-1 ring-white/30">
             Featured
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col justify-between p-4 sm:p-5">
+      <div className="flex flex-1 flex-col justify-between border-t border-[#800020]/10 p-4 sm:p-5">
         <div>
           <p className="text-xs font-semibold uppercase tracking-wide text-[#800020]">
             {product.category?.name}

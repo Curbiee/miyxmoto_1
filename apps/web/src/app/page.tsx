@@ -64,13 +64,13 @@ export default async function HomePage() {
       {/* Hero Section */}
       <section className="-mx-4 -mt-6 bg-maroon-gradient text-white sm:-mx-6 lg:-mx-8">
         <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 md:grid-cols-2 lg:px-8 lg:py-16">
-            <div>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-3 py-1 text-xs font-semibold text-pink-100">
+            <div className="animate-fade-up">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-pink-100 shadow-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#D94A65]" />
                 {settings.tagline || 'Digital Essentials & Game Top-Ups'}
               </span>
               <h1 className="mt-4 text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl lg:text-5xl">
-                Fast, Verified Top-Ups &amp; Digital Passes in PHP
+                Fast, Verified <span className="text-[#f1a7b6]">Top-Ups</span> &amp; Digital Passes in PHP
               </h1>
               <p className="mt-4 max-w-xl text-sm leading-relaxed text-neutral-200 sm:text-base">
                 {settings.description ||
@@ -81,7 +81,7 @@ export default async function HomePage() {
               <form
                 action="/products"
                 method="GET"
-                className="mt-6 flex max-w-md overflow-hidden rounded-2xl bg-white p-1.5 shadow-lg"
+                className="mt-6 flex max-w-md overflow-hidden rounded-2xl bg-white p-1.5 shadow-[0_12px_28px_rgba(0,0,0,0.22)] ring-1 ring-white/30"
               >
                 <div className="flex flex-1 items-center gap-2 px-3 text-neutral-500">
                   <Search className="h-4 w-4 shrink-0" />
@@ -94,7 +94,7 @@ export default async function HomePage() {
                 </div>
                 <button
                   type="submit"
-                  className="min-h-11 rounded-xl bg-[#800020] px-4 text-sm font-bold text-white transition hover:bg-[#4A0018]"
+                  className="min-h-11 rounded-xl bg-[#800020] px-4 text-sm font-bold text-white shadow-[0_6px_16px_rgba(128,0,32,0.35)] transition hover:-translate-y-0.5 hover:bg-[#4A0018]"
                 >
                   Search
                 </button>
@@ -103,7 +103,7 @@ export default async function HomePage() {
               <div className="mt-6 grid gap-3 sm:flex sm:flex-wrap">
                 <Link
                   href="/products"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D94A65] px-5 py-3 text-sm font-bold text-white shadow transition hover:bg-[#b93650] sm:w-auto"
+                  className="animate-glow inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#D94A65] px-5 py-3 text-sm font-bold text-white transition hover:-translate-y-0.5 hover:bg-[#b93650] sm:w-auto"
                 >
                   Browse All Products
                   <ArrowRight className="h-4 w-4" />
@@ -117,8 +117,8 @@ export default async function HomePage() {
               </div>
             </div>
 
-            <div className="flex justify-center">
-              <div className="relative rounded-2xl border border-white/15 bg-black/30 p-4 backdrop-blur-sm sm:rounded-3xl sm:p-6">
+            <div className="animate-fade-up anim-delay-2 flex justify-center">
+              <div className="animate-float relative rounded-2xl border border-[#D94A65]/30 bg-black/30 p-4 shadow-[0_18px_50px_rgba(0,0,0,0.35)] backdrop-blur-sm sm:rounded-3xl sm:p-6">
                 <img
                   src="/logo.png"
                   alt="MiyxMoto Shop Mascot"
@@ -151,7 +151,7 @@ export default async function HomePage() {
                 (b: { id: string; title: string; subtitle: string; ctaLabel?: string; ctaHref?: string }) => (
                   <div
                     key={b.id}
-                    className="flex flex-col justify-between rounded-2xl border border-[#800020]/20 bg-white p-6 shadow-sm"
+                    className="card-accent-top hover-lift flex flex-col justify-between rounded-2xl border border-[#800020]/20 bg-white p-6 shadow-sm"
                   >
                     <div>
                       <h2 className="text-lg font-extrabold text-[#800020]">{b.title}</h2>
@@ -175,7 +175,8 @@ export default async function HomePage() {
         {/* Popular Categories */}
         <section className="pt-10 sm:pt-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+            <div className="section-heading">
+              <p className="eyebrow mb-1">Browse by type</p>
               <h2 className="text-xl font-extrabold text-[#101010] sm:text-2xl">
                 Popular Categories
               </h2>
@@ -196,7 +197,7 @@ export default async function HomePage() {
               <Link
                 key={cat.id}
                 href={`/products?category=${cat.slug}`}
-                className="group flex min-h-[110px] flex-col justify-center rounded-2xl border border-neutral-200 bg-white p-4 text-center shadow-sm transition hover:border-[#800020] hover:shadow"
+                className="group hover-lift flex min-h-[110px] flex-col justify-center rounded-2xl border border-neutral-200 bg-white p-4 text-center shadow-sm"
               >
                 <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-[#800020]/10 text-lg font-extrabold text-[#800020] group-hover:bg-[#800020] group-hover:text-white">
                   {cat.name.slice(0, 2).toUpperCase()}
@@ -215,7 +216,8 @@ export default async function HomePage() {
         {/* Featured Products */}
         <section className="pt-10 sm:pt-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+            <div className="section-heading">
+              <p className="eyebrow mb-1">Hand-picked</p>
               <h2 className="text-xl font-extrabold text-[#101010] sm:text-2xl">
                 Featured Products
               </h2>
@@ -241,7 +243,8 @@ export default async function HomePage() {
         {/* Best Sellers */}
         <section className="pt-10 sm:pt-12">
           <div className="flex flex-wrap items-end justify-between gap-3">
-            <div>
+            <div className="section-heading">
+              <p className="eyebrow mb-1">Customer favorites</p>
               <h2 className="text-xl font-extrabold text-[#101010] sm:text-2xl">Best Sellers</h2>
               <p className="text-sm text-neutral-600">
                 Most popular among MiyxMoto customers

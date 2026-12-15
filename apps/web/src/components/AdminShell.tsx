@@ -96,8 +96,8 @@ export function AdminShell({
   return (
     <div className="flex min-h-screen bg-neutral-100">
       {/* Desktop Persistent Sidebar */}
-      <aside className="hidden w-64 shrink-0 flex-col bg-[#101010] text-neutral-300 lg:flex">
-        <div className="flex items-center gap-3 border-b border-neutral-800 px-5 py-5">
+      <aside className="hidden w-64 shrink-0 flex-col border-r border-[#800020]/30 bg-[#101010] text-neutral-300 lg:flex">
+        <div className="flex items-center gap-3 border-b border-[#800020]/30 bg-gradient-to-r from-[#4A0018]/40 to-transparent px-5 py-5">
           <img
             src="/logo.png"
             alt="MiyxMoto Admin"
@@ -120,10 +120,10 @@ export function AdminShell({
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
+                className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition-all ${
                   active
-                    ? 'bg-[#800020] text-white'
-                    : 'text-neutral-300 hover:bg-neutral-800 hover:text-white'
+                    ? 'admin-side-link-active text-white'
+                    : 'text-neutral-300 hover:bg-[#800020]/10 hover:text-white'
                 }`}
               >
                 <Icon className="h-4 w-4" />
@@ -202,7 +202,7 @@ export function AdminShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-neutral-200 bg-white px-4 py-3 sm:px-6">
+        <header className="admin-topbar sticky top-0 z-30 flex items-center justify-between border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -220,7 +220,7 @@ export function AdminShell({
           <div className="flex items-center gap-3">
             <Link
               href="/admin/orders"
-              className="relative rounded-full bg-neutral-100 p-2 text-neutral-700 hover:bg-neutral-200"
+              className="relative rounded-full border border-[#800020]/10 bg-[#800020]/5 p-2 text-[#800020] transition hover:bg-[#800020]/10"
               title="Notifications"
             >
               <Bell className="h-5 w-5" />
@@ -233,7 +233,7 @@ export function AdminShell({
           </div>
         </header>
 
-        <main className="flex-1 p-4 pb-28 sm:p-6 lg:pb-6">{children}</main>
+        <main className="admin-content flex-1 p-4 pb-28 sm:p-6 lg:pb-6">{children}</main>
       </div>
       <AdminMobileNav />
     </div>

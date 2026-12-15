@@ -17,19 +17,20 @@ export function Footer({
   socialLinks = {},
 }: FooterProps) {
   return (
-    <footer className="mt-16 border-t border-neutral-800 bg-[#101010] text-neutral-300">
+    <footer className="mt-16 border-t border-[#800020]/40 bg-[#101010] text-neutral-300">
+      <div className="h-1 bg-gradient-to-r from-[#4A0018] via-[#D94A65] to-[#800020]" />
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
           <div className="flex items-center gap-3">
             <img
               src="/logo.png"
               alt={storeName}
-              className="h-10 w-10 rounded-full border border-[#D94A65] object-cover"
+              className="h-10 w-10 rounded-full border border-[#D94A65] object-cover shadow-[0_0_0_3px_rgba(217,74,101,0.12)]"
             />
             <span className="text-lg font-bold text-white">{storeName}</span>
           </div>
           <p className="mt-3 text-sm leading-relaxed text-neutral-400">{description}</p>
-          <p className="mt-3 inline-block rounded-full bg-[#4A0018] px-3 py-1 text-xs font-semibold text-white">
+          <p className="mt-3 inline-block rounded-full border border-[#D94A65]/30 bg-[#4A0018] px-3 py-1 text-xs font-semibold text-white">
             PHP (₱) • Asia/Manila (GMT+8)
           </p>
         </div>
@@ -40,22 +41,22 @@ export function Footer({
           </h3>
           <ul className="mt-3 space-y-2 text-sm">
             <li>
-              <Link href="/products" className="hover:text-[#D94A65]">
+              <Link href="/products" className="transition hover:text-[#D94A65]">
                 All Products
               </Link>
             </li>
             <li>
-              <Link href="/categories" className="hover:text-[#D94A65]">
+              <Link href="/categories" className="transition hover:text-[#D94A65]">
                 Categories
               </Link>
             </li>
             <li>
-              <Link href="/orders" className="hover:text-[#D94A65]">
+              <Link href="/orders" className="transition hover:text-[#D94A65]">
                 Track My Order
               </Link>
             </li>
             <li>
-              <Link href="/cart" className="hover:text-[#D94A65]">
+              <Link href="/cart" className="transition hover:text-[#D94A65]">
                 Shopping Cart
               </Link>
             </li>
@@ -89,7 +90,7 @@ export function Footer({
                   href={url}
                   target="_blank"
                   rel="noreferrer"
-                  className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium capitalize text-neutral-200 hover:border-[#D94A65] hover:text-white"
+                  className="rounded-lg border border-neutral-700 px-3 py-1.5 text-xs font-medium capitalize text-neutral-200 transition hover:border-[#D94A65] hover:bg-[#800020]/20 hover:text-white"
                 >
                   {platform}
                 </a>

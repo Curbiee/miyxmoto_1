@@ -19,9 +19,9 @@ export function PageShell({
   mainClassName = '',
 }: PageShellProps) {
   return (
-    <div className="flex min-h-screen flex-col bg-[#fafafa]">
+    <div className="brand-canvas flex min-h-screen flex-col">
       <Navbar {...headerProps} />
-      <main className={`mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-8 lg:px-8 ${mainClassName}`}>
+      <main className={`page-content mx-auto w-full max-w-7xl flex-1 px-4 py-6 pb-28 sm:px-6 md:pb-8 lg:px-8 ${mainClassName}`}>
         {title ? <MobilePageHeader title={title} /> : null}
         {children}
       </main>

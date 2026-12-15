@@ -26,7 +26,7 @@ export function AdminMobileNav() {
   return (
     <nav
       aria-label="Admin mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-800 bg-[#101010]/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#800020]/40 bg-[#101010]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.25)] backdrop-blur lg:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {NAV.map((item) => {
@@ -39,11 +39,12 @@ export function AdminMobileNav() {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex min-h-[58px] flex-col items-center justify-center gap-1 text-[10px] font-bold transition ${
-                active ? 'text-[#D94A65]' : 'text-neutral-400 hover:text-white'
+              className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-[10px] font-bold transition ${
+                active ? 'tab-active text-[#D94A65]' : 'text-neutral-400 hover:text-white'
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <span className="tab-indicator" />
+              <Icon className={`h-5 w-5 transition-transform duration-200 ${active ? 'scale-110' : ''}`} />
               <span>{item.label}</span>
             </Link>
           );

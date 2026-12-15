@@ -28,7 +28,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#800020]/15 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(16,16,16,0.06)] backdrop-blur md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map((tab) => {
@@ -40,13 +40,14 @@ export function MobileTabBar() {
               key={tab.href}
               href={tab.href}
               className={`relative flex min-h-[58px] flex-col items-center justify-center gap-1 text-[10px] font-bold transition ${
-                active ? 'text-[#800020]' : 'text-neutral-500 hover:text-[#800020]'
+                active ? 'tab-active text-[#800020]' : 'text-neutral-500 hover:text-[#800020]'
               }`}
             >
-              <Icon className="h-5 w-5" />
+              <span className="tab-indicator" />
+              <Icon className={`h-5 w-5 transition-transform duration-200 ${active ? 'scale-110' : ''}`} />
               <span>{tab.label}</span>
               {tab.href === '/cart' && totalCount > 0 && (
-                <span className="absolute right-[22%] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D94A65] px-1 text-[9px] font-bold text-white">
+                <span className="animate-badge-pop absolute right-[22%] top-1.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D94A65] px-1 text-[9px] font-bold text-white shadow-sm">
                   {totalCount}
                 </span>
               )}
@@ -64,7 +65,7 @@ export function MobilePageHeader({ title }: { title: string }) {
       <Link
         href="/"
         aria-label="Go back"
-        className="flex h-10 w-10 items-center justify-center rounded-xl border border-neutral-200 bg-white text-neutral-700"
+        className="flex h-10 w-10 items-center justify-center rounded-xl border border-[#800020]/15 bg-white text-[#800020] shadow-sm transition hover:bg-[#800020]/5"
       >
         <ArrowLeft className="h-5 w-5" />
       </Link>

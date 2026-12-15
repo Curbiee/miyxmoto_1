@@ -1,7 +1,6 @@
 import React from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { BRAND_COLORS } from '@miyxmoto/shared';
-import { MOBILE_THEME } from '../theme';
 
 export function AppHeader({
   eyebrow = 'MIYXMOTO SHOP',
@@ -14,6 +13,7 @@ export function AppHeader({
 }) {
   return (
     <View style={styles.card}>
+      <View style={styles.accentBar} />
       <Text style={styles.eyebrow}>{eyebrow}</Text>
       <Text style={styles.title}>{title}</Text>
       {subtitle ? <Text style={styles.subtitle}>{subtitle}</Text> : null}
@@ -27,6 +27,22 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     padding: 18,
     marginBottom: 14,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.12)',
+    shadowColor: BRAND_COLORS.deepMaroon,
+    shadowOpacity: 0.28,
+    shadowRadius: 14,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 6,
+    overflow: 'hidden',
+  },
+  accentBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 4,
+    backgroundColor: BRAND_COLORS.accentRed,
   },
   eyebrow: {
     color: '#F5C2CC',

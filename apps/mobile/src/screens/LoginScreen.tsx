@@ -50,6 +50,7 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
       style={styles.container}
     >
       <View style={styles.card}>
+        <View style={styles.accentBar} />
         <View style={styles.logoWrap}>
           <Image source={require('../../assets/logo.png')} style={styles.logo} />
         </View>
@@ -109,11 +110,22 @@ const styles = StyleSheet.create({
     borderRadius: 26,
     padding: 24,
     alignItems: 'center',
-    shadowColor: '#000',
+    shadowColor: BRAND_COLORS.deepMaroon,
     shadowOpacity: 0.18,
     shadowRadius: 18,
     shadowOffset: { width: 0, height: 8 },
     elevation: 8,
+    borderWidth: 1,
+    borderColor: '#F1DADF',
+    overflow: 'hidden',
+  },
+  accentBar: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    height: 5,
+    backgroundColor: BRAND_COLORS.primaryMaroon,
   },
   logoWrap: {
     width: 72,
@@ -134,7 +146,7 @@ const styles = StyleSheet.create({
     fontSize: 12,
     fontWeight: '800',
     color: BRAND_COLORS.primaryMaroon,
-    letterSpacing: 1,
+    letterSpacing: 1.2,
   },
   title: {
     fontSize: 24,
