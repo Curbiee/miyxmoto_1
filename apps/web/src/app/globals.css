@@ -1,11 +1,29 @@
 @import "tailwindcss";
 
+@custom-variant dark (&:where(.dark, .dark *));
+
 :root {
   --maroon-primary: #800020;
   --maroon-deep: #4A0018;
   --near-black: #101010;
   --white: #FFFFFF;
   --accent-red: #D94A65;
+  --bg: #fafafa;
+  --bg-elev: #ffffff;
+  --bg-muted: #f5f5f5;
+  --text: #101010;
+  --text-muted: #525252;
+  --border: #e5e5e5;
+}
+
+.dark {
+  --bg: #12090c;
+  --bg-elev: #1b1115;
+  --bg-muted: #24161b;
+  --text: #f7f2f3;
+  --text-muted: #d6c7cb;
+  --border: #3a242b;
+  color-scheme: dark;
 }
 
 * {
@@ -17,16 +35,24 @@ html {
 }
 
 body {
-  background-color: #fafafa;
-  color: #101010;
+  background-color: var(--bg);
+  color: var(--text);
   font-family: 'Inter', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  transition: background-color 220ms ease, color 220ms ease;
 }
 
 .brand-canvas {
   background:
     radial-gradient(circle at 12% -8%, rgba(128, 0, 32, 0.09), transparent 26rem),
     radial-gradient(circle at 92% 18%, rgba(217, 74, 101, 0.06), transparent 24rem),
-    #fafafa;
+    var(--bg);
+}
+
+.dark .brand-canvas {
+  background:
+    radial-gradient(circle at 10% -10%, rgba(217, 74, 101, 0.22), transparent 28rem),
+    radial-gradient(circle at 90% 18%, rgba(128, 0, 32, 0.28), transparent 26rem),
+    linear-gradient(180deg, #12090c 0%, #160c10 100%);
 }
 
 button,
@@ -52,9 +78,9 @@ textarea:focus-visible {
 }
 
 .card {
-  border: 1px solid #e5e5e5;
+  border: 1px solid var(--border);
   border-radius: 1.25rem;
-  background-color: #ffffff;
+  background-color: var(--bg-elev);
   box-shadow: 0 1px 2px rgba(16, 16, 16, 0.05);
 }
 
@@ -66,6 +92,20 @@ textarea:focus-visible {
   padding: 0.625rem 0.875rem;
   font-size: 0.875rem;
   outline: none;
+}
+
+.dark .card {
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+}
+
+.dark .field {
+  border-color: #4a2f36;
+  background-color: #1f1418;
+  color: #f5f1f2;
+}
+
+.dark .field::placeholder {
+  color: #a58f95;
 }
 
 .field:focus {
@@ -145,6 +185,36 @@ textarea:focus-visible {
     radial-gradient(circle at 82% 70%, rgba(255, 255, 255, 0.12), transparent 26%);
   animation: maroonDrift 12s ease-in-out infinite alternate;
   pointer-events: none;
+}
+
+.bg-maroon-gradient::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 42px 42px;
+  mask-image: linear-gradient(to right, black, transparent 75%);
+  pointer-events: none;
+}
+
+.hero-orb {
+  position: absolute;
+  border-radius: 999px;
+  filter: blur(50px);
+  pointer-events: none;
+}
+
+.brand-spotlight {
+  background: linear-gradient(120deg, #800020, #d94a65 50%, #800020);
+  background-size: 200% 200%;
+  animation: spotlight 6s ease infinite;
+}
+
+@keyframes spotlight {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
 }
 
 .maroon-soft {
@@ -352,6 +422,49 @@ textarea:focus-visible {
 @keyframes announcementSweep {
   0%, 55% { transform: translateX(-100%); }
   80%, 100% { transform: translateX(100%); }
+}
+
+/* Dark mode compatibility for utility-heavy page markup */
+.dark .bg-white,
+.dark [class*="bg-[#fafafa]"] {
+  background-color: var(--bg-elev) !important;
+}
+
+.dark .bg-neutral-50,
+.dark .bg-neutral-100 {
+  background-color: var(--bg-muted) !important;
+}
+
+.dark .border-neutral-200 {
+  border-color: var(--border) !important;
+}
+
+.dark .border-neutral-100 {
+  border-color: rgba(255, 255, 255, 0.08) !important;
+}
+
+.dark [class*="text-[#101010]"],
+.dark .text-neutral-800 {
+  color: var(--text) !important;
+}
+
+.dark .text-neutral-600,
+.dark .text-neutral-700 {
+  color: var(--text-muted) !important;
+}
+
+.dark .text-neutral-500 {
+  color: #bdaeb2 !important;
+}
+
+.dark .shadow-sm {
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.25) !important;
+}
+
+.dark input,
+.dark select,
+.dark textarea {
+  color-scheme: dark;
 }
 
 @media (prefers-reduced-motion: reduce) {

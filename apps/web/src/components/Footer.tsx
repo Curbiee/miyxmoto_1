@@ -17,8 +17,9 @@ export function Footer({
   socialLinks = {},
 }: FooterProps) {
   return (
-    <footer className="mt-16 border-t border-[#800020]/40 bg-[#101010] text-neutral-300">
-      <div className="h-1 bg-gradient-to-r from-[#4A0018] via-[#D94A65] to-[#800020]" />
+    <footer className="relative mt-16 overflow-hidden border-t border-[#800020]/40 bg-[#101010] text-neutral-300">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-24 bg-[radial-gradient(circle_at_top,rgba(217,74,101,0.22),transparent_60%)]" />
+      <div className="relative h-1 bg-gradient-to-r from-[#4A0018] via-[#D94A65] to-[#800020]" />
       <div className="mx-auto grid max-w-7xl gap-8 px-4 py-10 sm:grid-cols-2 sm:px-6 lg:grid-cols-4 lg:px-8">
         <div>
           <div className="flex items-center gap-3">

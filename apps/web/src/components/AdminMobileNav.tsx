@@ -26,7 +26,7 @@ export function AdminMobileNav() {
   return (
     <nav
       aria-label="Admin mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#800020]/40 bg-[#101010]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.25)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#800020]/40 bg-[#101010]/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(0,0,0,0.25)] backdrop-blur dark:bg-[#1b0d12]/95 lg:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {NAV.map((item) => {

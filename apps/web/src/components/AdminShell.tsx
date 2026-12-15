@@ -23,6 +23,7 @@ import {
   API_URL,
 } from '@/lib/api';
 import { AdminMobileNav } from '@/components/AdminMobileNav';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 const ADMIN_NAV = [
   { href: '/admin', label: 'Overview', icon: LayoutDashboard },
@@ -94,7 +95,7 @@ export function AdminShell({
   }
 
   return (
-    <div className="flex min-h-screen bg-neutral-100">
+    <div className="flex min-h-screen bg-neutral-100 dark:bg-[#12090c]">
       {/* Desktop Persistent Sidebar */}
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[#800020]/30 bg-[#101010] text-neutral-300 lg:flex">
         <div className="flex items-center gap-3 border-b border-[#800020]/30 bg-gradient-to-r from-[#4A0018]/40 to-transparent px-5 py-5">
@@ -202,7 +203,7 @@ export function AdminShell({
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="admin-topbar sticky top-0 z-30 flex items-center justify-between border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur sm:px-6">
+        <header className="admin-topbar sticky top-0 z-30 flex items-center justify-between border-b border-neutral-200 bg-white/95 px-4 py-3 backdrop-blur dark:border-[#3a242b] dark:bg-[#160d10]/95 sm:px-6">
           <div className="flex items-center gap-3">
             <button
               type="button"
@@ -212,12 +213,13 @@ export function AdminShell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <h1 className="text-lg font-extrabold text-[#101010] sm:text-xl">
+            <h1 className="text-lg font-extrabold text-[#101010] dark:text-[#f7f2f3] sm:text-xl">
               {title}
             </h1>
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link
               href="/admin/orders"
               className="relative rounded-full border border-[#800020]/10 bg-[#800020]/5 p-2 text-[#800020] transition hover:bg-[#800020]/10"

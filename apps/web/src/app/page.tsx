@@ -63,7 +63,11 @@ export default async function HomePage() {
     >
       {/* Hero Section */}
       <section className="-mx-4 -mt-6 bg-maroon-gradient text-white sm:-mx-6 lg:-mx-8">
-        <div className="mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 md:grid-cols-2 lg:px-8 lg:py-16">
+        <div className="pointer-events-none absolute inset-0 overflow-hidden">
+          <div className="hero-orb animate-float -left-10 top-4 h-44 w-44 bg-[#D94A65]/25" />
+          <div className="hero-orb animate-float anim-delay-2 bottom-0 right-[12%] h-52 w-52 bg-[#F1A7B6]/15" />
+        </div>
+        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-8 px-4 py-10 sm:px-6 sm:py-12 md:grid-cols-2 lg:px-8 lg:py-16">
             <div className="animate-fade-up">
               <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-semibold text-pink-100 shadow-sm">
                 <Sparkles className="h-3.5 w-3.5 text-[#D94A65]" />

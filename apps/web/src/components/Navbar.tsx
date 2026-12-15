@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { Menu, ShoppingBag, X, Search } from 'lucide-react';
 import { useCart } from '@/context/CartContext';
+import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface NavbarProps {
   storeName?: string;
@@ -28,7 +29,7 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="brand-header sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur">
+    <header className="brand-header sticky top-0 z-40 border-b border-neutral-200/80 bg-white/90 backdrop-blur dark:border-[#3a242b] dark:bg-[#160d10]/90">
       {announcementText && (
         <div className="announcement-bar px-4 py-1.5 text-center text-xs font-medium text-white">
           <span className="relative z-10">{announcementText}</span>
@@ -42,10 +43,10 @@ export function Navbar({
             className="h-10 w-10 rounded-full border-2 border-[#800020] object-cover shadow-sm transition-transform duration-300 hover:scale-105"
           />
           <div>
-            <span className="block text-base font-extrabold tracking-tight text-[#101010] sm:text-lg">
+            <span className="block text-base font-extrabold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-lg">
               {storeName}
             </span>
-            <span className="block text-[11px] font-medium text-[#800020]">
+            <span className="block text-[11px] font-medium text-[#800020] dark:text-[#F1A7B6]">
               Digital Essentials
             </span>
           </div>
@@ -62,8 +63,8 @@ export function Navbar({
                 href={link.href}
                 className={`nav-link py-1 text-sm font-semibold transition-colors ${
                   active
-                    ? 'nav-link-active text-[#800020]'
-                    : 'text-neutral-700 hover:text-[#800020]'
+                    ? 'nav-link-active text-[#800020] dark:text-[#F1A7B6]'
+                    : 'text-neutral-700 hover:text-[#800020] dark:text-neutral-300 dark:hover:text-[#F1A7B6]'
                 }`}
               >
                 {link.label}
@@ -73,10 +74,11 @@ export function Navbar({
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-3">
+          <ThemeToggle />
           <Link
             href="/products"
             aria-label="Search products"
-            className="hidden h-10 w-10 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 hover:text-[#800020] sm:flex"
+            className="hidden h-10 w-10 items-center justify-center rounded-full text-neutral-700 hover:bg-neutral-100 hover:text-[#800020] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-[#F1A7B6] sm:flex"
           >
             <Search className="h-5 w-5" />
           </Link>
@@ -97,7 +99,7 @@ export function Navbar({
           <button
             type="button"
             onClick={() => setMobileOpen((v) => !v)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-white/10 md:hidden"
             aria-label="Toggle menu"
           >
             {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
@@ -107,7 +109,7 @@ export function Navbar({
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <div className="animate-slide-down border-t border-neutral-200 bg-white px-4 py-4 md:hidden">
+        <div className="animate-slide-down border-t border-neutral-200 bg-white px-4 py-4 dark:border-[#3a242b] dark:bg-[#1b1115] md:hidden">
           <nav className="flex flex-col gap-2">
             {NAV_LINKS.map((link) => {
               const active =
@@ -119,8 +121,8 @@ export function Navbar({
                   onClick={() => setMobileOpen(false)}
                   className={`rounded-xl px-3 py-2.5 text-sm font-semibold ${
                     active
-                      ? 'bg-[#800020]/10 text-[#800020]'
-                      : 'text-neutral-800 hover:bg-neutral-100'
+                      ? 'bg-[#800020]/10 text-[#800020] dark:bg-[#800020]/25 dark:text-[#F1A7B6]'
+                      : 'text-neutral-800 hover:bg-neutral-100 dark:text-neutral-200 dark:hover:bg-white/5'
                   }`}
                 >
                   {link.label}
