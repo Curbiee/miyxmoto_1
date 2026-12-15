@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   Alert,
   FlatList,
   Image,
@@ -21,6 +22,8 @@ import {
 } from '@miyxmoto/shared';
 import { mobileFetch } from '../lib/api';
 import { StatusPill } from '../components/StatusPill';
+import { LoadingSkeleton } from '../components/LoadingSkeleton';
+import { useMobileToast } from '../components/MobileToast';
 import { MOBILE_THEME, sharedStyles } from '../theme';
 
 interface MobileOrder {
@@ -64,6 +67,8 @@ export function OrdersScreen({
     'idle',
   );
   const [syncMessage, setSyncMessage] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const toast = useMobileToast();
 
   const loadOrders = useCallback(async () => {
     setRefreshing(true);
@@ -71,6 +76,7 @@ export function OrdersScreen({
       const qs = search.trim() ? `?q=${encodeURIComponent(search.trim())}` : '';
       const res = await mobileFetch<{ orders: MobileOrder[] }>(`/api/admin/orders${qs}`);
       setOrders(res.orders);
+      setLoaded(true);
       if (highlightedOrderId) {
         const match = res.orders.find((o) => o.id === highlightedOrderId);
         if (match) {
@@ -80,9 +86,12 @@ export function OrdersScreen({
         }
       }
     } catch (err) {
+      const message = err instanceof Error ? err.message : 'Network error';
       setSyncState('failed');
-      setSyncMessage(err instanceof Error ? err.message : 'Network error');
+      setSyncMessage(message);
+      toast.error(message);
     } finally {
+      setLoaded(true);
       setRefreshing(false);
     }
   }, [search, highlightedOrderId]);
@@ -106,13 +115,17 @@ export function OrdersScreen({
             overrideUnpaidGuard,
           }),
         });
+        const message = `Order ${order.orderRef} updated to ${targetStatus}.`;
         setSyncState('success');
-        setSyncMessage(`Order ${order.orderRef} updated to ${targetStatus}.`);
+        setSyncMessage(message);
+        toast.success(message, 'Status updated');
         setSelected(null);
         loadOrders();
       } catch (err) {
+        const message = err instanceof Error ? err.message : 'Update failed';
         setSyncState('failed');
-        setSyncMessage(err instanceof Error ? err.message : 'Update failed');
+        setSyncMessage(message);
+        toast.error(message);
       }
     };
 
@@ -154,13 +167,17 @@ export function OrdersScreen({
         method: 'POST',
         body: JSON.stringify({ approve, note: internalNotes }),
       });
+      const message = approve ? 'Manual payment approved.' : 'Manual payment rejected.';
       setSyncState('success');
-      setSyncMessage(approve ? 'Manual payment approved.' : 'Manual payment rejected.');
+      setSyncMessage(message);
+      toast.success(message, 'Payment review saved');
       setSelected(null);
       loadOrders();
     } catch (err) {
+      const message = err instanceof Error ? err.message : 'Verification failed';
       setSyncState('failed');
-      setSyncMessage(err instanceof Error ? err.message : 'Verification failed');
+      setSyncMessage(message);
+      toast.error(message);
     }
   };
 
@@ -177,7 +194,10 @@ export function OrdersScreen({
                 : styles.syncPending,
           ]}
         >
-          <Text style={styles.syncText}>{syncMessage}</Text>
+          <View style={styles.syncRow}>
+            {syncState === 'pending' ? <ActivityIndicator size="small" color={MOBILE_THEME.warning} /> : null}
+            <Text style={styles.syncText}>{syncMessage}</Text>
+          </View>
         </View>
       )}
 
@@ -195,34 +215,43 @@ export function OrdersScreen({
         </TouchableOpacity>
       </View>
 
-      <FlatList
-        data={orders}
-        keyExtractor={(item) => item.id}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadOrders} />}
-        contentContainerStyle={{ padding: 16, paddingTop: 6 }}
-        renderItem={({ item }) => (
-          <TouchableOpacity
-            style={styles.card}
-            onPress={() => {
-              setSelected(item);
-              setCustomerMessage(item.customerNote || '');
-              setInternalNotes(item.internalNotes || '');
-            }}
-          >
-            <View style={styles.rowBetween}>
-              <Text style={styles.ref}>{item.orderRef}</Text>
-              <StatusPill value={item.status} />
-            </View>
-            <Text style={styles.customer}>
-              {item.customerName} • {item.paymentMethod}
-            </Text>
-            <View style={styles.cardFooter}>
-              <Text style={styles.total}>{formatPhpFromCentavos(item.totalCentavos)}</Text>
-              <StatusPill value={item.paymentStatus} />
-            </View>
-          </TouchableOpacity>
-        )}
-      />
+      {!loaded && orders.length === 0 ? (
+        <ScrollView
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadOrders} />}
+          contentContainerStyle={{ padding: 16, paddingTop: 6 }}
+        >
+          <LoadingSkeleton />
+        </ScrollView>
+      ) : (
+        <FlatList
+          data={orders}
+          keyExtractor={(item) => item.id}
+          refreshControl={<RefreshControl refreshing={refreshing} onRefresh={loadOrders} />}
+          contentContainerStyle={{ padding: 16, paddingTop: 6 }}
+          renderItem={({ item }) => (
+            <TouchableOpacity
+              style={styles.card}
+              onPress={() => {
+                setSelected(item);
+                setCustomerMessage(item.customerNote || '');
+                setInternalNotes(item.internalNotes || '');
+              }}
+            >
+              <View style={styles.rowBetween}>
+                <Text style={styles.ref}>{item.orderRef}</Text>
+                <StatusPill value={item.status} />
+              </View>
+              <Text style={styles.customer}>
+                {item.customerName} • {item.paymentMethod}
+              </Text>
+              <View style={styles.cardFooter}>
+                <Text style={styles.total}>{formatPhpFromCentavos(item.totalCentavos)}</Text>
+                <StatusPill value={item.paymentStatus} />
+              </View>
+            </TouchableOpacity>
+          )}
+        />
+      )}
 
       <Modal visible={Boolean(selected)} animationType="slide">
         {selected && (
@@ -347,6 +376,7 @@ const styles = StyleSheet.create({
   syncSuccess: { backgroundColor: '#D1FAE5' },
   syncFailed: { backgroundColor: '#FEE2E2' },
   syncText: sharedStyles.bannerText,
+  syncRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   searchRow: { flexDirection: 'row', gap: 8, padding: 16, paddingBottom: 8 },
   searchInput: sharedStyles.input,
   searchBtn: {

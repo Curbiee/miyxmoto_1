@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import './globals.css';
 import { CartProvider } from '@/context/CartContext';
+import { ToastProvider } from '@/components/Toast';
 
 export const metadata: Metadata = {
   title: 'MiyxMoto Shop | Digital Essentials & Game Top-Ups',
@@ -28,7 +29,9 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <body className="min-h-screen bg-[#fafafa] text-[#101010] antialiased dark:bg-[#12090c] dark:text-[#f7f2f3]">
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
-        <CartProvider>{children}</CartProvider>
+        <CartProvider>
+          <ToastProvider>{children}</ToastProvider>
+        </CartProvider>
       </body>
     </html>
   );

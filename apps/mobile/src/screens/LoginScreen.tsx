@@ -12,12 +12,14 @@ import {
 } from 'react-native';
 import { BRAND_COLORS } from '@miyxmoto/shared';
 import { mobileFetch, saveTokens } from '../lib/api';
+import { useMobileToast } from '../components/MobileToast';
 
 export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
   const [email, setEmail] = useState('admin@miyxmoto.shop');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const toast = useMobileToast();
 
   const handleLogin = async () => {
     setError(null);
@@ -38,7 +40,9 @@ export function LoginScreen({ onLoggedIn }: { onLoggedIn: () => void }) {
       await saveTokens(res.accessToken, res.refreshToken);
       onLoggedIn();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Sign-in failed');
+      const message = err instanceof Error ? err.message : 'Sign-in failed';
+      setError(message);
+      toast.error(message);
     } finally {
       setLoading(false);
     }

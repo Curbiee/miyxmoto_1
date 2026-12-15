@@ -12,6 +12,8 @@ import { apiFetch } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
 import { PageShell } from '@/components/PageShell';
 import { DynamicFieldsRenderer } from '@/components/DynamicFieldsRenderer';
+import { ListSkeleton } from '@/components/Skeleton';
+import { useToast } from '@/components/Toast';
 
 interface StoreSettingsPublic {
   enabledPaymentMethods: PaymentMethod[];
@@ -44,6 +46,7 @@ interface CreatedOrderResponse {
 
 export default function CheckoutPage() {
   const { items, totalCentavos, updateFieldValues, clearCart } = useCart();
+  const toast = useToast();
   const [settings, setSettings] = useState<StoreSettingsPublic | null>(null);
 
   const [customerName, setCustomerName] = useState('');
@@ -80,6 +83,7 @@ export default function CheckoutPage() {
 
     if (items.length === 0) {
       setError('Your cart is empty.');
+      toast.error('Your cart is empty.', 'Checkout unavailable');
       return;
     }
 
@@ -94,6 +98,7 @@ export default function CheckoutPage() {
     if (Object.keys(allErrors).length > 0) {
       setItemFieldErrors(allErrors);
       setError('Please complete all required product fields before checking out.');
+      toast.error('Please complete all required product fields.', 'Missing details');
       return;
     }
 
@@ -116,8 +121,14 @@ export default function CheckoutPage() {
       });
       setCreatedOrder(result);
       clearCart();
+      toast.success(
+        `Order ${result.order.orderRef} was created. Complete your payment to continue.`,
+        'Order placed',
+      );
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Checkout failed.');
+      const message = err instanceof Error ? err.message : 'Checkout failed.';
+      setError(message);
+      toast.error(message, 'Order submission failed');
     } finally {
       setSubmitting(false);
     }
@@ -135,8 +146,11 @@ export default function CheckoutPage() {
       setPaymentMessage(
         'Sandbox payment verified! Your order is now PAID and queued for seller fulfillment.',
       );
+      toast.success('Sandbox payment verified successfully.', 'Payment confirmed');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Verification failed.');
+      const message = err instanceof Error ? err.message : 'Verification failed.';
+      setError(message);
+      toast.error(message, 'Verification failed');
     } finally {
       setSubmitting(false);
     }
@@ -155,8 +169,11 @@ export default function CheckoutPage() {
         body: fd,
       });
       setManualProofUrl(res.url);
+      toast.success('Receipt screenshot uploaded.', 'Upload complete');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Screenshot upload failed.');
+      const message = err instanceof Error ? err.message : 'Screenshot upload failed.';
+      setError(message);
+      toast.error(message, 'Upload failed');
     } finally {
       setUploadingProof(false);
     }
@@ -167,6 +184,7 @@ export default function CheckoutPage() {
     if (!createdOrder) return;
     if (!manualRef.trim() && !manualProofUrl) {
       setError('Please upload your receipt screenshot or enter your reference number.');
+      toast.error('Add a receipt screenshot or reference number.', 'Proof required');
       return;
     }
     setManualSubmitting(true);
@@ -182,8 +200,11 @@ export default function CheckoutPage() {
         }),
       });
       setPaymentMessage(res.message);
+      toast.success(res.message || 'Payment proof submitted for review.', 'Proof submitted');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to submit payment proof.');
+      const message = err instanceof Error ? err.message : 'Failed to submit payment proof.';
+      setError(message);
+      toast.error(message, 'Proof submission failed');
     } finally {
       setManualSubmitting(false);
     }
@@ -345,8 +366,13 @@ export default function CheckoutPage() {
                         className="mt-1.5 block min-h-11 w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-xs sm:text-sm"
                       />
                       {uploadingProof && (
-                        <p className="mt-1 text-xs font-semibold text-[#800020]">
-                          Uploading screenshot...
+                        <p className="mt-1 flex items-center gap-2 text-xs font-semibold text-[#800020] dark:text-[#F1A7B6]">
+                          Uploading screenshot
+                          <span className="loading-dots" aria-hidden="true">
+                            <span />
+                            <span />
+                            <span />
+                          </span>
                         </p>
                       )}
                       {manualProofUrl && (
@@ -374,11 +400,20 @@ export default function CheckoutPage() {
                     <button
                       type="submit"
                       disabled={manualSubmitting || uploadingProof}
-                      className="btn-primary flex min-h-12 w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50 sm:w-auto"
+                      className="btn-primary flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm font-bold disabled:opacity-50 sm:w-auto"
                     >
-                      {manualSubmitting
-                        ? 'Submitting Proof...'
-                        : 'Submit Receipt & Reference for Admin Review'}
+                      {manualSubmitting ? (
+                        <>
+                          Submitting Proof
+                          <span className="loading-dots" aria-hidden="true">
+                            <span />
+                            <span />
+                            <span />
+                          </span>
+                        </>
+                      ) : (
+                        'Submit Receipt & Reference for Admin Review'
+                      )}
                     </button>
                   </form>
                 )}
@@ -389,11 +424,20 @@ export default function CheckoutPage() {
                       type="button"
                       onClick={handleSandboxVerify}
                       disabled={submitting}
-                      className="min-h-11 text-xs font-semibold text-neutral-500 underline hover:text-[#800020]"
+                      className="inline-flex min-h-11 items-center gap-1 text-xs font-semibold text-neutral-500 underline hover:text-[#800020] dark:text-neutral-400 dark:hover:text-[#F1A7B6]"
                     >
-                      {submitting
-                        ? 'Verifying...'
-                        : 'Dev Test Only: Simulate Instant Gateway Webhook'}
+                      {submitting ? (
+                        <>
+                          Verifying
+                          <span className="loading-dots" aria-hidden="true">
+                            <span />
+                            <span />
+                            <span />
+                          </span>
+                        </>
+                      ) : (
+                        'Dev Test Only: Simulate Instant Gateway Webhook'
+                      )}
                     </button>
                   </div>
                 )}
@@ -418,8 +462,9 @@ export default function CheckoutPage() {
             </div>
           </div>
         ) : (
-          <form onSubmit={handleCheckout} className="grid gap-8 lg:grid-cols-12">
+          <form onSubmit={handleCheckout} className="grid gap-8 lg:grid-cols-12" aria-busy={!settings}>
             <div className="space-y-6 lg:col-span-7">
+              {!settings && <ListSkeleton rows={3} />}
               <div className="card p-5 sm:p-6">
                 <h1 className="text-2xl font-extrabold text-[#101010]">Guest Checkout</h1>
                 <p className="mt-1 text-xs text-neutral-500">
@@ -589,7 +634,18 @@ export default function CheckoutPage() {
                   className="btn-primary mt-6 flex w-full items-center justify-center gap-2 rounded-2xl py-3.5 text-sm font-bold shadow disabled:opacity-50"
                 >
                   <Lock className="h-4 w-4" />
-                  {submitting ? 'Creating Order...' : 'Place Order & Proceed to Pay'}
+                  {submitting ? (
+                    <>
+                      Creating Order
+                      <span className="loading-dots" aria-hidden="true">
+                        <span />
+                        <span />
+                        <span />
+                      </span>
+                    </>
+                  ) : (
+                    'Place Order & Proceed to Pay'
+                  )}
                 </button>
               </div>
             </div>

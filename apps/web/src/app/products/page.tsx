@@ -7,6 +7,7 @@ import { CategoryDTO, ProductDTO } from '@miyxmoto/shared';
 import { apiFetch, API_URL } from '@/lib/api';
 import { PageShell } from '@/components/PageShell';
 import { ProductCard } from '@/components/ProductCard';
+import { ProductCardSkeleton } from '@/components/Skeleton';
 
 function ProductsContent() {
   const searchParams = useSearchParams();
@@ -140,12 +141,9 @@ function ProductsContent() {
         </div>
 
         {loading ? (
-          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {[1, 2, 3, 4].map((n) => (
-              <div
-                key={n}
-                className="h-72 animate-pulse rounded-2xl border border-neutral-200 bg-neutral-100"
-              />
+          <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4" aria-label="Loading products">
+            {Array.from({ length: 8 }).map((_, n) => (
+              <ProductCardSkeleton key={n} />
             ))}
           </div>
         ) : products.length === 0 ? (

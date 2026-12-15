@@ -10,6 +10,8 @@ import {
 } from '@miyxmoto/shared';
 import { apiFetch, API_URL } from '@/lib/api';
 import { PageShell } from '@/components/PageShell';
+import { ListSkeleton, Spinner } from '@/components/Skeleton';
+import { useToast } from '@/components/Toast';
 
 interface TrackedOrder {
   orderRef: string;
@@ -57,6 +59,7 @@ function getStepIndex(status: OrderStatus, paymentStatus: string): number {
 
 function OrdersTrackingContent() {
   const searchParams = useSearchParams();
+  const toast = useToast();
   const [orderRef, setOrderRef] = useState(searchParams.get('ref') || '');
   const [email, setEmail] = useState(searchParams.get('email') || '');
   const [order, setOrder] = useState<TrackedOrder | null>(null);
@@ -68,9 +71,13 @@ function OrdersTrackingContent() {
   const [comment, setComment] = useState('');
   const [reviewMsg, setReviewMsg] = useState<string | null>(null);
 
-  const trackOrder = async (refToUse: string, emailToUse: string) => {
+  const trackOrder = async (
+    refToUse: string,
+    emailToUse: string,
+    options?: { silent?: boolean; notifyError?: boolean },
+  ) => {
     if (!refToUse.trim() || !emailToUse.trim()) return;
-    setLoading(true);
+    if (!options?.silent) setLoading(true);
     setError(null);
     try {
       const res = await apiFetch<{ order: TrackedOrder }>('/api/store/orders/track', {
@@ -83,9 +90,11 @@ function OrdersTrackingContent() {
       }
     } catch (err) {
       setOrder(null);
-      setError(err instanceof Error ? err.message : 'Order not found');
+      const message = err instanceof Error ? err.message : 'Order not found';
+      setError(message);
+      if (options?.notifyError) toast.error(message, 'Could not track order');
     } finally {
-      setLoading(false);
+      if (!options?.silent) setLoading(false);
     }
   };
 
@@ -102,18 +111,19 @@ function OrdersTrackingContent() {
       try {
         const parsed = JSON.parse((ev as MessageEvent).data);
         if (parsed.payload?.orderRef === order.orderRef) {
-          trackOrder(orderRef, email);
+          // Silent refresh to avoid toast spam during SSE updates.
+          void trackOrder(orderRef, email, { silent: true });
         }
       } catch {
         // Ignore parse error
       }
     });
     return () => es.close();
-  }, [order?.orderRef]);
+  }, [order?.orderRef, orderRef, email]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    trackOrder(orderRef, email);
+    void trackOrder(orderRef, email, { notifyError: true });
   };
 
   const handleReviewSubmit = async (e: React.FormEvent) => {
@@ -134,9 +144,12 @@ function OrdersTrackingContent() {
       });
       setReviewMsg(res.message);
       setComment('');
-      trackOrder(order.orderRef, email);
+      toast.success(res.message || 'Review submitted.', 'Review received');
+      await trackOrder(order.orderRef, email, { silent: true });
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not submit review');
+      const message = err instanceof Error ? err.message : 'Could not submit review';
+      setError(message);
+      toast.error(message, 'Review not submitted');
     }
   };
 
@@ -176,12 +189,29 @@ function OrdersTrackingContent() {
               className="btn-primary flex min-h-11 w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold sm:col-span-2"
             >
               <Search className="h-4 w-4" />
-              {loading ? '...' : 'Track'}
+              {loading ? (
+                <>
+                  Tracking
+                  <span className="loading-dots" aria-hidden="true">
+                    <span />
+                    <span />
+                    <span />
+                  </span>
+                </>
+              ) : (
+                'Track'
+              )}
             </button>
           </form>
 
+          {loading && !order && (
+            <div className="mt-5">
+              <Spinner label="Fetching your order..." />
+            </div>
+          )}
+
           {error && (
-            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-[#D94A65]">
+            <div className="mt-4 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-[#D94A65] dark:border-[#D94A65]/40 dark:bg-[#D94A65]/10 dark:text-[#F1A7B6]">
               {error}
             </div>
           )}
@@ -196,9 +226,22 @@ function OrdersTrackingContent() {
                   <span className="text-xs font-bold uppercase tracking-wider text-[#800020]">
                     {order.orderRef}
                   </span>
-                  <h2 className="text-xl font-extrabold text-[#101010]">
-                    Status: {order.status.replace('_', ' ')}
-                  </h2>
+                  <div className="mt-1 flex items-center gap-2">
+                    <span
+                      className="status-pulse-dot"
+                      aria-hidden="true"
+                      style={{
+                        backgroundColor: ['CANCELLED', 'EXPIRED', 'REFUNDED'].includes(order.status)
+                          ? '#D94A65'
+                          : order.status === 'COMPLETED'
+                            ? '#10b981'
+                            : '#800020',
+                      }}
+                    />
+                    <h2 key={order.status} className="status-pop text-xl font-extrabold text-[#101010]">
+                      Status: {order.status.replace('_', ' ')}
+                    </h2>
+                  </div>
                 </div>
                 <div className="text-right text-xs text-neutral-500">
                   <div>Ordered: {formatManilaDateTime(order.createdAt)}</div>
@@ -213,20 +256,30 @@ function OrdersTrackingContent() {
                 <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
                   {PROGRESS_STEPS.map((step, idx) => {
                     const done = idx <= activeStep;
+                    const isCurrent = idx === activeStep;
                     return (
                       <div
-                        key={step.key}
+                        key={`${step.key}-${isCurrent ? order.status : 'idle'}`}
                         className={`rounded-2xl border p-3 text-center ${
                           done
                             ? 'border-[#800020] bg-[#800020]/5 text-[#800020]'
-                            : 'border-neutral-200 bg-neutral-50 text-neutral-400'
-                        }`}
+                            : 'border-neutral-200 bg-neutral-50 text-neutral-400 dark:border-neutral-700 dark:bg-neutral-900/40 dark:text-neutral-500'
+                        } ${isCurrent ? 'status-pop' : ''}`}
                       >
-                        {done ? (
-                          <CheckCircle2 className="mx-auto h-5 w-5" />
-                        ) : (
-                          <Clock className="mx-auto h-5 w-5" />
-                        )}
+                        <div className="relative mx-auto inline-flex">
+                          {done ? (
+                            <CheckCircle2 className="mx-auto h-5 w-5" />
+                          ) : (
+                            <Clock className="mx-auto h-5 w-5" />
+                          )}
+                          {isCurrent ? (
+                            <span
+                              className="status-pulse-dot absolute -right-2 -top-1"
+                              aria-hidden="true"
+                              style={{ backgroundColor: done ? '#800020' : '#9ca3af' }}
+                            />
+                          ) : null}
+                        </div>
                         <span className="mt-1.5 block text-[11px] font-bold sm:text-xs">{step.label}</span>
                       </div>
                     );
@@ -352,7 +405,7 @@ function OrdersTrackingContent() {
 
 export default function OrdersPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm">Loading tracker...</div>}>
+    <Suspense fallback={<div className="mx-auto w-full max-w-4xl p-5 sm:p-8"><ListSkeleton rows={3} /></div>}>
       <OrdersTrackingContent />
     </Suspense>
   );

@@ -6,9 +6,11 @@ import { Trash2, ShoppingBag, ArrowRight } from 'lucide-react';
 import { formatPhpFromCentavos } from '@miyxmoto/shared';
 import { useCart } from '@/context/CartContext';
 import { PageShell } from '@/components/PageShell';
+import { useToast } from '@/components/Toast';
 
 export default function CartPage() {
   const { items, totalCentavos, updateQuantity, removeItem } = useCart();
+  const toast = useToast();
 
   return (
     <PageShell title="Cart" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
@@ -96,9 +98,12 @@ export default function CartPage() {
                         </div>
                         <button
                           type="button"
-                          onClick={() => removeItem(item.id)}
+                          onClick={() => {
+                            removeItem(item.id);
+                            toast.info(`${item.productName} removed from your cart.`);
+                          }}
                           aria-label="Remove item"
-                          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-neutral-400 hover:bg-red-50 hover:text-[#D94A65]"
+                          className="flex min-h-11 min-w-11 items-center justify-center rounded-xl p-2 text-neutral-400 hover:bg-red-50 hover:text-[#D94A65] dark:hover:bg-[#D94A65]/10 dark:hover:text-[#F1A7B6]"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>

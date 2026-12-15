@@ -16,6 +16,8 @@ import {
   mobileFetch,
   setBiometricPreference,
 } from '../lib/api';
+import { LoadingSkeleton } from '../components/LoadingSkeleton';
+import { useMobileToast } from '../components/MobileToast';
 import { StatusPill } from '../components/StatusPill';
 import { MOBILE_THEME, sharedStyles } from '../theme';
 
@@ -37,6 +39,8 @@ export function ReviewsSettingsScreen({
   const [maintenanceMode, setMaintenanceMode] = useState(false);
   const [biometricEnabled, setBiometricEnabled] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const toast = useMobileToast();
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -49,34 +53,57 @@ export function ReviewsSettingsScreen({
       setReviews(rRes.reviews);
       setMaintenanceMode(sRes.settings.maintenanceMode);
       setBiometricEnabled(bio);
+      setLoaded(true);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load settings');
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     load();
   }, [load]);
 
   const moderate = async (id: string, status: ReviewStatus) => {
-    await mobileFetch(`/api/admin/reviews/${id}`, {
-      method: 'PATCH',
-      body: JSON.stringify({ status }),
-    });
-    load();
+    try {
+      await mobileFetch(`/api/admin/reviews/${id}`, {
+        method: 'PATCH',
+        body: JSON.stringify({ status }),
+      });
+      toast.success(
+        status === 'APPROVED' ? 'Review approved.' : 'Review hidden.',
+        'Moderation saved',
+      );
+      load();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Moderation failed');
+    }
   };
 
   const toggleMaintenance = async (val: boolean) => {
     setMaintenanceMode(val);
-    await mobileFetch('/api/admin/settings', {
-      method: 'PUT',
-      body: JSON.stringify({ maintenanceMode: val }),
-    });
+    try {
+      await mobileFetch('/api/admin/settings', {
+        method: 'PUT',
+        body: JSON.stringify({ maintenanceMode: val }),
+      });
+      toast.info(val ? 'Maintenance mode enabled.' : 'Maintenance mode disabled.');
+    } catch (err) {
+      setMaintenanceMode(!val);
+      toast.error(err instanceof Error ? err.message : 'Update failed');
+    }
   };
 
   const toggleBiometric = async (val: boolean) => {
     setBiometricEnabled(val);
-    await setBiometricPreference(val);
+    try {
+      await setBiometricPreference(val);
+      toast.info(val ? 'Biometric unlock enabled.' : 'Biometric unlock disabled.');
+    } catch (err) {
+      setBiometricEnabled(!val);
+      toast.error(err instanceof Error ? err.message : 'Update failed');
+    }
   };
 
   const handleLogout = () => {
@@ -132,32 +159,36 @@ export function ReviewsSettingsScreen({
       </View>
 
       <Text style={styles.sectionTitle}>Review Moderation ({reviews.length})</Text>
-      {reviews.map((rev) => (
-        <View key={rev.id} style={styles.card}>
-          <View style={styles.rowBetween}>
-            <Text style={styles.title}>
-              {rev.customerName} ({rev.rating}/5)
-            </Text>
-            <StatusPill value={rev.status} />
+      {!loaded ? (
+        <LoadingSkeleton />
+      ) : (
+        reviews.map((rev) => (
+          <View key={rev.id} style={styles.card}>
+            <View style={styles.rowBetween}>
+              <Text style={styles.title}>
+                {rev.customerName} ({rev.rating}/5)
+              </Text>
+              <StatusPill value={rev.status} />
+            </View>
+            <Text style={styles.sub}>{rev.product.name}</Text>
+            <Text style={styles.comment}>{rev.comment}</Text>
+            <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
+              <TouchableOpacity
+                style={[styles.modBtn, { backgroundColor: '#047857' }]}
+                onPress={() => moderate(rev.id, 'APPROVED')}
+              >
+                <Text style={styles.modText}>Approve</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={[styles.modBtn, { backgroundColor: '#525252' }]}
+                onPress={() => moderate(rev.id, 'HIDDEN')}
+              >
+                <Text style={styles.modText}>Hide</Text>
+              </TouchableOpacity>
+            </View>
           </View>
-          <Text style={styles.sub}>{rev.product.name}</Text>
-          <Text style={styles.comment}>{rev.comment}</Text>
-          <View style={{ flexDirection: 'row', gap: 10, marginTop: 10 }}>
-            <TouchableOpacity
-              style={[styles.modBtn, { backgroundColor: '#047857' }]}
-              onPress={() => moderate(rev.id, 'APPROVED')}
-            >
-              <Text style={styles.modText}>Approve</Text>
-            </TouchableOpacity>
-            <TouchableOpacity
-              style={[styles.modBtn, { backgroundColor: '#525252' }]}
-              onPress={() => moderate(rev.id, 'HIDDEN')}
-            >
-              <Text style={styles.modText}>Hide</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
-      ))}
+        ))
+      )}
 
       <TouchableOpacity style={styles.logoutBtn} onPress={handleLogout}>
         <Text style={styles.logoutText}>Sign Out of Admin App</Text>

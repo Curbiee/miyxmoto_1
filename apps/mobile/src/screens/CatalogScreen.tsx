@@ -22,6 +22,8 @@ import {
 } from '@miyxmoto/shared';
 import { mobileFetch } from '../lib/api';
 import { StatusPill } from '../components/StatusPill';
+import { LoadingSkeleton } from '../components/LoadingSkeleton';
+import { useMobileToast } from '../components/MobileToast';
 import { MOBILE_THEME, sharedStyles } from '../theme';
 
 export function CatalogScreen() {
@@ -30,6 +32,8 @@ export function CatalogScreen() {
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
   const [refreshing, setRefreshing] = useState(false);
   const [syncMsg, setSyncMsg] = useState<string | null>(null);
+  const [loaded, setLoaded] = useState(false);
+  const toast = useMobileToast();
 
   // Mobile Checkout Field Builder Modal
   const [builderProduct, setBuilderProduct] = useState<ProductDTO | null>(null);
@@ -46,13 +50,17 @@ export function CatalogScreen() {
       ]);
       setProducts(pRes.products);
       setCategories(cRes.categories);
+      setLoaded(true);
       if (builderProduct) {
         const updated = pRes.products.find((p) => p.id === builderProduct.id);
         if (updated) setBuilderProduct(updated);
       }
     } catch (err) {
-      setSyncMsg(err instanceof Error ? err.message : 'Failed to load catalog');
+      const message = err instanceof Error ? err.message : 'Failed to load catalog';
+      setSyncMsg(message);
+      toast.error(message);
     } finally {
+      setLoaded(true);
       setRefreshing(false);
     }
   }, [builderProduct?.id]);
@@ -84,10 +92,14 @@ export function CatalogScreen() {
           })),
         }),
       });
-      setSyncMsg(`Synced "${p.name}" across all interfaces.`);
+      const message = `Synced "${p.name}" across all interfaces.`;
+      setSyncMsg(message);
+      toast.success(message, 'Product updated');
       load();
     } catch (err) {
-      setSyncMsg(err instanceof Error ? err.message : 'Update failed');
+      const message = err instanceof Error ? err.message : 'Update failed';
+      setSyncMsg(message);
+      toast.error(message);
     }
   };
 
@@ -103,10 +115,14 @@ export function CatalogScreen() {
           displayOrder: c.displayOrder,
         }),
       });
-      setSyncMsg(`Category "${c.name}" updated.`);
+      const message = `Category "${c.name}" updated.`;
+      setSyncMsg(message);
+      toast.success(message, 'Category updated');
       load();
     } catch (err) {
-      setSyncMsg(err instanceof Error ? err.message : 'Update failed');
+      const message = err instanceof Error ? err.message : 'Update failed';
+      setSyncMsg(message);
+      toast.error(message);
     }
   };
 
@@ -130,9 +146,12 @@ export function CatalogScreen() {
       });
       setNewLabel('');
       setSyncMsg('Checkout field added.');
+      toast.success('Checkout field added.', 'Field builder');
       load();
     } catch (err) {
-      Alert.alert('Field Error', err instanceof Error ? err.message : 'Failed');
+      const message = err instanceof Error ? err.message : 'Failed to add field';
+      setSyncMsg(message);
+      toast.error(message);
     }
   };
 
@@ -144,11 +163,16 @@ export function CatalogScreen() {
         text: 'Delete',
         style: 'destructive',
         onPress: async () => {
-          await mobileFetch(
-            `/api/admin/products/${builderProduct.id}/fields/${f.id}`,
-            { method: 'DELETE' },
-          );
-          load();
+          try {
+            await mobileFetch(
+              `/api/admin/products/${builderProduct.id}/fields/${f.id}`,
+              { method: 'DELETE' },
+            );
+            toast.success(`Removed "${f.label}".`, 'Field builder');
+            load();
+          } catch (err) {
+            toast.error(err instanceof Error ? err.message : 'Failed to remove field');
+          }
         },
       },
     ]);
@@ -185,7 +209,9 @@ export function CatalogScreen() {
         contentContainerStyle={{ padding: 16 }}
         refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
       >
-        {tab === 'products'
+        {!loaded && products.length === 0 && categories.length === 0 ? (
+          <LoadingSkeleton />
+        ) : tab === 'products'
           ? products.map((p) => (
               <View key={p.id} style={styles.card}>
                 <View style={styles.rowBetween}>

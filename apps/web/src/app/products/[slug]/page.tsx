@@ -20,6 +20,8 @@ import { apiFetch, API_URL } from '@/lib/api';
 import { useCart } from '@/context/CartContext';
 import { PageShell } from '@/components/PageShell';
 import { DynamicFieldsRenderer } from '@/components/DynamicFieldsRenderer';
+import { ProductCardSkeleton, Skeleton } from '@/components/Skeleton';
+import { useToast } from '@/components/Toast';
 
 interface ProductDetailResponse {
   product: ProductDTO & {
@@ -37,6 +39,7 @@ export default function ProductDetailPage() {
   const params = useParams<{ slug: string }>();
   const router = useRouter();
   const { addItem } = useCart();
+  const toast = useToast();
 
   const [product, setProduct] = useState<ProductDetailResponse['product'] | null>(null);
   const [selectedVariationId, setSelectedVariationId] = useState<string>('');
@@ -102,6 +105,7 @@ export default function ProductDetailPage() {
     const errors = validateDynamicFieldValues(applicableFields, fieldValues);
     if (Object.keys(errors).length > 0) {
       setFieldErrors(errors);
+      toast.error('Please complete the required product fields before continuing.');
       return;
     }
 
@@ -119,17 +123,44 @@ export default function ProductDetailPage() {
     });
 
     if (goToCheckout) {
+      toast.success('Item ready for checkout.', 'Added to cart');
       router.push('/checkout');
     } else {
       setAddedBanner(true);
       setTimeout(() => setAddedBanner(false), 3000);
+      toast.success(`${product.name} was added to your cart.`, 'Added to cart');
     }
   };
 
   return (
     <PageShell title="Product" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
       {loading ? (
-          <div className="h-96 animate-pulse rounded-3xl bg-neutral-200" />
+          <div className="grid gap-6 sm:gap-8 lg:grid-cols-12" aria-label="Loading product">
+            <div className="space-y-4 lg:col-span-5">
+              <Skeleton className="aspect-square w-full rounded-2xl sm:rounded-3xl" />
+              <div className="grid grid-cols-2 gap-2.5 sm:gap-3">
+                <Skeleton className="h-14 w-full rounded-2xl" />
+                <Skeleton className="h-14 w-full rounded-2xl" />
+              </div>
+            </div>
+            <div className="space-y-6 lg:col-span-7">
+              <div className="card space-y-4 p-5 sm:p-8">
+                <Skeleton className="h-6 w-28 rounded-full" />
+                <Skeleton className="h-9 w-3/4" />
+                <Skeleton className="h-4 w-full" />
+                <Skeleton className="h-4 w-5/6" />
+                <div className="grid gap-2.5 pt-2 sm:grid-cols-2">
+                  {Array.from({ length: 4 }).map((_, i) => (
+                    <Skeleton key={i} className="h-14 w-full rounded-2xl" />
+                  ))}
+                </div>
+                <Skeleton className="h-28 w-full rounded-2xl" />
+              </div>
+              <div className="hidden sm:block">
+                <ProductCardSkeleton />
+              </div>
+            </div>
+          </div>
         ) : !product ? (
           <div className="card p-8 text-center sm:p-12">
             <h1 className="text-xl font-bold">Product not found</h1>

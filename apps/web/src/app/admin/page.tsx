@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { formatManilaDateTime, formatPhpFromCentavos } from '@miyxmoto/shared';
 import { apiFetch, getAdminAccessToken, API_URL } from '@/lib/api';
 import { AdminShell } from '@/components/AdminShell';
+import { DashboardSkeleton } from '@/components/Skeleton';
 
 interface OverviewData {
   totalSalesCentavos: number;
@@ -74,15 +75,7 @@ export default function AdminOverviewPage() {
   return (
     <AdminShell title="Dashboard Overview">
       {!data ? (
-        <div className="space-y-4">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <div key={i} className="h-32 animate-pulse rounded-2xl bg-neutral-200" />
-            ))}
-          </div>
-          <div className="h-64 animate-pulse rounded-2xl bg-neutral-200" />
-          <div className="h-72 animate-pulse rounded-2xl bg-neutral-200" />
-        </div>
+        <DashboardSkeleton />
       ) : (
         <div className="space-y-5 sm:space-y-6">
           <div className="rounded-2xl border border-[#800020]/10 bg-white p-4 shadow-sm sm:p-5">

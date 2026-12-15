@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { ActivityIndicator, Platform, Text, View } from 'react-native';
+import React, { useEffect, useRef, useState } from 'react';
+import { ActivityIndicator, Animated, Platform, StyleSheet, Text, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import * as LocalAuthentication from 'expo-local-authentication';
@@ -16,6 +16,7 @@ import { OverviewScreen } from './src/screens/OverviewScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
 import { CatalogScreen } from './src/screens/CatalogScreen';
 import { ReviewsSettingsScreen } from './src/screens/ReviewsSettingsScreen';
+import { MobileToastProvider } from './src/components/MobileToast';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -34,6 +35,18 @@ export default function App() {
   const [authenticated, setAuthenticated] = useState(false);
   const [activeTab, setActiveTab] = useState<string>('Overview');
   const [highlightedOrderId, setHighlightedOrderId] = useState<string | null>(null);
+  const splashPulse = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(splashPulse, { toValue: 0.55, duration: 700, useNativeDriver: true }),
+        Animated.timing(splashPulse, { toValue: 1, duration: 700, useNativeDriver: true }),
+      ]),
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [splashPulse]);
 
   useEffect(() => {
     (async () => {
@@ -104,23 +117,28 @@ export default function App() {
 
   if (checking) {
     return (
-      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-        <ActivityIndicator size="large" color={BRAND_COLORS.primaryMaroon} />
+      <View style={splashStyles.container}>
+        <Animated.View style={[splashStyles.mark, { opacity: splashPulse }]}>
+          <Text style={splashStyles.markText}>M</Text>
+        </Animated.View>
+        <Text style={splashStyles.brand}>MIYX MOTO</Text>
+        <ActivityIndicator size="small" color={BRAND_COLORS.white} />
       </View>
     );
   }
 
   if (!authenticated) {
     return (
-      <>
+      <MobileToastProvider>
         <StatusBar style="light" />
         <LoginScreen onLoggedIn={() => setAuthenticated(true)} />
-      </>
+      </MobileToastProvider>
     );
   }
 
   return (
-    <NavigationContainer>
+    <MobileToastProvider>
+      <NavigationContainer>
       <StatusBar style="light" />
       <Tab.Navigator
         screenOptions={{
@@ -196,6 +214,41 @@ export default function App() {
           )}
         </Tab.Screen>
       </Tab.Navigator>
-    </NavigationContainer>
+      </NavigationContainer>
+    </MobileToastProvider>
   );
 }
+
+const splashStyles = StyleSheet.create({
+  container: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 14,
+    backgroundColor: BRAND_COLORS.primaryMaroon,
+  },
+  mark: {
+    width: 76,
+    height: 76,
+    borderRadius: 24,
+    backgroundColor: BRAND_COLORS.white,
+    alignItems: 'center',
+    justifyContent: 'center',
+    shadowColor: '#2A000B',
+    shadowOpacity: 0.25,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 8 },
+    elevation: 8,
+  },
+  markText: {
+    fontSize: 40,
+    fontWeight: '900',
+    color: BRAND_COLORS.primaryMaroon,
+  },
+  brand: {
+    color: BRAND_COLORS.white,
+    fontSize: 15,
+    fontWeight: '900',
+    letterSpacing: 3,
+  },
+});

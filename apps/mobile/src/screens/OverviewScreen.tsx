@@ -14,7 +14,9 @@ import {
 } from '@miyxmoto/shared';
 import { mobileFetch } from '../lib/api';
 import { AppHeader } from '../components/AppHeader';
+import { LoadingSkeleton, LoadingStatGrid } from '../components/LoadingSkeleton';
 import { StatusPill } from '../components/StatusPill';
+import { useMobileToast } from '../components/MobileToast';
 import { sharedStyles } from '../theme';
 
 interface OverviewResponse {
@@ -46,6 +48,7 @@ export function OverviewScreen({
   const [data, setData] = useState<OverviewResponse | null>(null);
   const [refreshing, setRefreshing] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const toast = useMobileToast();
 
   const load = useCallback(async () => {
     setRefreshing(true);
@@ -54,11 +57,13 @@ export function OverviewScreen({
       const res = await mobileFetch<OverviewResponse>('/api/admin/overview');
       setData(res);
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Unable to reach backend');
+      const message = err instanceof Error ? err.message : 'Unable to reach backend';
+      setError(message);
+      toast.error(message);
     } finally {
       setRefreshing(false);
     }
-  }, []);
+  }, [toast]);
 
   useEffect(() => {
     load();
@@ -71,6 +76,13 @@ export function OverviewScreen({
       refreshControl={<RefreshControl refreshing={refreshing} onRefresh={load} />}
     >
       {error && <Text style={styles.errorBanner}>{error}</Text>}
+
+      {!data && !error ? (
+        <>
+          <LoadingStatGrid />
+          <LoadingSkeleton />
+        </>
+      ) : null}
 
       {data && (
         <>

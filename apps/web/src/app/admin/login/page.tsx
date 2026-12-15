@@ -5,9 +5,11 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Lock } from 'lucide-react';
 import { apiFetch, setAdminTokens } from '@/lib/api';
+import { useToast } from '@/components/Toast';
 
 export default function AdminLoginPage() {
   const router = useRouter();
+  const toast = useToast();
   const [email, setEmail] = useState('admin@miyxmoto.shop');
   const [password, setPassword] = useState('');
   const [error, setError] = useState<string | null>(null);
@@ -27,9 +29,12 @@ export default function AdminLoginPage() {
         body: JSON.stringify({ email, password, deviceName: 'Admin Web Browser' }),
       });
       setAdminTokens(res.accessToken, res.refreshToken, res.admin);
+      toast.success('Signed in successfully.', 'Welcome back');
       router.replace('/admin');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Login failed');
+      const message = err instanceof Error ? err.message : 'Login failed';
+      setError(message);
+      toast.error(message, 'Sign-in failed');
     } finally {
       setLoading(false);
     }

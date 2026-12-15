@@ -12,6 +12,8 @@ import {
 } from '@miyxmoto/shared';
 import { apiFetch, getAdminAccessToken, API_URL } from '@/lib/api';
 import { AdminShell } from '@/components/AdminShell';
+import { useToast } from '@/components/Toast';
+import { ListSkeleton } from '@/components/Skeleton';
 
 interface AdminOrder {
   id: string;
@@ -67,7 +69,9 @@ const paymentTone = (status: string) => {
 };
 
 export default function AdminOrdersPage() {
+  const toast = useToast();
   const [orders, setOrders] = useState<AdminOrder[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState(true);
   const [selected, setSelected] = useState<AdminOrder | null>(null);
   const [q, setQ] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -79,10 +83,15 @@ export default function AdminOrdersPage() {
   const [customerMessage, setCustomerMessage] = useState('');
   const [internalNotes, setInternalNotes] = useState('');
   const [feedback, setFeedback] = useState<string | null>(null);
+  const [updatingStatus, setUpdatingStatus] = useState(false);
+  const [verifyingManual, setVerifyingManual] = useState<'approve' | 'reject' | null>(null);
 
   const loadOrders = async () => {
     const token = getAdminAccessToken();
-    if (!token) return;
+    if (!token) {
+      setLoadingOrders(false);
+      return;
+    }
     const params = new URLSearchParams();
     if (q) params.set('q', q);
     if (statusFilter) params.set('status', statusFilter);
@@ -90,14 +99,20 @@ export default function AdminOrdersPage() {
     if (fromDate) params.set('fromDate', fromDate);
     if (toDate) params.set('toDate', toDate);
 
-    const res = await apiFetch<{ orders: AdminOrder[] }>(
-      `/api/admin/orders?${params.toString()}`,
-      { token },
-    );
-    setOrders(res.orders);
-    if (selected) {
-      const updated = res.orders.find((o) => o.id === selected.id) || null;
-      setSelected(updated);
+    try {
+      const res = await apiFetch<{ orders: AdminOrder[] }>(
+        `/api/admin/orders?${params.toString()}`,
+        { token },
+      );
+      setOrders(res.orders);
+      if (selected) {
+        const updated = res.orders.find((o) => o.id === selected.id) || null;
+        setSelected(updated);
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load orders.', 'Orders');
+    } finally {
+      setLoadingOrders(false);
     }
   };
 
@@ -151,6 +166,7 @@ export default function AdminOrdersPage() {
     }
 
     try {
+      setUpdatingStatus(true);
       await apiFetch(`/api/admin/orders/${selected.id}/status`, {
         method: 'PATCH',
         token,
@@ -163,9 +179,14 @@ export default function AdminOrdersPage() {
         }),
       });
       setFeedback(`Order ${selected.orderRef} updated to ${targetStatus}.`);
-      loadOrders();
+      toast.success(`Order ${selected.orderRef} updated to ${targetStatus}.`, 'Order updated');
+      await loadOrders();
     } catch (err) {
-      setFeedback(err instanceof Error ? err.message : 'Failed to update status');
+      const message = err instanceof Error ? err.message : 'Failed to update status';
+      setFeedback(message);
+      toast.error(message, 'Update failed');
+    } finally {
+      setUpdatingStatus(false);
     }
   };
 
@@ -175,13 +196,25 @@ export default function AdminOrdersPage() {
     if (!token) return;
     if (!approve && !window.confirm('Reject this manual payment submission?')) return;
 
-    await apiFetch(`/api/admin/orders/${selected.id}/verify-manual-payment`, {
-      method: 'POST',
-      token,
-      body: JSON.stringify({ approve, note: internalNotes }),
-    });
-    setFeedback(approve ? 'Manual payment approved (PAID).' : 'Manual payment rejected.');
-    loadOrders();
+    try {
+      setVerifyingManual(approve ? 'approve' : 'reject');
+      await apiFetch(`/api/admin/orders/${selected.id}/verify-manual-payment`, {
+        method: 'POST',
+        token,
+        body: JSON.stringify({ approve, note: internalNotes }),
+      });
+      const message = approve ? 'Manual payment approved (PAID).' : 'Manual payment rejected.';
+      setFeedback(message);
+      if (approve) toast.success(`Manual payment approved for ${selected.orderRef}.`, 'Payment approved');
+      else toast.info(`Manual payment rejected for ${selected.orderRef}.`, 'Payment rejected');
+      await loadOrders();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to verify manual payment';
+      setFeedback(message);
+      toast.error(message, 'Verification failed');
+    } finally {
+      setVerifyingManual(null);
+    }
   };
 
   return (
@@ -261,7 +294,11 @@ export default function AdminOrdersPage() {
                 onClick={loadOrders}
                 className="btn-primary mt-1 inline-flex min-h-[44px] w-full items-center justify-center rounded-xl px-5 py-2.5 text-sm font-bold sm:w-auto"
               >
-                Search Orders
+                {loadingOrders ? (
+                  <span className="inline-flex items-center gap-1">Loading<span className="loading-dots" aria-hidden="true" /></span>
+                ) : (
+                  'Search Orders'
+                )}
               </button>
             </div>
           </div>
@@ -270,7 +307,11 @@ export default function AdminOrdersPage() {
         <div className="grid gap-5 xl:grid-cols-12 xl:gap-6">
           {/* Orders List */}
           <div className="space-y-3 xl:col-span-5">
-            {orders.length === 0 ? (
+            {loadingOrders ? (
+              <div className="card p-4 sm:p-5">
+                <ListSkeleton rows={5} />
+              </div>
+            ) : orders.length === 0 ? (
               <div className="card border-dashed p-8 text-center text-sm text-neutral-500">
                 No orders match your filters.
               </div>
@@ -293,8 +334,14 @@ export default function AdminOrdersPage() {
                       </span>
                       <span className="mt-1 block truncate text-sm font-medium text-[#101010]">{o.customerName}</span>
                     </div>
-                    <span className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${statusTone(o.status)}`}>
-                      {o.status.replace('_', ' ')}
+                    <span
+                      key={o.status}
+                      className={`status-pop shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${statusTone(o.status)}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        {selected?.id === o.id ? <span className="status-pulse-dot h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" /> : null}
+                        {o.status.replace('_', ' ')}
+                      </span>
                     </span>
                   </div>
                   <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-neutral-600">
@@ -328,9 +375,15 @@ export default function AdminOrdersPage() {
                       <h2 className="text-xl font-extrabold text-[#101010]">
                         {selected.orderRef}
                       </h2>
-                      <span className={`rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${statusTone(selected.status)}`}>
+                      <span
+                      key={selected.status}
+                      className={`status-pop rounded-full px-2.5 py-1 text-[11px] font-bold ring-1 ${statusTone(selected.status)}`}
+                    >
+                      <span className="inline-flex items-center gap-1.5">
+                        <span className="status-pulse-dot h-1.5 w-1.5 rounded-full bg-current opacity-70" aria-hidden="true" />
                         {selected.status.replace('_', ' ')}
                       </span>
+                    </span>
                     </div>
                     <p className="mt-2 text-sm font-medium text-neutral-800">{selected.customerName}</p>
                     <p className="mt-0.5 break-words text-xs text-neutral-500">
@@ -452,16 +505,26 @@ export default function AdminOrdersPage() {
                         <button
                           type="button"
                           onClick={() => handleVerifyManual(true)}
-                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800"
+                          disabled={verifyingManual !== null}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          Approve &amp; Mark PAID
+                          {verifyingManual === 'approve' ? (
+                            <span className="inline-flex items-center gap-1">Approving<span className="loading-dots" aria-hidden="true" /></span>
+                          ) : (
+                            'Approve & Mark PAID'
+                          )}
                         </button>
                         <button
                           type="button"
                           onClick={() => handleVerifyManual(false)}
-                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#D94A65] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#c13f58]"
+                          disabled={verifyingManual !== null}
+                          className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[#D94A65] px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-[#c13f58] disabled:cursor-not-allowed disabled:opacity-60"
                         >
-                          Reject Payment
+                          {verifyingManual === 'reject' ? (
+                            <span className="inline-flex items-center gap-1">Rejecting<span className="loading-dots" aria-hidden="true" /></span>
+                          ) : (
+                            'Reject Payment'
+                          )}
                         </button>
                       </div>
                     )}
@@ -518,9 +581,14 @@ export default function AdminOrdersPage() {
 
                   <button
                     type="submit"
-                    className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold"
+                    disabled={updatingStatus}
+                    className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
                   >
-                    Save Order Update
+                    {updatingStatus ? (
+                      <span className="inline-flex items-center gap-1">Saving<span className="loading-dots" aria-hidden="true" /></span>
+                    ) : (
+                      'Save Order Update'
+                    )}
                   </button>
                 </form>
               </div>

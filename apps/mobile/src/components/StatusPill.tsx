@@ -1,5 +1,5 @@
-import React from 'react';
-import { StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useRef } from 'react';
+import { Animated, StyleSheet, Text } from 'react-native';
 import { MOBILE_THEME } from '../theme';
 
 function toneFor(value: string) {
@@ -12,10 +12,22 @@ function toneFor(value: string) {
 
 export function StatusPill({ value }: { value: string }) {
   const tone = toneFor(value);
+  const scale = useRef(new Animated.Value(1)).current;
+
+  useEffect(() => {
+    scale.setValue(0.88);
+    Animated.spring(scale, {
+      toValue: 1,
+      friction: 6,
+      tension: 120,
+      useNativeDriver: true,
+    }).start();
+  }, [scale, value]);
+
   return (
-    <View style={[styles.pill, styles[tone]]}>
+    <Animated.View style={[styles.pill, styles[tone], { transform: [{ scale }] }]}>
       <Text style={[styles.text, styles[`${tone}Text`]]}>{value.replaceAll('_', ' ')}</Text>
-    </View>
+    </Animated.View>
   );
 }
 

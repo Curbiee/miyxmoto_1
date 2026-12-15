@@ -4,9 +4,15 @@ import React, { useEffect, useState } from 'react';
 import { CategoryDTO } from '@miyxmoto/shared';
 import { apiFetch, getAdminAccessToken } from '@/lib/api';
 import { AdminShell } from '@/components/AdminShell';
+import { useToast } from '@/components/Toast';
+import { ListSkeleton } from '@/components/Skeleton';
 
 export default function AdminCategoriesPage() {
+  const toast = useToast();
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
+  const [loadingCategories, setLoadingCategories] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
@@ -17,11 +23,20 @@ export default function AdminCategoriesPage() {
 
   const loadCategories = async () => {
     const token = getAdminAccessToken();
-    if (!token) return;
-    const res = await apiFetch<{ categories: CategoryDTO[] }>('/api/admin/categories', {
-      token,
-    });
-    setCategories(res.categories);
+    if (!token) {
+      setLoadingCategories(false);
+      return;
+    }
+    try {
+      const res = await apiFetch<{ categories: CategoryDTO[] }>('/api/admin/categories', {
+        token,
+      });
+      setCategories(res.categories);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load categories.', 'Categories');
+    } finally {
+      setLoadingCategories(false);
+    }
   };
 
   useEffect(() => {
@@ -44,23 +59,30 @@ export default function AdminCategoriesPage() {
     setError(null);
 
     try {
+      setSaving(true);
       if (editingId) {
         await apiFetch(`/api/admin/categories/${editingId}`, {
           method: 'PUT',
           token,
           body: JSON.stringify({ name, description, displayOrder, isActive }),
         });
+        toast.success(`Category "${name}" updated.`, 'Category updated');
       } else {
         await apiFetch('/api/admin/categories', {
           method: 'POST',
           token,
           body: JSON.stringify({ name, description, displayOrder, isActive }),
         });
+        toast.success(`Category "${name}" created.`, 'Category created');
       }
       resetForm();
-      loadCategories();
+      await loadCategories();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save category');
+      const message = err instanceof Error ? err.message : 'Failed to save category';
+      setError(message);
+      toast.error(message, 'Save failed');
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -73,23 +95,29 @@ export default function AdminCategoriesPage() {
     const reassignTo = reassignTarget[cat.id];
 
     if (assigned > 0 && !reassignTo) {
-      setError(
-        `Category "${cat.name}" has ${assigned} assigned product(s). Choose a target category to reassign them first.`,
-      );
+      const message = `Category "${cat.name}" has ${assigned} assigned product(s). Choose a target category to reassign them first.`;
+      setError(message);
+      toast.error(message, 'Reassignment needed');
       return;
     }
 
     if (!window.confirm(`Delete category "${cat.name}"?`)) return;
 
     try {
+      setDeletingId(cat.id);
       const qs = reassignTo ? `?reassignTo=${encodeURIComponent(reassignTo)}` : '';
       await apiFetch(`/api/admin/categories/${cat.id}${qs}`, {
         method: 'DELETE',
         token,
       });
-      loadCategories();
+      toast.success(`Category "${cat.name}" deleted.`, 'Category deleted');
+      await loadCategories();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Delete failed');
+      const message = err instanceof Error ? err.message : 'Delete failed';
+      setError(message);
+      toast.error(message, 'Delete failed');
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -161,9 +189,14 @@ export default function AdminCategoriesPage() {
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="submit"
-              className="btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-4 py-3 text-sm font-bold"
+              disabled={saving}
+              className="btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {editingId ? 'Update Category' : 'Create Category'}
+              {saving ? (
+                <span className="inline-flex items-center gap-1">Saving<span className="loading-dots" aria-hidden="true" /></span>
+              ) : (
+                editingId ? 'Update Category' : 'Create Category'
+              )}
             </button>
             {editingId && (
               <button
@@ -178,7 +211,11 @@ export default function AdminCategoriesPage() {
         </form>
 
         <div className="space-y-3 xl:col-span-8">
-          {categories.length === 0 ? (
+          {loadingCategories ? (
+            <div className="card p-4 sm:p-5">
+              <ListSkeleton rows={4} />
+            </div>
+          ) : categories.length === 0 ? (
             <div className="card border-dashed p-8 text-center text-sm text-neutral-500">
               No categories yet. Create one to start organizing products.
             </div>
@@ -252,9 +289,14 @@ export default function AdminCategoriesPage() {
                     <button
                       type="button"
                       onClick={() => handleDelete(cat)}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-[#D94A65] hover:bg-red-100"
+                      disabled={deletingId === cat.id}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-4 py-2 text-sm font-bold text-[#D94A65] hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Delete
+                      {deletingId === cat.id ? (
+                        <span className="inline-flex items-center gap-1">Deleting<span className="loading-dots" aria-hidden="true" /></span>
+                      ) : (
+                        'Delete'
+                      )}
                     </button>
                   </div>
                 </div>

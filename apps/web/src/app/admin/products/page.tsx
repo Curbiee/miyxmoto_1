@@ -12,6 +12,8 @@ import {
 import { apiFetch, getAdminAccessToken } from '@/lib/api';
 import { AdminShell } from '@/components/AdminShell';
 import { DynamicFieldsRenderer } from '@/components/DynamicFieldsRenderer';
+import { useToast } from '@/components/Toast';
+import { ListSkeleton } from '@/components/Skeleton';
 
 interface VariationDraft {
   id?: string;
@@ -21,8 +23,10 @@ interface VariationDraft {
 }
 
 export default function AdminProductsPage() {
+  const toast = useToast();
   const [products, setProducts] = useState<ProductDTO[]>([]);
   const [categories, setCategories] = useState<CategoryDTO[]>([]);
+  const [loadingProducts, setLoadingProducts] = useState(true);
   const [editingProduct, setEditingProduct] = useState<ProductDTO | null>(null);
 
   // Product form state
@@ -53,25 +57,38 @@ export default function AdminProductsPage() {
 
   const [error, setError] = useState<string | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [savingProduct, setSavingProduct] = useState(false);
+  const [deletingProductId, setDeletingProductId] = useState<string | null>(null);
+  const [addingField, setAddingField] = useState(false);
+  const [fieldActionKey, setFieldActionKey] = useState<string | null>(null);
 
   const loadAll = async () => {
     const token = getAdminAccessToken();
-    if (!token) return;
-    const [pRes, cRes] = await Promise.all([
-      apiFetch<{ products: ProductDTO[] }>('/api/admin/products', { token }),
-      apiFetch<{ categories: CategoryDTO[] }>('/api/admin/categories', { token }),
-    ]);
-    setProducts(pRes.products);
-    setCategories(cRes.categories);
-    if (!categoryId && cRes.categories.length > 0) {
-      setCategoryId(cRes.categories[0].id);
+    if (!token) {
+      setLoadingProducts(false);
+      return;
     }
-    if (builderProduct) {
-      const updated = pRes.products.find((p) => p.id === builderProduct.id);
-      if (updated) {
-        setBuilderProduct(updated);
-        setFields(updated.customFields || []);
+    try {
+      const [pRes, cRes] = await Promise.all([
+        apiFetch<{ products: ProductDTO[] }>('/api/admin/products', { token }),
+        apiFetch<{ categories: CategoryDTO[] }>('/api/admin/categories', { token }),
+      ]);
+      setProducts(pRes.products);
+      setCategories(cRes.categories);
+      if (!categoryId && cRes.categories.length > 0) {
+        setCategoryId(cRes.categories[0].id);
       }
+      if (builderProduct) {
+        const updated = pRes.products.find((p) => p.id === builderProduct.id);
+        if (updated) {
+          setBuilderProduct(updated);
+          setFields(updated.customFields || []);
+        }
+      }
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load products.', 'Products');
+    } finally {
+      setLoadingProducts(false);
     }
   };
 
@@ -105,8 +122,11 @@ export default function AdminProductsPage() {
         body: fd,
       });
       setImageUrl(res.url);
+      toast.success('Image uploaded.', 'Upload complete');
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Image upload failed');
+      const message = err instanceof Error ? err.message : 'Image upload failed';
+      setError(message);
+      toast.error(message, 'Upload failed');
     }
   };
 
@@ -135,25 +155,34 @@ export default function AdminProductsPage() {
     };
 
     try {
+      setSavingProduct(true);
       if (editingProduct) {
         await apiFetch(`/api/admin/products/${editingProduct.id}`, {
           method: 'PUT',
           token,
           body: JSON.stringify(payload),
         });
-        setMsg(`Updated "${name}" across storefront, web, and mobile.`);
+        const message = `Updated "${name}" across storefront, web, and mobile.`;
+        setMsg(message);
+        toast.success(message, 'Product updated');
       } else {
         await apiFetch('/api/admin/products', {
           method: 'POST',
           token,
           body: JSON.stringify(payload),
         });
-        setMsg(`Created "${name}".`);
+        const message = `Created "${name}".`;
+        setMsg(message);
+        toast.success(message, 'Product created');
       }
       resetProductForm();
-      loadAll();
+      await loadAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Failed to save product');
+      const message = err instanceof Error ? err.message : 'Failed to save product';
+      setError(message);
+      toast.error(message, 'Save failed');
+    } finally {
+      setSavingProduct(false);
     }
   };
 
@@ -161,8 +190,18 @@ export default function AdminProductsPage() {
     if (!window.confirm(`Delete or archive "${p.name}"?`)) return;
     const token = getAdminAccessToken();
     if (!token) return;
-    await apiFetch(`/api/admin/products/${p.id}`, { method: 'DELETE', token });
-    loadAll();
+    try {
+      setDeletingProductId(p.id);
+      await apiFetch(`/api/admin/products/${p.id}`, { method: 'DELETE', token });
+      toast.success(`"${p.name}" was removed or archived.`, 'Product deleted');
+      await loadAll();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to delete product';
+      setError(message);
+      toast.error(message, 'Delete failed');
+    } finally {
+      setDeletingProductId(null);
+    }
   };
 
   const handleAddField = async (e: React.FormEvent) => {
@@ -193,6 +232,7 @@ export default function AdminProductsPage() {
     }
 
     try {
+      setAddingField(true);
       await apiFetch(`/api/admin/products/${builderProduct.id}/fields`, {
         method: 'POST',
         token,
@@ -216,9 +256,14 @@ export default function AdminProductsPage() {
       setFieldOptionsCsv('');
       setFieldMinLen('');
       setFieldMaxLen('');
-      loadAll();
+      toast.success(`Added checkout field "${fieldLabel}".`, 'Field added');
+      await loadAll();
     } catch (err) {
-      setError(err instanceof Error ? err.message : 'Could not add field');
+      const message = err instanceof Error ? err.message : 'Could not add field';
+      setError(message);
+      toast.error(message, 'Field not added');
+    } finally {
+      setAddingField(false);
     }
   };
 
@@ -226,23 +271,39 @@ export default function AdminProductsPage() {
     if (!builderProduct) return;
     const token = getAdminAccessToken();
     if (!token) return;
-    await apiFetch(`/api/admin/products/${builderProduct.id}/fields/${f.id}`, {
-      method: 'PUT',
-      token,
-      body: JSON.stringify({ ...f, isActive: !f.isActive }),
-    });
-    loadAll();
+    try {
+      setFieldActionKey(`toggle:${f.id}`);
+      await apiFetch(`/api/admin/products/${builderProduct.id}/fields/${f.id}`, {
+        method: 'PUT',
+        token,
+        body: JSON.stringify({ ...f, isActive: !f.isActive }),
+      });
+      toast.success(`"${f.label}" ${f.isActive ? 'disabled' : 'enabled'}.`, 'Field updated');
+      await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not update field.', 'Update failed');
+    } finally {
+      setFieldActionKey(null);
+    }
   };
 
   const deleteField = async (f: ProductCustomFieldDTO) => {
     if (!builderProduct || !window.confirm(`Remove field "${f.label}"?`)) return;
     const token = getAdminAccessToken();
     if (!token) return;
-    await apiFetch(`/api/admin/products/${builderProduct.id}/fields/${f.id}`, {
-      method: 'DELETE',
-      token,
-    });
-    loadAll();
+    try {
+      setFieldActionKey(`delete:${f.id}`);
+      await apiFetch(`/api/admin/products/${builderProduct.id}/fields/${f.id}`, {
+        method: 'DELETE',
+        token,
+      });
+      toast.success(`Removed "${f.label}".`, 'Field removed');
+      await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not remove field.', 'Delete failed');
+    } finally {
+      setFieldActionKey(null);
+    }
   };
 
   const moveField = async (index: number, dir: -1 | 1) => {
@@ -256,12 +317,20 @@ export default function AdminProductsPage() {
 
     const token = getAdminAccessToken();
     if (!token) return;
-    await apiFetch(`/api/admin/products/${builderProduct.id}/fields/reorder`, {
-      method: 'PUT',
-      token,
-      body: JSON.stringify({ orderedIds: copy.map((f) => f.id) }),
-    });
-    loadAll();
+    try {
+      setFieldActionKey(`move:${moved.id}`);
+      await apiFetch(`/api/admin/products/${builderProduct.id}/fields/reorder`, {
+        method: 'PUT',
+        token,
+        body: JSON.stringify({ orderedIds: copy.map((f) => f.id) }),
+      });
+      await loadAll();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Could not reorder fields.', 'Reorder failed');
+      await loadAll();
+    } finally {
+      setFieldActionKey(null);
+    }
   };
 
   return (
@@ -477,9 +546,14 @@ export default function AdminProductsPage() {
           <div className="flex flex-col gap-2 sm:flex-row">
             <button
               type="submit"
-              className="btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-4 py-3 text-sm font-bold"
+              disabled={savingProduct}
+              className="btn-primary inline-flex min-h-[48px] flex-1 items-center justify-center rounded-xl px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60"
             >
-              {editingProduct ? 'Save Changes' : 'Create Product'}
+              {savingProduct ? (
+                <span className="inline-flex items-center gap-1">Saving<span className="loading-dots" aria-hidden="true" /></span>
+              ) : (
+                editingProduct ? 'Save Changes' : 'Create Product'
+              )}
             </button>
             {editingProduct && (
               <button
@@ -496,7 +570,11 @@ export default function AdminProductsPage() {
         {/* Product List + Dynamic Checkout Information Builder */}
         <div className="space-y-5 xl:col-span-7">
           <div className="space-y-3">
-            {products.length === 0 ? (
+            {loadingProducts ? (
+              <div className="card p-4 sm:p-5">
+                <ListSkeleton rows={4} />
+              </div>
+            ) : products.length === 0 ? (
               <div className="card border-dashed p-8 text-center text-sm text-neutral-500">
                 No products yet. Create your first product using the form.
               </div>
@@ -569,9 +647,14 @@ export default function AdminProductsPage() {
                       <button
                         type="button"
                         onClick={() => handleDeleteProduct(p)}
-                        className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-3 py-2 text-sm font-bold text-[#D94A65] hover:bg-red-100"
+                        disabled={deletingProductId === p.id}
+                        className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-3 py-2 text-sm font-bold text-[#D94A65] hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                       >
-                        Delete
+                        {deletingProductId === p.id ? (
+                          <span className="inline-flex items-center gap-1">Deleting<span className="loading-dots" aria-hidden="true" /></span>
+                        ) : (
+                          'Delete'
+                        )}
                       </button>
                     </div>
                   </div>
@@ -634,30 +717,34 @@ export default function AdminProductsPage() {
                           <button
                             type="button"
                             onClick={() => moveField(idx, -1)}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+                            disabled={fieldActionKey !== null}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            Up
+                            {fieldActionKey === `move:${f.id}` ? <span className="loading-dots" aria-hidden="true" /> : 'Up'}
                           </button>
                           <button
                             type="button"
                             onClick={() => moveField(idx, 1)}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+                            disabled={fieldActionKey !== null}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            Down
+                            {fieldActionKey === `move:${f.id}` ? <span className="loading-dots" aria-hidden="true" /> : 'Down'}
                           </button>
                           <button
                             type="button"
                             onClick={() => toggleFieldActive(f)}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50"
+                            disabled={fieldActionKey !== null}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-3 py-2 text-sm font-semibold text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            {f.isActive ? 'Disable' : 'Enable'}
+                            {fieldActionKey === `toggle:${f.id}` ? <span className="loading-dots" aria-hidden="true" /> : (f.isActive ? 'Disable' : 'Enable')}
                           </button>
                           <button
                             type="button"
                             onClick={() => deleteField(f)}
-                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-[#D94A65] hover:bg-red-100"
+                            disabled={fieldActionKey !== null}
+                            className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-red-50 px-3 py-2 text-sm font-semibold text-[#D94A65] hover:bg-red-100 disabled:cursor-not-allowed disabled:opacity-60"
                           >
-                            Delete
+                            {fieldActionKey === `delete:${f.id}` ? <span className="loading-dots" aria-hidden="true" /> : 'Delete'}
                           </button>
                         </div>
                       </div>
@@ -762,9 +849,14 @@ export default function AdminProductsPage() {
                 </label>
                 <button
                   type="submit"
-                  className="btn-primary inline-flex min-h-[48px] items-center justify-center rounded-xl px-4 py-3 text-sm font-bold sm:col-span-2"
+                  disabled={addingField}
+                  className="btn-primary inline-flex min-h-[48px] items-center justify-center rounded-xl px-4 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60 sm:col-span-2"
                 >
-                  + Add Checkout Field
+                  {addingField ? (
+                    <span className="inline-flex items-center gap-1">Adding<span className="loading-dots" aria-hidden="true" /></span>
+                  ) : (
+                    '+ Add Checkout Field'
+                  )}
                 </button>
               </form>
 

@@ -4,6 +4,8 @@ import React, { useEffect, useState } from 'react';
 import { formatManilaDateTime, PAYMENT_METHODS, PaymentMethod } from '@miyxmoto/shared';
 import { apiFetch, getAdminAccessToken } from '@/lib/api';
 import { AdminShell } from '@/components/AdminShell';
+import { useToast } from '@/components/Toast';
+import { ListSkeleton } from '@/components/Skeleton';
 
 interface AuditLogItem {
   id: string;
@@ -15,6 +17,10 @@ interface AuditLogItem {
 }
 
 export default function AdminSettingsPage() {
+  const toast = useToast();
+  const [loading, setLoading] = useState(true);
+  const [saving, setSaving] = useState(false);
+  const [uploadingQr, setUploadingQr] = useState<string | null>(null);
   const [storeName, setStoreName] = useState('MiyxMoto Shop');
   const [tagline, setTagline] = useState('');
   const [description, setDescription] = useState('');
@@ -40,31 +46,40 @@ export default function AdminSettingsPage() {
 
   const loadData = async () => {
     const token = getAdminAccessToken();
-    if (!token) return;
-    const [sRes, lRes] = await Promise.all([
-      apiFetch<{ settings: Record<string, unknown> }>('/api/admin/settings', { token }),
-      apiFetch<{ logs: AuditLogItem[] }>('/api/admin/audit-logs', { token }),
-    ]);
-    const s = sRes.settings;
-    setStoreName(String(s.storeName || 'MiyxMoto Shop'));
-    setTagline(String(s.tagline || ''));
-    setDescription(String(s.description || ''));
-    setContactEmail(String(s.contactEmail || ''));
-    setContactPhone(String(s.contactPhone || ''));
-    setAnnouncementText(String(s.announcementText || ''));
-    setManualPaymentInstructions(String(s.manualPaymentInstructions || ''));
-    setGcashAccountName(String(s.gcashAccountName || ''));
-    setGcashAccountNumber(String(s.gcashAccountNumber || ''));
-    setGcashQrUrl(String(s.gcashQrUrl || ''));
-    setMaribankAccountName(String(s.maribankAccountName || ''));
-    setMaribankAccountNumber(String(s.maribankAccountNumber || ''));
-    setMaribankQrUrl(String(s.maribankQrUrl || ''));
-    setEnabledPaymentMethods(
-      (s.enabledPaymentMethods as PaymentMethod[]) || ['GCASH', 'QRPH', 'MANUAL'],
-    );
-    setMaintenanceMode(Boolean(s.maintenanceMode));
-    setMaintenanceMessage(String(s.maintenanceMessage || ''));
-    setLogs(lRes.logs);
+    if (!token) {
+      setLoading(false);
+      return;
+    }
+    try {
+      const [sRes, lRes] = await Promise.all([
+        apiFetch<{ settings: Record<string, unknown> }>('/api/admin/settings', { token }),
+        apiFetch<{ logs: AuditLogItem[] }>('/api/admin/audit-logs', { token }),
+      ]);
+      const s = sRes.settings;
+      setStoreName(String(s.storeName || 'MiyxMoto Shop'));
+      setTagline(String(s.tagline || ''));
+      setDescription(String(s.description || ''));
+      setContactEmail(String(s.contactEmail || ''));
+      setContactPhone(String(s.contactPhone || ''));
+      setAnnouncementText(String(s.announcementText || ''));
+      setManualPaymentInstructions(String(s.manualPaymentInstructions || ''));
+      setGcashAccountName(String(s.gcashAccountName || ''));
+      setGcashAccountNumber(String(s.gcashAccountNumber || ''));
+      setGcashQrUrl(String(s.gcashQrUrl || ''));
+      setMaribankAccountName(String(s.maribankAccountName || ''));
+      setMaribankAccountNumber(String(s.maribankAccountNumber || ''));
+      setMaribankQrUrl(String(s.maribankQrUrl || ''));
+      setEnabledPaymentMethods(
+        (s.enabledPaymentMethods as PaymentMethod[]) || ['GCASH', 'QRPH', 'MANUAL'],
+      );
+      setMaintenanceMode(Boolean(s.maintenanceMode));
+      setMaintenanceMessage(String(s.maintenanceMessage || ''));
+      setLogs(lRes.logs);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load settings.', 'Settings');
+    } finally {
+      setLoading(false);
+    }
   };
 
   useEffect(() => {
@@ -80,6 +95,7 @@ export default function AdminSettingsPage() {
   const handleQrUpload = async (
     e: React.ChangeEvent<HTMLInputElement>,
     setter: (url: string) => void,
+    label: string,
   ) => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -87,42 +103,63 @@ export default function AdminSettingsPage() {
     if (!token) return;
     const fd = new FormData();
     fd.append('image', file);
-    const res = await apiFetch<{ url: string }>('/api/admin/upload', {
-      method: 'POST',
-      token,
-      body: fd,
-    });
-    setter(res.url);
+    try {
+      setUploadingQr(label);
+      const res = await apiFetch<{ url: string }>('/api/admin/upload', {
+        method: 'POST',
+        token,
+        body: fd,
+      });
+      setter(res.url);
+      toast.success(`${label} QR uploaded.`, 'Upload complete');
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'QR upload failed.', 'Upload failed');
+    } finally {
+      setUploadingQr(null);
+      e.target.value = '';
+    }
   };
 
   const handleSave = async (e: React.FormEvent) => {
     e.preventDefault();
     const token = getAdminAccessToken();
     if (!token) return;
-    await apiFetch('/api/admin/settings', {
-      method: 'PUT',
-      token,
-      body: JSON.stringify({
-        storeName,
-        tagline,
-        description,
-        contactEmail,
-        contactPhone,
-        announcementText,
-        manualPaymentInstructions,
-        gcashAccountName: gcashAccountName || null,
-        gcashAccountNumber: gcashAccountNumber || null,
-        gcashQrUrl: gcashQrUrl || null,
-        maribankAccountName: maribankAccountName || null,
-        maribankAccountNumber: maribankAccountNumber || null,
-        maribankQrUrl: maribankQrUrl || null,
-        enabledPaymentMethods,
-        maintenanceMode,
-        maintenanceMessage,
-      }),
-    });
-    setSavedMsg('Store settings saved and synchronized across all interfaces.');
-    loadData();
+    try {
+      setSaving(true);
+      setSavedMsg(null);
+      await apiFetch('/api/admin/settings', {
+        method: 'PUT',
+        token,
+        body: JSON.stringify({
+          storeName,
+          tagline,
+          description,
+          contactEmail,
+          contactPhone,
+          announcementText,
+          manualPaymentInstructions,
+          gcashAccountName: gcashAccountName || null,
+          gcashAccountNumber: gcashAccountNumber || null,
+          gcashQrUrl: gcashQrUrl || null,
+          maribankAccountName: maribankAccountName || null,
+          maribankAccountNumber: maribankAccountNumber || null,
+          maribankQrUrl: maribankQrUrl || null,
+          enabledPaymentMethods,
+          maintenanceMode,
+          maintenanceMessage,
+        }),
+      });
+      const message = 'Store settings saved and synchronized across all interfaces.';
+      setSavedMsg(message);
+      toast.success(message, 'Settings saved');
+      await loadData();
+    } catch (err) {
+      const message = err instanceof Error ? err.message : 'Failed to save settings.';
+      setSavedMsg(message);
+      toast.error(message, 'Save failed');
+    } finally {
+      setSaving(false);
+    }
   };
 
   return (
@@ -277,11 +314,11 @@ export default function AdminSettingsPage() {
                 className="field min-w-0 flex-1 bg-white text-sm"
               />
               <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-100">
-                Upload QR
+                {uploadingQr === 'GCash' ? <span className="inline-flex items-center gap-1">Uploading<span className="loading-dots" aria-hidden="true" /></span> : 'Upload QR'}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => handleQrUpload(e, setGcashQrUrl)}
+                  onChange={(e) => handleQrUpload(e, setGcashQrUrl, 'GCash')}
                   className="hidden"
                 />
               </label>
@@ -337,11 +374,11 @@ export default function AdminSettingsPage() {
                 className="field min-w-0 flex-1 bg-white text-sm"
               />
               <label className="inline-flex min-h-[44px] cursor-pointer items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2 text-sm font-semibold text-neutral-800 hover:bg-neutral-100">
-                Upload QR
+                {uploadingQr === 'MariBank' ? <span className="inline-flex items-center gap-1">Uploading<span className="loading-dots" aria-hidden="true" /></span> : 'Upload QR'}
                 <input
                   type="file"
                   accept="image/jpeg,image/png,image/webp"
-                  onChange={(e) => handleQrUpload(e, setMaribankQrUrl)}
+                  onChange={(e) => handleQrUpload(e, setMaribankQrUrl, 'MariBank')}
                   className="hidden"
                 />
               </label>
@@ -382,9 +419,14 @@ export default function AdminSettingsPage() {
 
           <button
             type="submit"
-            className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold sm:w-auto"
+            disabled={saving}
+            className="btn-primary inline-flex min-h-[48px] w-full items-center justify-center rounded-xl px-5 py-3 text-sm font-bold disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
           >
-            Save Store Settings
+            {saving ? (
+              <span className="inline-flex items-center gap-1">Saving<span className="loading-dots" aria-hidden="true" /></span>
+            ) : (
+              'Save Store Settings'
+            )}
           </button>
         </form>
 
@@ -398,7 +440,9 @@ export default function AdminSettingsPage() {
             <p className="mt-1 text-sm text-neutral-600">Track important admin actions for accountability.</p>
           </div>
           <div className="mt-4 max-h-[520px] space-y-2.5 overflow-y-auto pr-1 sm:max-h-[720px]">
-            {logs.length === 0 ? (
+            {loading ? (
+              <ListSkeleton rows={5} />
+            ) : logs.length === 0 ? (
               <div className="rounded-xl border border-dashed border-neutral-300 bg-neutral-50 p-6 text-center text-sm text-neutral-500">
                 No audit logs yet.
               </div>

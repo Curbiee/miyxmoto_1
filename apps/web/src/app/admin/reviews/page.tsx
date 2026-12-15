@@ -5,6 +5,8 @@ import { Star } from 'lucide-react';
 import { formatManilaDateTime, ReviewStatus } from '@miyxmoto/shared';
 import { apiFetch, getAdminAccessToken } from '@/lib/api';
 import { AdminShell } from '@/components/AdminShell';
+import { useToast } from '@/components/Toast';
+import { ListSkeleton } from '@/components/Skeleton';
 
 interface AdminReview {
   id: string;
@@ -24,15 +26,27 @@ const statusTone = (status: ReviewStatus) => {
 };
 
 export default function AdminReviewsPage() {
+  const toast = useToast();
   const [reviews, setReviews] = useState<AdminReview[]>([]);
+  const [loadingReviews, setLoadingReviews] = useState(true);
+  const [actionKey, setActionKey] = useState<string | null>(null);
 
   const loadReviews = async () => {
     const token = getAdminAccessToken();
-    if (!token) return;
-    const res = await apiFetch<{ reviews: AdminReview[] }>('/api/admin/reviews', {
-      token,
-    });
-    setReviews(res.reviews);
+    if (!token) {
+      setLoadingReviews(false);
+      return;
+    }
+    try {
+      const res = await apiFetch<{ reviews: AdminReview[] }>('/api/admin/reviews', {
+        token,
+      });
+      setReviews(res.reviews);
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to load reviews.', 'Reviews');
+    } finally {
+      setLoadingReviews(false);
+    }
   };
 
   useEffect(() => {
@@ -42,12 +56,20 @@ export default function AdminReviewsPage() {
   const updateStatus = async (id: string, status: ReviewStatus) => {
     const token = getAdminAccessToken();
     if (!token) return;
-    await apiFetch(`/api/admin/reviews/${id}`, {
-      method: 'PATCH',
-      token,
-      body: JSON.stringify({ status }),
-    });
-    loadReviews();
+    try {
+      setActionKey(`${id}:${status}`);
+      await apiFetch(`/api/admin/reviews/${id}`, {
+        method: 'PATCH',
+        token,
+        body: JSON.stringify({ status }),
+      });
+      toast.success(status === 'APPROVED' ? 'Review approved.' : 'Review hidden.', 'Review updated');
+      await loadReviews();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to update review.', 'Update failed');
+    } finally {
+      setActionKey(null);
+    }
   };
 
   return (
@@ -59,7 +81,11 @@ export default function AdminReviewsPage() {
           <p className="mt-1 text-sm text-neutral-600">Approve helpful reviews or hide ones that should not appear on the storefront.</p>
         </div>
 
-        {reviews.length === 0 ? (
+        {loadingReviews ? (
+          <div className="card p-4 sm:p-5">
+            <ListSkeleton rows={4} />
+          </div>
+        ) : reviews.length === 0 ? (
           <div className="card border-dashed p-8 text-center text-sm text-neutral-500 sm:p-10">
             No customer reviews submitted yet.
           </div>
@@ -105,16 +131,26 @@ export default function AdminReviewsPage() {
                     <button
                       type="button"
                       onClick={() => updateStatus(rev.id, 'APPROVED')}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800"
+                      disabled={actionKey !== null}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl bg-emerald-700 px-4 py-2.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-800 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Approve
+                      {actionKey === `${rev.id}:APPROVED` ? (
+                        <span className="inline-flex items-center gap-1">Approving<span className="loading-dots" aria-hidden="true" /></span>
+                      ) : (
+                        'Approve'
+                      )}
                     </button>
                     <button
                       type="button"
                       onClick={() => updateStatus(rev.id, 'HIDDEN')}
-                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-bold text-neutral-800 hover:bg-neutral-50"
+                      disabled={actionKey !== null}
+                      className="inline-flex min-h-[44px] items-center justify-center rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-bold text-neutral-800 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-60"
                     >
-                      Hide
+                      {actionKey === `${rev.id}:HIDDEN` ? (
+                        <span className="inline-flex items-center gap-1">Hiding<span className="loading-dots" aria-hidden="true" /></span>
+                      ) : (
+                        'Hide'
+                      )}
                     </button>
                   </div>
                 </div>
