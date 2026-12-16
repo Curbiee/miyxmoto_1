@@ -1,6 +1,5 @@
 import React from 'react';
 import Link from 'next/link';
-import { ArrowUpRight, Sparkles, Star, Zap } from 'lucide-react';
 import { formatPhpFromCentavos, ProductDTO } from '@miyxmoto/shared';
 
 export function ProductCard({ product }: { product: ProductDTO }) {
@@ -14,82 +13,73 @@ export function ProductCard({ product }: { product: ProductDTO }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="premium-card product-card group relative flex min-h-[286px] flex-col overflow-hidden rounded-2xl border border-neutral-200 bg-white shadow-sm dark:border-[#3a242b] dark:bg-[#1b1115]"
+      className="group flex min-h-[280px] flex-col overflow-hidden border border-neutral-200 bg-white transition-colors duration-200 hover:border-[#800020]/45 dark:border-[#3a242b] dark:bg-[#1b1115] dark:hover:border-[#d94a65]/45"
       aria-label={`View ${product.name}`}
     >
-      <div className="relative aspect-[16/10] w-full overflow-hidden bg-maroon-gradient">
+      <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
         {product.imageUrl ? (
           <img
             src={product.imageUrl}
             alt={product.name}
-            className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.07]"
+            className="h-full w-full object-cover transition duration-500 ease-out group-hover:scale-[1.02]"
           />
         ) : (
-          <div className="flex h-full w-full flex-col items-center justify-center gap-2 p-4 text-center">
-            <span className="rounded-full border border-white/20 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[0.16em] text-white/80 backdrop-blur">
-              {product.category?.name || 'Digital Credits'}
-            </span>
-            <span className="text-3xl font-black tracking-tight text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.35)]">
-              {monogram}
-            </span>
-            <span className="line-clamp-1 text-xs font-semibold text-white/85">{product.name}</span>
+          <div className="flex h-full w-full items-end bg-[#4A0018] p-5">
+            <div>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#e7c9d1]">
+                {product.category?.name || 'Digital product'}
+              </p>
+              <p className="mt-2 font-serif text-4xl font-semibold tracking-tight text-[#f5e8ea]">
+                {monogram}
+              </p>
+            </div>
           </div>
         )}
 
-        <div className="pointer-events-none absolute inset-x-0 top-0 flex items-start justify-between gap-2 p-3">
-          {product.isFeatured && product.isAvailable ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-[#D94A65] px-2.5 py-1 text-[10px] font-extrabold uppercase tracking-wider text-white shadow ring-1 ring-white/30">
-              <Sparkles className="h-3 w-3" /> Featured
-            </span>
-          ) : (
-            <span className="rounded-full bg-black/40 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white/90 backdrop-blur">
-              {product.category?.name || 'Top-Up'}
+        <div className="pointer-events-none absolute left-3 top-3 flex flex-wrap gap-2">
+          {product.isFeatured && product.isAvailable && (
+            <span className="bg-white/95 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-[#800020] dark:bg-[#1b1115]/95 dark:text-[#f1a7b6]">
+              Featured
             </span>
           )}
           {!product.isAvailable && (
-            <span className="rounded-full bg-[#101010]/90 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-white">
-              Out of Stock
+            <span className="bg-[#101010]/90 px-2 py-1 text-[10px] font-semibold uppercase tracking-[0.12em] text-white">
+              Out of stock
             </span>
           )}
         </div>
-
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/50 to-transparent" />
-        <span className="absolute bottom-2.5 right-3 inline-flex items-center gap-1 rounded-full bg-black/45 px-2 py-1 text-[10px] font-bold text-white backdrop-blur">
-          <Zap className="h-3 w-3 text-[#F1A7B6]" /> Instant
-        </span>
       </div>
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
-        <div className="flex items-start justify-between gap-2">
-          <span className="text-[10px] font-extrabold uppercase tracking-[0.16em] text-[#800020] dark:text-[#F1A7B6]">
-            {product.category?.name || 'Digital Credits'}
-          </span>
+        <div className="flex items-start justify-between gap-3">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+            {product.category?.name || 'Digital product'}
+          </p>
           {product.averageRating ? (
-            <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-50 px-2 py-0.5 text-[11px] font-extrabold text-amber-700 dark:bg-amber-400/10 dark:text-amber-300">
-              <Star className="h-3 w-3 fill-amber-400 text-amber-400" />
-              {product.averageRating}
-            </span>
+            <p className="shrink-0 text-[11px] font-medium text-neutral-600 dark:text-neutral-300">
+              ★ {product.averageRating}
+            </p>
           ) : null}
         </div>
 
-        <h3 className="mt-1.5 line-clamp-2 text-base font-extrabold leading-snug text-[#101010] transition-colors group-hover:text-[#800020] dark:text-[#f7f2f3] dark:group-hover:text-[#F1A7B6] sm:text-lg">
+        <h3 className="mt-2 line-clamp-2 font-serif text-xl font-semibold leading-snug tracking-tight text-[#101010] transition-colors group-hover:text-[#800020] dark:text-[#f7f2f3] dark:group-hover:text-[#f1a7b6]">
           {product.name}
         </h3>
-        <p className="mt-1.5 line-clamp-2 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">
+        <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
           {product.description}
         </p>
 
-        <div className="mt-auto flex items-end justify-between gap-3 border-t border-neutral-100 pt-3.5 dark:border-white/10">
+        <div className="mt-auto flex items-end justify-between gap-4 border-t border-neutral-200 pt-4 dark:border-[#3a242b]">
           <div>
-            <span className="block text-[10px] font-semibold uppercase tracking-wide text-neutral-500 dark:text-neutral-400">
-              Starts at
+            <span className="block text-[11px] uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400">
+              From
             </span>
-            <span className="block text-lg font-black tracking-tight text-[#101010] dark:text-[#f7f2f3]">
+            <span className="mt-1 block text-lg font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
               {formatPhpFromCentavos(minPrice)}
             </span>
           </div>
-          <span className="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#800020] text-white shadow-[0_8px_18px_rgba(128,0,32,0.32)] transition duration-300 group-hover:rotate-45 group-hover:bg-[#D94A65]">
-            <ArrowUpRight className="h-4 w-4" />
+          <span className="text-sm font-semibold text-[#800020] transition-transform duration-200 group-hover:translate-x-1 dark:text-[#f1a7b6]">
+            View
           </span>
         </div>
       </div>

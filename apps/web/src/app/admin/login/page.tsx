@@ -41,27 +41,25 @@ export default function AdminLoginPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-maroon-gradient px-4 py-8 sm:px-6">
-      <div className="card-accent-top animate-fade-up w-full max-w-md rounded-3xl border border-white/10 bg-white p-6 shadow-2xl sm:p-8">
-        <div className="flex flex-col items-center text-center">
-          <div className="animate-float rounded-full bg-[#800020]/5 p-1.5 ring-1 ring-[#800020]/10">
-            <img
-              src="/logo.png"
-              alt="MiyxMoto Shop"
-              className="h-16 w-16 rounded-full border-2 border-[#800020] object-cover shadow-[0_10px_24px_rgba(128,0,32,0.25)] sm:h-20 sm:w-20"
-            />
-          </div>
-          <p className="mt-4 text-[11px] font-bold uppercase tracking-[0.2em] text-[#800020]">MiyxMoto Shop</p>
-          <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-[#101010] sm:text-3xl">
-            Admin Sign-In
+    <div className="flex min-h-screen items-center justify-center bg-[#f5f1f0] px-4 py-8 dark:bg-[#120b0e] sm:px-6">
+      <div className="animate-fade-up w-full max-w-md border border-neutral-200 bg-white p-6 dark:border-[#3a242b] dark:bg-[#1b1115] sm:p-8">
+        <div className="border-t-2 border-[#800020] pt-6 text-center dark:border-[#d94a65]">
+          <img
+            src="/logo.png"
+            alt="MiyxMoto Shop"
+            className="mx-auto h-16 w-16 rounded-full border border-neutral-200 object-cover dark:border-[#4a2f36] sm:h-20 sm:w-20"
+          />
+          <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-[#bdaeb2]">MiyxMoto Shop</p>
+          <h1 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-3xl">
+            Admin sign-in
           </h1>
-          <p className="mt-2 max-w-xs text-sm leading-relaxed text-neutral-500">
-            Secure access for authorized MiyxMoto Shop administrators.
+          <p className="mt-2 max-w-xs text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
+            Access for authorized store administrators.
           </p>
         </div>
 
         {error && (
-          <div className="mt-5 rounded-xl border border-red-200 bg-red-50 p-3 text-sm font-semibold text-[#D94A65]" role="alert">
+          <div className="mt-5 border border-red-200 bg-red-50 p-3 text-sm font-medium text-[#800020] dark:border-red-500/30 dark:bg-red-500/10 dark:text-[#f1a7b6]" role="alert">
             {error}
           </div>
         )}
@@ -99,16 +97,16 @@ export default function AdminLoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="btn-primary animate-glow mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold shadow transition hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-60"
+            className="btn-primary mt-2 flex min-h-[48px] w-full items-center justify-center gap-2 px-4 py-3 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-60"
           >
             <Lock className="h-4 w-4" aria-hidden="true" />
             {loading ? 'Signing in...' : 'Sign In to Dashboard'}
           </button>
         </form>
 
-        <div className="mt-6 border-t border-neutral-100 pt-5 text-center">
-          <Link href="/" className="inline-flex min-h-[44px] items-center justify-center rounded-lg px-2 text-sm font-semibold text-[#800020] hover:underline">
-            ← Back to Customer Storefront
+        <div className="mt-6 border-t border-neutral-200 pt-5 text-center dark:border-[#3a242b]">
+          <Link href="/" className="inline-flex min-h-[44px] items-center justify-center px-2 text-sm font-medium text-neutral-600 underline decoration-neutral-300 underline-offset-4 transition hover:text-[#800020] dark:text-[#bdaeb2] dark:decoration-[#5a3a42] dark:hover:text-[#f1a7b6]">
+            Back to storefront
           </Link>
         </div>
       </div>

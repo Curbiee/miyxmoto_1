@@ -1,19 +1,6 @@
 import React from 'react';
 import Link from 'next/link';
-import {
-  ArrowRight,
-  BadgeCheck,
-  ChevronRight,
-  Flame,
-  Gamepad2,
-  Headphones,
-  Search,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  Users,
-  Zap,
-} from 'lucide-react';
+import { ArrowRight, ChevronRight, Search } from 'lucide-react';
 import { CategoryDTO, formatPhpFromCentavos, ProductDTO } from '@miyxmoto/shared';
 import { API_URL } from '@/lib/api';
 import { PageShell } from '@/components/PageShell';
@@ -39,29 +26,28 @@ async function getHomepageData() {
   }
 }
 
-const TRUST_ITEMS = [
-  { icon: ShieldCheck, title: 'Secure', subtitle: 'Verified payments' },
-  { icon: Zap, title: 'Fast', subtitle: 'Manual fulfillment' },
-  { icon: BadgeCheck, title: 'No Password', subtitle: 'Only what is needed' },
-  { icon: Headphones, title: 'Anytime', subtitle: 'Order tracking 24/7' },
-];
-
 const STEPS = [
   {
     number: '01',
-    title: 'Pick your credits',
-    subtitle: 'Choose a game and the denomination you need.',
+    title: 'Choose a product',
+    detail: 'Pick the game, pass, or subscription you need.',
   },
   {
     number: '02',
-    title: 'Fill in delivery details',
-    subtitle: 'Add the account or player info required for that item.',
+    title: 'Enter delivery details',
+    detail: 'Only the account information needed to fulfill the order.',
   },
   {
     number: '03',
-    title: 'Pay & track',
-    subtitle: 'Pay with GCash or QR Ph, then follow your order live.',
+    title: 'Pay and track',
+    detail: 'Pay with GCash or QR Ph, then follow the order status.',
   },
+];
+
+const NOTES = [
+  { label: 'Payments', value: 'GCash and QR Ph' },
+  { label: 'Fulfillment', value: 'Manual, with order tracking' },
+  { label: 'Checkout', value: 'Guest checkout, no account needed' },
 ];
 
 export default async function HomePage() {
@@ -69,21 +55,18 @@ export default async function HomePage() {
 
   if (settings?.maintenanceMode) {
     return (
-      <div className="store-hero flex min-h-screen flex-col items-center justify-center px-6 text-center text-white">
-        <div className="hero-aurora animate-float -left-20 top-10 h-72 w-72 bg-[#D94A65]/25" />
-        <div className="glass-panel relative z-10 flex max-w-lg flex-col items-center rounded-3xl px-8 py-10">
+      <div className="flex min-h-screen items-center justify-center bg-[#f7f4f2] px-6 text-[#101010] dark:bg-[#12090c] dark:text-[#f7f2f3]">
+        <div className="w-full max-w-md border-t-2 border-[#800020] bg-white p-8 shadow-sm dark:bg-[#1b1115]">
           <img
             src="/logo.png"
             alt="MiyxMoto Shop"
-            className="h-24 w-24 rounded-full border-2 border-[#D94A65] object-cover shadow-[0_0_0_6px_rgba(217,74,101,0.12)]"
+            className="h-16 w-16 rounded-full border border-neutral-200 object-cover dark:border-[#3a242b]"
           />
-          <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white/10 px-3 py-1 text-[10px] font-extrabold uppercase tracking-[0.2em] text-pink-100">
-            <span className="inline-block h-2 w-2 rounded-full bg-amber-300 shadow-[0_0_0_4px_rgba(251,191,36,0.18)]" /> Scheduled maintenance
-          </span>
-          <h1 className="mt-4 text-3xl font-black">
+          <p className="eyebrow mt-6">MiyxMoto Shop</p>
+          <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight">
             {settings.storeName || 'MiyxMoto Shop'}
           </h1>
-          <p className="mt-3 text-sm leading-relaxed text-white/75">
+          <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
             {settings.maintenanceMessage || 'We are currently performing scheduled maintenance.'}
           </p>
         </div>
@@ -92,6 +75,8 @@ export default async function HomePage() {
   }
 
   const featuredList = featured as ProductDTO[];
+  const bestSellerList = bestSellers as ProductDTO[];
+  const categoryList = categories as CategoryDTO[];
   const featuredItem = featuredList[0];
   const featuredMin = featuredItem
     ? featuredItem.variations.length > 0
@@ -115,202 +100,148 @@ export default async function HomePage() {
       }}
       mainClassName="sm:pt-8"
     >
-      {/* Cinematic hero */}
-      <section className="store-hero -mx-4 -mt-6 text-white sm:-mx-6 lg:-mx-8">
-        <div className="hero-aurora animate-float -left-20 top-6 h-64 w-64 bg-[#D94A65]/30" />
-        <div className="hero-aurora animate-float anim-delay-2 -bottom-24 right-[6%] h-80 w-80 bg-[#4A0018]/70" />
-        <div className="hero-scanline" />
-
-        <div className="relative z-10 mx-auto grid max-w-7xl items-center gap-10 px-4 py-12 sm:px-6 lg:grid-cols-12 lg:px-8 lg:py-16">
-          <div className="animate-fade-up lg:col-span-7">
-            <span className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em] text-pink-100 backdrop-blur">
-              <span className="live-dot" /> Official Top-Up Hub · Open 24/7
-            </span>
-
-            <h1 className="mt-5 text-3xl font-black leading-[1.1] tracking-tight sm:text-5xl lg:text-6xl">
-              Level up your game.
-              <span className="mt-1 block price-gradient">Top up in seconds.</span>
+      <section className="-mx-4 -mt-6 border-b border-neutral-200 bg-[#f6f3f1] dark:border-[#3a242b] dark:bg-[#160d10] sm:-mx-6 lg:-mx-8">
+        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
+          <div className="lg:col-span-7">
+            <p className="eyebrow animate-fade-up">Digital goods, priced in PHP</p>
+            <h1 className="animate-fade-up anim-delay-1 mt-4 max-w-3xl font-serif text-4xl font-semibold leading-[1.05] tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl lg:text-6xl">
+              Game credits and subscriptions,
+              <span className="block text-[#800020] dark:text-[#f1a7b6]">without the hassle.</span>
             </h1>
-
-            <p className="mt-5 max-w-xl text-sm leading-relaxed text-white/75 sm:text-base">
+            <p className="animate-fade-up anim-delay-2 mt-5 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
               {settings.description ||
-                'Game credits, subscriptions, and digital essentials with verified GCash & QR Ph payments and real-time order tracking.'}
+                'Top-ups, passes, and digital essentials with clear pricing and a checkout that stays simple.'}
             </p>
 
             <form
               action="/products"
               method="GET"
-              className="mt-7 flex w-full max-w-lg items-center gap-1.5 rounded-2xl border border-white/20 bg-white/10 p-1.5 shadow-[0_16px_36px_rgba(0,0,0,0.28)] backdrop-blur-xl"
+              className="animate-fade-up anim-delay-2 mt-8 flex w-full max-w-lg flex-col gap-3 sm:flex-row"
             >
-              <div className="flex min-w-0 flex-1 items-center gap-2 px-3 text-white/60">
-                <Search className="h-4 w-4 shrink-0" />
+              <label className="sr-only" htmlFor="home-search">
+                Search products
+              </label>
+              <div className="flex min-h-12 flex-1 items-center gap-3 border border-neutral-300 bg-white px-4 dark:border-[#4a2f36] dark:bg-[#1b1115]">
+                <Search className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
                 <input
+                  id="home-search"
                   type="text"
                   name="q"
-                  placeholder="Search your game or product..."
-                  className="w-full bg-transparent text-sm font-medium text-white outline-none placeholder:text-white/50"
+                  placeholder="Search a game or product"
+                  className="w-full bg-transparent text-sm text-[#101010] outline-none placeholder:text-neutral-400 dark:text-[#f7f2f3]"
                 />
               </div>
-              <button
-                type="submit"
-                className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-xl bg-gradient-to-r from-[#D94A65] to-[#800020] px-4 text-sm font-extrabold text-white shadow-[0_8px_20px_rgba(128,0,32,0.45)] transition hover:-translate-y-0.5 hover:brightness-110 sm:px-5"
-              >
-                Search <ArrowRight className="h-4 w-4" />
+              <button type="submit" className="btn-primary min-h-12 px-6 text-sm font-semibold">
+                Search
               </button>
             </form>
 
-            <div className="mt-7 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+            <div className="animate-fade-up anim-delay-3 mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
               <Link
                 href="/products"
-                className="animate-glow inline-flex min-h-12 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-extrabold text-[#800020] transition hover:-translate-y-0.5"
+                className="inline-flex items-center gap-2 font-semibold text-[#800020] underline decoration-[#800020]/30 underline-offset-4 transition hover:decoration-[#800020] dark:text-[#f1a7b6] dark:decoration-[#f1a7b6]/30"
               >
-                Browse All Credits <ArrowRight className="h-4 w-4" />
+                Browse all products <ArrowRight className="h-4 w-4" />
               </Link>
               <Link
                 href="/orders"
-                className="inline-flex min-h-12 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/5 px-6 text-sm font-bold text-white backdrop-blur transition hover:bg-white/15"
+                className="inline-flex items-center gap-2 font-semibold text-neutral-700 underline decoration-neutral-300 underline-offset-4 transition hover:text-[#101010] dark:text-neutral-300 dark:decoration-neutral-600 dark:hover:text-white"
               >
-                Track My Order <ChevronRight className="h-4 w-4" />
+                Track an order
               </Link>
             </div>
 
-            <div className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-[11px] font-semibold text-white/70 sm:text-xs">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-4 w-4 text-[#F1A7B6]" /> Verified payments
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Zap className="h-4 w-4 text-[#F1A7B6]" /> Fast fulfillment
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Users className="h-4 w-4 text-[#F1A7B6]" /> Trusted by players
-              </span>
-            </div>
+            <dl className="animate-fade-up anim-delay-4 mt-10 grid gap-x-8 gap-y-4 border-t border-neutral-200 pt-6 dark:border-[#3a242b] sm:grid-cols-3">
+              {NOTES.map((note) => (
+                <div key={note.label}>
+                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+                    {note.label}
+                  </dt>
+                  <dd className="mt-1 text-sm font-medium text-[#101010] dark:text-[#f7f2f3]">
+                    {note.value}
+                  </dd>
+                </div>
+              ))}
+            </dl>
           </div>
 
           <div className="animate-fade-up anim-delay-2 lg:col-span-5">
             {featuredItem ? (
-              <div className="glass-panel relative rounded-3xl p-4 sm:p-5">
-                <div className="flex items-center justify-between gap-3">
-                  <span className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#F1A7B6]">
-                    Featured drop
+              <Link
+                href={`/products/${featuredItem.slug}`}
+                className="group block border border-neutral-200 bg-white transition-colors hover:border-[#800020]/40 dark:border-[#3a242b] dark:bg-[#1b1115]"
+              >
+                <div className="flex items-center justify-between gap-4 border-b border-neutral-200 px-4 py-3 dark:border-[#3a242b]">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
+                    Featured this week
                   </span>
-                  <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-extrabold tracking-wider text-white">
-                    <span className="live-dot" /> LIVE
+                  <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    {featuredItem.category?.name || 'Digital product'}
                   </span>
                 </div>
-
-                <div className="mt-4 overflow-hidden rounded-2xl bg-black/35 ring-1 ring-white/10">
+                <div className="aspect-[4/3] overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
                   {featuredItem.imageUrl ? (
                     <img
                       src={featuredItem.imageUrl}
                       alt={featuredItem.name}
-                      className="aspect-[16/10] w-full object-cover"
+                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
                     />
                   ) : (
-                    <div className="flex aspect-[16/10] flex-col items-center justify-center bg-maroon-gradient text-center">
-                      <span className="text-4xl font-black text-white drop-shadow-[0_4px_18px_rgba(0,0,0,0.4)]">
+                    <div className="flex h-full w-full items-end bg-[#4A0018] p-6">
+                      <span className="font-serif text-5xl font-semibold tracking-tight text-[#f5e8ea]">
                         {featuredItem.name.slice(0, 2).toUpperCase()}
-                      </span>
-                      <span className="mt-2 text-xs font-semibold text-white/75">
-                        {featuredItem.category?.name || 'Digital Credits'}
                       </span>
                     </div>
                   )}
                 </div>
-
-                <div className="mt-4 flex items-end justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-[11px] font-semibold uppercase tracking-wider text-white/55">
-                      {featuredItem.category?.name || 'Digital Credits'}
-                    </p>
-                    <h2 className="mt-0.5 truncate text-lg font-extrabold">{featuredItem.name}</h2>
+                <div className="p-5">
+                  <div className="flex items-start justify-between gap-4">
+                    <div>
+                      <h2 className="font-serif text-2xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
+                        {featuredItem.name}
+                      </h2>
+                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+                        {featuredItem.description}
+                      </p>
+                    </div>
+                    <div className="shrink-0 text-right">
+                      <p className="text-[11px] uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">From</p>
+                      <p className="mt-1 text-lg font-semibold text-[#101010] dark:text-[#f7f2f3]">
+                        {formatPhpFromCentavos(featuredMin)}
+                      </p>
+                    </div>
                   </div>
-                  <span className="price-gradient shrink-0 text-xl font-black">
-                    {formatPhpFromCentavos(featuredMin)}
+                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#800020] dark:text-[#f1a7b6]">
+                    View product <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
                   </span>
                 </div>
-
-                <Link
-                  href={`/products/${featuredItem.slug}`}
-                  className="mt-4 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-[#800020] to-[#D94A65] text-sm font-extrabold text-white shadow-[0_10px_24px_rgba(128,0,32,0.4)] transition hover:-translate-y-0.5 hover:brightness-110"
-                >
-                  Get This Top-Up <ArrowRight className="h-4 w-4" />
-                </Link>
-
-                <div className="mt-4 grid grid-cols-3 gap-2 border-t border-white/10 pt-4 text-center text-[10px] font-semibold text-white/70">
-                  <span className="inline-flex flex-col items-center gap-1">
-                    <Gamepad2 className="h-4 w-4 text-[#F1A7B6]" /> Easy setup
-                  </span>
-                  <span className="inline-flex flex-col items-center gap-1">
-                    <Star className="h-4 w-4 text-[#F1A7B6]" /> Top rated
-                  </span>
-                  <span className="inline-flex flex-col items-center gap-1">
-                    <Sparkles className="h-4 w-4 text-[#F1A7B6]" /> Instant after pay
-                  </span>
-                </div>
-              </div>
+              </Link>
             ) : (
-              <div className="glass-panel flex flex-col items-center justify-center rounded-3xl p-10 text-center">
-                <img
-                  src="/logo.png"
-                  alt="MiyxMoto Shop"
-                  className="h-28 w-28 rounded-3xl object-contain"
-                />
-                <p className="mt-4 text-sm font-bold text-white/85">
-                  Your next top-up is one click away.
-                </p>
+              <div className="flex aspect-[4/5] flex-col items-center justify-center border border-neutral-200 bg-white p-10 text-center dark:border-[#3a242b] dark:bg-[#1b1115]">
+                <img src="/logo.png" alt="MiyxMoto Shop" className="h-24 w-24 rounded-full object-contain" />
+                <p className="mt-5 font-serif text-2xl text-[#101010] dark:text-[#f7f2f3]">MiyxMoto Shop</p>
+                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Digital essentials, ready when you are.</p>
               </div>
             )}
-
-            <div className="glass-panel absolute -bottom-4 left-4 hidden items-center gap-2 rounded-xl px-3 py-2 text-[11px] font-bold text-white sm:inline-flex lg:left-auto lg:-right-3">
-              <BadgeCheck className="h-4 w-4 text-emerald-300" /> Order tracking enabled
-            </div>
           </div>
         </div>
       </section>
 
-      {/* Trust strip */}
-      <section className="mt-10 grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
-        {TRUST_ITEMS.map(({ icon: Icon, title, subtitle }) => (
-          <div
-            key={title}
-            className="card flex items-center gap-3 p-3 dark:border-[#3a242b] sm:p-4"
-          >
-            <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#800020]/10 text-[#800020] dark:bg-[#D94A65]/10 dark:text-[#F1A7B6]">
-              <Icon className="h-5 w-5" />
-            </span>
-            <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold text-[#101010] dark:text-[#f7f2f3]">
-                {title}
-              </p>
-              <p className="truncate text-[11px] text-neutral-600 dark:text-neutral-300">
-                {subtitle}
-              </p>
-            </div>
-          </div>
-        ))}
-      </section>
-
-      {/* Promotional banners */}
       {Array.isArray(settings.banners) && settings.banners.length > 0 && (
-        <section className="pt-10 sm:pt-12">
-          <div className="grid gap-4 md:grid-cols-2">
+        <section className="border-b border-neutral-200 py-8 dark:border-[#3a242b]">
+          <div className="grid gap-6 md:grid-cols-2">
             {settings.banners.map(
               (b: { id: string; title: string; subtitle: string; ctaLabel?: string; ctaHref?: string }) => (
-                <div
-                  key={b.id}
-                  className="card-accent-top hover-lift flex flex-col justify-between rounded-2xl border border-[#800020]/15 bg-white p-6 shadow-sm dark:border-[#3a242b] dark:bg-[#1b1115]"
-                >
-                  <div>
-                    <h2 className="text-lg font-extrabold text-[#800020] dark:text-[#F1A7B6]">{b.title}</h2>
-                    <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">{b.subtitle}</p>
-                  </div>
+                <div key={b.id} className="border-t border-neutral-300 pt-4 dark:border-[#4a2f36]">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">Note</p>
+                  <h2 className="mt-2 text-lg font-semibold text-[#101010] dark:text-[#f7f2f3]">{b.title}</h2>
+                  <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{b.subtitle}</p>
                   {b.ctaHref && (
                     <Link
                       href={b.ctaHref}
-                      className="mt-4 inline-flex min-h-11 items-center gap-1 text-sm font-extrabold text-[#800020] hover:gap-2 dark:text-[#F1A7B6]"
+                      className="mt-3 inline-flex items-center gap-2 text-sm font-semibold text-[#800020] underline decoration-[#800020]/30 underline-offset-4 dark:text-[#f1a7b6]"
                     >
-                      {b.ctaLabel || 'Explore'} <ArrowRight className="h-4 w-4" />
+                      {b.ctaLabel || 'Learn more'} <ArrowRight className="h-4 w-4" />
                     </Link>
                   )}
                 </div>
@@ -320,71 +251,67 @@ export default async function HomePage() {
         </section>
       )}
 
-      {/* Categories as game tiles */}
-      <section className="pt-12 sm:pt-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="py-12 sm:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
-            <p className="eyebrow mb-1 dark:text-[#F1A7B6]">Choose your game</p>
-            <h2 className="text-xl font-black text-[#101010] dark:text-[#f7f2f3] sm:text-3xl">
-              Explore Categories
+            <p className="eyebrow">Categories</p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
+              Shop by game
             </h2>
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-              Database-driven digital categories — pick one and go.
-            </p>
           </div>
           <Link
             href="/categories"
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-extrabold text-[#800020] hover:gap-2 dark:text-[#F1A7B6]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#800020] dark:text-[#f1a7b6]"
           >
-            View All <ArrowRight className="h-4 w-4" />
+            All categories <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-6">
-          {(categories as CategoryDTO[]).map((cat) => (
+        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
+          {categoryList.slice(0, 6).map((cat) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
-              className="game-tile group flex min-h-[142px] flex-col justify-between rounded-2xl border border-white/10 p-4 text-white"
+              className="group border-t border-neutral-300 pt-4 transition-colors hover:border-[#800020] dark:border-[#4a2f36] dark:hover:border-[#d94a65]"
             >
-              <div className="flex items-start justify-between gap-2">
-                <span className="inline-flex h-11 w-11 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-sm font-black backdrop-blur">
-                  {cat.name.slice(0, 2).toUpperCase()}
-                </span>
-                <span className="rounded-full bg-white/10 px-2 py-1 text-[10px] font-bold text-white/80 backdrop-blur">
-                  {cat._count?.products ?? 0} items
-                </span>
+              <div className="aspect-[4/5] overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
+                {cat.imageUrl ? (
+                  <img
+                    src={cat.imageUrl}
+                    alt={cat.name}
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                  />
+                ) : (
+                  <div className="flex h-full w-full items-end bg-[#4A0018] p-4">
+                    <span className="font-serif text-3xl font-semibold text-[#f5e8ea]">
+                      {cat.name.slice(0, 2).toUpperCase()}
+                    </span>
+                  </div>
+                )}
               </div>
-              <div>
-                <h3 className="line-clamp-2 text-sm font-extrabold leading-snug">{cat.name}</h3>
-                <span className="mt-1.5 inline-flex items-center gap-1 text-[11px] font-bold text-[#F1A7B6] transition-all group-hover:gap-2">
-                  Explore <ChevronRight className="h-3.5 w-3.5" />
-                </span>
-              </div>
+              <p className="mt-3 text-sm font-semibold text-[#101010] dark:text-[#f7f2f3]">{cat.name}</p>
+              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                {cat._count?.products ?? 0} products
+              </p>
             </Link>
           ))}
         </div>
       </section>
 
-      {/* Featured drops */}
-      <section className="pt-12 sm:pt-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="py-12 sm:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
-            <p className="eyebrow mb-1 inline-flex items-center gap-1.5 dark:text-[#F1A7B6]">
-              <Flame className="h-3.5 w-3.5" /> Trending now
-            </p>
-            <h2 className="text-xl font-black text-[#101010] dark:text-[#f7f2f3] sm:text-3xl">
-              Featured Products
+            <p className="eyebrow">Featured</p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
+              A few good picks
             </h2>
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-              Hand-picked top-ups &amp; digital passes.
-            </p>
+            <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Popular top-ups and passes, ready to order.</p>
           </div>
           <Link
             href="/products"
-            className="inline-flex min-h-11 items-center gap-1 text-sm font-extrabold text-[#800020] hover:gap-2 dark:text-[#F1A7B6]"
+            className="inline-flex items-center gap-2 text-sm font-semibold text-[#800020] dark:text-[#f1a7b6]"
           >
-            See Catalog <ArrowRight className="h-4 w-4" />
+            See catalog <ArrowRight className="h-4 w-4" />
           </Link>
         </div>
 
@@ -395,65 +322,58 @@ export default async function HomePage() {
         </div>
       </section>
 
-      {/* How it works */}
-      <section className="store-hero relative mt-14 overflow-hidden rounded-3xl p-6 text-white sm:p-10">
-        <div className="hero-aurora animate-float -right-10 -top-16 h-56 w-56 bg-[#D94A65]/25" />
-        <div className="relative z-10">
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-[#F1A7B6]">
-            Simple by design
-          </p>
-          <h2 className="mt-2 text-2xl font-black sm:text-3xl">From cart to credits in 3 steps</h2>
-          <div className="mt-8 grid gap-6 md:grid-cols-3 md:gap-8">
+      <section className="border-y border-neutral-200 py-12 dark:border-[#3a242b] sm:py-14">
+        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="lg:col-span-4">
+            <p className="eyebrow">How it works</p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
+              Simple from start to finish.
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+              No account, no clutter. Just the details needed to deliver your order.
+            </p>
+          </div>
+          <div className="grid gap-8 sm:grid-cols-3 lg:col-span-8">
             {STEPS.map((step) => (
-              <div key={step.number} className="flex gap-4">
-                <span className="step-badge shrink-0">{step.number}</span>
-                <div>
-                  <h3 className="text-base font-extrabold">{step.title}</h3>
-                  <p className="mt-1 text-sm leading-relaxed text-white/70">{step.subtitle}</p>
-                </div>
+              <div key={step.number} className="border-t border-neutral-300 pt-4 dark:border-[#4a2f36]">
+                <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#800020] dark:text-[#f1a7b6]">{step.number}</p>
+                <h3 className="mt-3 text-base font-semibold text-[#101010] dark:text-[#f7f2f3]">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{step.detail}</p>
               </div>
             ))}
           </div>
         </div>
       </section>
 
-      {/* Best sellers */}
-      <section className="pt-12 sm:pt-14">
-        <div className="flex flex-wrap items-end justify-between gap-3">
+      <section className="py-12 sm:py-14">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
-            <p className="eyebrow mb-1 dark:text-[#F1A7B6]">Customer favorites</p>
-            <h2 className="text-xl font-black text-[#101010] dark:text-[#f7f2f3] sm:text-3xl">
-              Best Sellers
+            <p className="eyebrow">Best sellers</p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
+              What people come back for
             </h2>
-            <p className="mt-1 text-sm text-neutral-600 dark:text-neutral-300">
-              Most popular among MiyxMoto customers.
-            </p>
           </div>
         </div>
 
         <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
-          {(bestSellers as ProductDTO[]).slice(0, 4).map((product) => (
+          {bestSellerList.slice(0, 4).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
         </div>
       </section>
 
-      {/* Closing CTA */}
-      <section className="mt-14 flex flex-col items-start justify-between gap-5 rounded-3xl bg-gradient-to-r from-[#4A0018] via-[#800020] to-[#D94A65] p-6 text-white shadow-[0_18px_40px_rgba(80,0,24,0.2)] sm:flex-row sm:items-center sm:p-8">
+      <section className="mt-4 border border-neutral-200 bg-white px-6 py-8 dark:border-[#3a242b] dark:bg-[#1b1115] sm:flex sm:items-end sm:justify-between sm:gap-8 sm:px-8">
         <div>
-          <p className="text-[10px] font-extrabold uppercase tracking-[0.22em] text-pink-100">
-            Ready when you are
-          </p>
-          <h2 className="mt-2 text-2xl font-black sm:text-3xl">Your next top-up starts here.</h2>
-          <p className="mt-1 text-sm text-white/75">
-            Browse the full catalog and check out as a guest — no account needed.
+          <p className="eyebrow">Ready when you are</p>
+          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
+            Find what you need and check out.
+          </h2>
+          <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+            Browse the catalog, pay with GCash or QR Ph, and keep the tracking reference for updates.
           </p>
         </div>
-        <Link
-          href="/products"
-          className="inline-flex min-h-12 shrink-0 items-center justify-center gap-2 rounded-xl bg-white px-6 text-sm font-extrabold text-[#800020] transition hover:-translate-y-0.5"
-        >
-          Shop Now <ArrowRight className="h-4 w-4" />
+        <Link href="/products" className="btn-primary mt-6 inline-flex min-h-12 shrink-0 items-center gap-2 px-6 text-sm font-semibold sm:mt-0">
+          Shop the catalog <ArrowRight className="h-4 w-4" />
         </Link>
       </section>
     </PageShell>

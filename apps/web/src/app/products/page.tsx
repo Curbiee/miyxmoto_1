@@ -2,7 +2,7 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { Search, SlidersHorizontal, Sparkles, Gamepad2, Zap, ShieldCheck, PackageSearch } from 'lucide-react';
+import { Search, SlidersHorizontal, PackageSearch } from 'lucide-react';
 import { CategoryDTO, ProductDTO } from '@miyxmoto/shared';
 import { apiFetch, API_URL } from '@/lib/api';
 import { PageShell } from '@/components/PageShell';
@@ -67,100 +67,68 @@ function ProductsContent() {
 
   return (
     <PageShell title="Shop" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
-      {/* Catalog hero */}
-      <section className="store-hero -mx-4 -mt-6 mb-8 overflow-hidden rounded-b-[2rem] px-5 py-8 text-white sm:-mx-6 sm:px-8 sm:py-10 lg:-mx-8 lg:px-10">
-        <div className="hero-aurora -left-10 top-0 h-44 w-44 bg-[#d94a65]/40" />
-        <div className="hero-aurora -right-8 bottom-0 h-52 w-52 bg-[#800020]/60" />
-        <div className="hero-scanline" style={{ animationDelay: '1.2s' }} />
-        <div className="relative z-10 flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="border-b border-neutral-200 pb-6 dark:border-[#3a242b] sm:pb-8">
+        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="eyebrow inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1.5 text-[10px] text-[#f1c9d2] backdrop-blur-sm">
-              <Sparkles className="h-3 w-3 text-[#f1a7b6]" />
-              The Catalog
-            </p>
-            <h1 className="mt-4 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
-              Top up. Gear up. <span className="text-[#f1a7b6]">Play on.</span>
+            <p className="eyebrow">Shop</p>
+            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl">
+              Browse the catalog
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-200 sm:text-base">
-              Browse game credits, passes, and digital essentials — verified, fast, and priced in PHP.
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-base">
+              Game credits, passes, and digital goods. Pick a product, enter the details needed, and check out.
             </p>
-            <div className="mt-5 flex flex-wrap items-center gap-4 text-xs font-semibold text-neutral-200">
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
-                  <Gamepad2 className="h-3.5 w-3.5 text-[#f1a7b6]" />
-                </span>
-                Top games
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
-                  <Zap className="h-3.5 w-3.5 text-[#f1a7b6]" />
-                </span>
-                Fast fulfillment
-              </span>
-              <span className="inline-flex items-center gap-2">
-                <span className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-white/10 ring-1 ring-white/15">
-                  <ShieldCheck className="h-3.5 w-3.5 text-[#f1a7b6]" />
-                </span>
-                Verified delivery
-              </span>
-            </div>
           </div>
 
-          <form onSubmit={handleSearch} className="w-full max-w-md lg:pb-1">
-            <label className="mb-2 block text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-300">
-              Find a product
+          <form onSubmit={handleSearch} className="w-full max-w-md">
+            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+              Search
             </label>
-            <div className="flex items-stretch gap-2">
-              <div className="glass-panel flex min-h-12 flex-1 items-center gap-3 rounded-xl px-4">
-                <Search className="h-4 w-4 shrink-0 text-[#f1a7b6]" />
+            <div className="flex gap-2">
+              <div className="flex min-h-11 flex-1 items-center gap-3 border border-neutral-300 bg-white px-3 dark:border-[#4a2f36] dark:bg-[#1b1115]">
+                <Search className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
                 <input
                   type="text"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
-                  placeholder="Search games, passes, credits..."
-                  className="w-full bg-transparent text-sm text-white placeholder:text-neutral-400 outline-none"
+                  placeholder="Search by name"
+                  className="w-full bg-transparent text-sm text-[#101010] outline-none placeholder:text-neutral-400 dark:text-[#f7f2f3]"
                 />
               </div>
-              <button
-                type="submit"
-                className="btn-primary min-h-12 rounded-xl px-5 text-sm font-bold shadow-[0_10px_24px_rgba(128,0,32,0.45)]"
-              >
+              <button type="submit" className="btn-primary min-h-11 px-5 text-sm font-semibold">
                 Search
               </button>
             </div>
           </form>
         </div>
-      </section>
+      </div>
 
-      {/* Filters */}
-      <div className="sticky top-0 z-10 -mx-4 border-b border-neutral-200/80 bg-[var(--bg)]/95 px-4 py-4 backdrop-blur-md dark:border-white/10 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
-        <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+      <div className="sticky top-0 z-10 -mx-4 border-b border-neutral-200 bg-[var(--bg)] px-4 py-4 dark:border-[#3a242b] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0 flex-1">
-            <div className="mb-2 flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
-              <span className="h-px w-4 bg-[#d94a65]" />
-              Browse by game
-            </div>
+            <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+              Category
+            </p>
             <div className="flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
               <button
                 type="button"
                 onClick={() => setCategory('')}
-                className={`min-h-10 shrink-0 rounded-full px-4 text-xs font-bold transition sm:text-sm ${
+                className={`min-h-10 shrink-0 border px-4 text-sm font-medium transition-colors ${
                   category === ''
-                    ? 'bg-gradient-to-r from-[#800020] to-[#a0153a] text-white shadow-[0_8px_20px_rgba(128,0,32,0.35)] ring-1 ring-[#d94a65]/40'
-                    : 'bg-white text-neutral-700 ring-1 ring-neutral-200 hover:ring-[#800020]/50 hover:text-[#800020] dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-white/10 dark:hover:text-white'
+                    ? 'border-[#800020] bg-[#800020] text-white'
+                    : 'border-neutral-300 bg-transparent text-neutral-700 hover:border-[#800020] hover:text-[#800020] dark:border-[#4a2f36] dark:text-neutral-200 dark:hover:border-[#d94a65] dark:hover:text-[#f1a7b6]'
                 }`}
               >
-                All Games
+                All
               </button>
               {categories.map((c) => (
                 <button
                   key={c.id}
                   type="button"
                   onClick={() => setCategory(c.slug)}
-                  className={`min-h-10 shrink-0 rounded-full px-4 text-xs font-bold transition sm:text-sm ${
+                  className={`min-h-10 shrink-0 border px-4 text-sm font-medium transition-colors ${
                     category === c.slug
-                      ? 'bg-gradient-to-r from-[#800020] to-[#a0153a] text-white shadow-[0_8px_20px_rgba(128,0,32,0.35)] ring-1 ring-[#d94a65]/40'
-                      : 'bg-white text-neutral-700 ring-1 ring-neutral-200 hover:ring-[#800020]/50 hover:text-[#800020] dark:bg-white/5 dark:text-neutral-200 dark:ring-white/10 dark:hover:bg-white/10 dark:hover:text-white'
+                      ? 'border-[#800020] bg-[#800020] text-white'
+                      : 'border-neutral-300 bg-transparent text-neutral-700 hover:border-[#800020] hover:text-[#800020] dark:border-[#4a2f36] dark:text-neutral-200 dark:hover:border-[#d94a65] dark:hover:text-[#f1a7b6]'
                   }`}
                 >
                   {c.name}
@@ -170,25 +138,27 @@ function ProductsContent() {
           </div>
 
           <div className="flex items-center justify-between gap-4 sm:justify-end">
-            <p className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
+            <p className="text-sm text-neutral-500 dark:text-neutral-400">
               {!loading && (
                 <>
-                  <span className="text-[#800020] dark:text-[#f1a7b6]">{products.length}</span>{' '}
+                  <span className="font-semibold text-[#101010] dark:text-[#f7f2f3]">{products.length}</span>{' '}
                   {products.length === 1 ? 'product' : 'products'}
                 </>
               )}
             </p>
-            <div className="flex items-center gap-2 rounded-xl border border-neutral-200 bg-white px-3 dark:border-white/10 dark:bg-white/5">
-              <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#800020] dark:text-[#f1a7b6]" />
+            <div className="flex items-center gap-2 border border-neutral-300 bg-white px-3 dark:border-[#4a2f36] dark:bg-[#1b1115]">
+              <SlidersHorizontal className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
+              <label className="sr-only" htmlFor="sort-products">Sort products</label>
               <select
+                id="sort-products"
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="min-h-10 bg-transparent pr-1 text-sm font-semibold text-neutral-800 outline-none dark:text-neutral-100"
+                className="min-h-10 bg-transparent pr-1 text-sm text-[#101010] outline-none dark:text-[#f7f2f3]"
               >
                 <option value="featured">Featured</option>
-                <option value="bestsellers">Best Sellers</option>
-                <option value="price_asc">Price: Low to High</option>
-                <option value="price_desc">Price: High to Low</option>
+                <option value="bestsellers">Best sellers</option>
+                <option value="price_asc">Price: low to high</option>
+                <option value="price_desc">Price: high to low</option>
               </select>
             </div>
           </div>
@@ -202,24 +172,21 @@ function ProductsContent() {
           ))}
         </div>
       ) : products.length === 0 ? (
-        <div className="mt-10 overflow-hidden rounded-2xl border border-neutral-200 bg-white dark:border-white/10 dark:bg-[var(--bg-elev)]">
-          <div className="h-1 w-full bg-gradient-to-r from-[#800020] via-[#d94a65] to-[#800020]" />
-          <div className="px-6 py-14 text-center sm:px-10">
-            <div className="mx-auto mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#800020]/10 text-[#800020] ring-1 ring-[#800020]/15 dark:bg-[#d94a65]/15 dark:text-[#f1a7b6] dark:ring-[#d94a65]/25">
-              <PackageSearch className="h-7 w-7" />
-            </div>
-            <p className="text-lg font-extrabold text-[#101010] dark:text-white">No products found</p>
-            <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-neutral-500 dark:text-neutral-400">
-              Try a different search or pick another game category. New top-ups are added regularly.
-            </p>
-            <button
-              type="button"
-              onClick={() => { setQ(''); setCategory(''); setSort('featured'); router.replace('/products'); loadCatalog('', '', 'featured'); }}
-              className="mt-6 inline-flex min-h-11 items-center justify-center rounded-xl border border-[#800020]/25 px-5 text-sm font-bold text-[#800020] transition hover:bg-[#800020] hover:text-white dark:border-[#d94a65]/35 dark:text-[#f1a7b6] dark:hover:bg-[#800020] dark:hover:text-white"
-            >
-              Clear filters
-            </button>
+        <div className="mt-10 border border-neutral-200 bg-white px-6 py-14 text-center dark:border-[#3a242b] dark:bg-[#1b1115]">
+          <div className="mx-auto inline-flex h-12 w-12 items-center justify-center border border-neutral-200 text-neutral-500 dark:border-[#4a2f36] dark:text-neutral-400">
+            <PackageSearch className="h-6 w-6" />
           </div>
+          <p className="mt-5 text-lg font-semibold text-[#101010] dark:text-[#f7f2f3]">No products found</p>
+          <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
+            Try a different search or category.
+          </p>
+          <button
+            type="button"
+            onClick={() => { setQ(''); setCategory(''); setSort('featured'); router.replace('/products'); loadCatalog('', '', 'featured'); }}
+            className="mt-6 inline-flex min-h-11 items-center justify-center border border-neutral-300 px-5 text-sm font-semibold text-[#101010] transition hover:border-[#800020] hover:text-[#800020] dark:border-[#4a2f36] dark:text-[#f7f2f3] dark:hover:border-[#d94a65] dark:hover:text-[#f1a7b6]"
+          >
+            Clear filters
+          </button>
         </div>
       ) : (
         <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
@@ -234,7 +201,7 @@ function ProductsContent() {
 
 export default function ProductsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-sm">Loading catalog...</div>}>
+    <Suspense fallback={<div className="p-8 text-center text-sm text-neutral-500">Loading catalog...</div>}>
       <ProductsContent />
     </Suspense>
   );
