@@ -29,7 +29,7 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b-2 border-[#800020] bg-white/95 backdrop-blur dark:border-[#d94a65] dark:bg-[#160d10]/95">
+    <header className="animate-fade-in sticky top-0 z-40 border-b-2 border-[#800020] bg-white/95 backdrop-blur dark:border-[#d94a65] dark:bg-[#160d10]/95">
       {announcementText && (
         <div className="border-b border-[#6b001b] bg-[#800020] px-4 py-2 text-center text-xs font-medium tracking-wide text-white">
           {announcementText}

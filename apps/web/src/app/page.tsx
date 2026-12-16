@@ -105,7 +105,12 @@ export default async function HomePage() {
         <div aria-hidden="true" className="maroon-watermark pointer-events-none absolute -right-12 -top-24 hidden text-[28rem] lg:block">
           M
         </div>
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+        <div aria-hidden="true" className="absolute inset-y-0 left-0 hidden w-10 flex-col items-center justify-center border-r border-white/10 lg:flex">
+          <span className="[writing-mode:vertical-rl] text-[10px] font-semibold uppercase tracking-[0.28em] text-[#f1c9d3]">
+            MiyxMoto · Digital goods
+          </span>
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-16 lg:py-14">
           <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-4 text-[11px] font-medium uppercase tracking-[0.18em] text-[#f1c9d3]">
             <span className="flex items-center gap-3">
               <span aria-hidden="true" className="h-2 w-2 bg-[#f1a7b6]" />
@@ -172,7 +177,7 @@ export default async function HomePage() {
 
             <div className="animate-fade-up anim-delay-2 lg:col-span-5">
               {featuredItem ? (
-                <Link href={`/products/${featuredItem.slug}`} className="group block">
+                <Link href={`/products/${featuredItem.slug}`} className="registration group block">
                   <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f1c9d3]">
                     <span>Featured this week</span>
                     <span>{featuredItem.category?.name || 'Digital product'}</span>
@@ -229,7 +234,11 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <dl className="mt-12 grid gap-x-8 gap-y-5 border-t border-white/20 pt-6 text-[#f4dfe4] sm:grid-cols-3">
+          <dl
+            data-reveal
+            style={{ '--reveal-delay': '360ms' } as React.CSSProperties}
+            className="mt-12 grid gap-x-8 gap-y-5 border-t border-white/20 pt-6 text-[#f4dfe4] sm:grid-cols-3"
+          >
             {NOTES.map((note) => (
               <div key={note.label}>
                 <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f1a7b6]">
@@ -244,7 +253,7 @@ export default async function HomePage() {
 
       {Array.isArray(settings.banners) && settings.banners.length > 0 && (
         <section className="border-b border-neutral-200 py-8 dark:border-[#3a242b]">
-          <div className="grid gap-6 md:grid-cols-2">
+          <div data-reveal className="grid gap-6 md:grid-cols-2">
             {settings.banners.map(
               (b: { id: string; title: string; subtitle: string; ctaLabel?: string; ctaHref?: string }) => (
                 <div key={b.id} className="border-t border-neutral-300 pt-4 dark:border-[#4a2f36]">
@@ -267,9 +276,9 @@ export default async function HomePage() {
       )}
 
       <section className="py-12 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
+        <div data-reveal className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
-            <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
+            <span aria-hidden="true" className="rule-draw mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
             <p className="eyebrow">Categories</p>
             <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
               Shop by game
@@ -283,12 +292,16 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
+        <div
+          data-reveal="stagger"
+          style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
+          className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6"
+        >
           {categoryList.slice(0, 6).map((cat, index) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
-              className="group border border-neutral-200 bg-white transition-colors hover:border-[#800020]/50 dark:border-[#3a242b] dark:bg-[#1b1115] dark:hover:border-[#d94a65]/50"
+              className="group border border-neutral-200 bg-white transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[#800020] dark:border-[#3a242b] dark:bg-[#1b1115] dark:hover:border-[#d94a65]"
             >
               <div className="flex items-center justify-between border-b border-neutral-200 px-3 py-2 dark:border-[#3a242b]">
                 <span className="font-mono text-[11px] font-medium text-[#800020] dark:text-[#f1a7b6]">
@@ -323,9 +336,9 @@ export default async function HomePage() {
       </section>
 
       <section className="py-12 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
+        <div data-reveal className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
-            <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
+            <span aria-hidden="true" className="rule-draw mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
             <p className="eyebrow">Featured</p>
             <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
               A few good picks
@@ -340,7 +353,11 @@ export default async function HomePage() {
           </Link>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        <div
+          data-reveal="stagger"
+          style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
+          className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
+        >
           {featuredList.slice(0, 4).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -349,9 +366,9 @@ export default async function HomePage() {
 
       <section className="maroon-ink relative -mx-4 overflow-hidden border-y border-[#2a000d] px-4 py-12 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 lg:py-14">
         <div aria-hidden="true" className="maroon-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:gap-12">
+        <div data-reveal className="relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
-            <span aria-hidden="true" className="mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
+            <span aria-hidden="true" className="rule-draw mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">How it works</p>
             <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
               Three steps. No clutter.
@@ -360,7 +377,11 @@ export default async function HomePage() {
               No account needed. Just the details required to deliver your order.
             </p>
           </div>
-          <div className="grid gap-6 border-t border-white/20 pt-6 sm:grid-cols-3 lg:col-span-8">
+          <div
+            data-reveal="stagger"
+            style={{ '--reveal-delay': '160ms' } as React.CSSProperties}
+            className="grid gap-6 border-t border-white/20 pt-6 sm:grid-cols-3 lg:col-span-8"
+          >
             {STEPS.map((step) => (
               <div key={step.number} className="border-l border-white/20 pl-5 first:border-l-0 first:pl-0 sm:first:border-l sm:first:pl-5">
                 <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f1a7b6]">{step.number}</p>
@@ -373,9 +394,9 @@ export default async function HomePage() {
       </section>
 
       <section className="py-12 sm:py-14">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
+        <div data-reveal className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
-            <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
+            <span aria-hidden="true" className="rule-draw mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
             <p className="eyebrow">Best sellers</p>
             <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
               What people come back for
@@ -383,7 +404,11 @@ export default async function HomePage() {
           </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4">
+        <div
+          data-reveal="stagger"
+          style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
+          className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 sm:gap-5 lg:grid-cols-4"
+        >
           {bestSellerList.slice(0, 4).map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}
@@ -395,9 +420,9 @@ export default async function HomePage() {
         <div aria-hidden="true" className="maroon-watermark pointer-events-none absolute -bottom-20 right-8 hidden text-[22rem] lg:block">
           M
         </div>
-        <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+        <div data-reveal className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <span aria-hidden="true" className="mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
+            <span aria-hidden="true" className="rule-draw mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">Ready when you are</p>
             <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
               Find it. Pay. Play.

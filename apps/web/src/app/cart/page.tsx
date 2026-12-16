@@ -16,10 +16,10 @@ export default function CartPage() {
   return (
     <PageShell title="Cart" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
       <div className="mx-auto w-full max-w-6xl">
-        <div className="border-b border-neutral-200 pb-6 dark:border-[#3a242b] sm:pb-8">
+        <div data-reveal className="border-b border-neutral-200 pb-6 dark:border-[#3a242b] sm:pb-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
+              <span aria-hidden="true" className="rule-draw mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
               <p className="eyebrow">Cart</p>
               <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl">
                 Review your order
@@ -163,7 +163,11 @@ export default function CartPage() {
             </div>
 
             <div className="lg:col-span-4">
-              <div className="overflow-hidden border border-neutral-200 bg-white dark:border-[#3a242b] dark:bg-[#1b1115] lg:sticky lg:top-24">
+              <div
+                data-reveal
+                style={{ '--reveal-delay': '120ms' } as React.CSSProperties}
+                className="overflow-hidden border border-neutral-200 bg-white dark:border-[#3a242b] dark:bg-[#1b1115] lg:sticky lg:top-24"
+              >
                 <div className="maroon-ink px-5 py-5 sm:px-6">
                   <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">Summary</p>
                   <h2 className="mt-2 font-serif text-2xl font-semibold tracking-tight">Order total</h2>

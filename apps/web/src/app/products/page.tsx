@@ -69,9 +69,9 @@ function ProductsContent() {
     <PageShell title="Shop" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
       <div className="maroon-ink relative -mx-4 -mt-6 overflow-hidden border-b border-[#2a000d] px-4 py-10 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 lg:py-14">
         <div aria-hidden="true" className="maroon-grid pointer-events-none absolute inset-0 opacity-50" />
-        <div className="relative mx-auto flex max-w-7xl flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
+        <div data-reveal className="relative mx-auto flex max-w-7xl flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <span aria-hidden="true" className="mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
+            <span aria-hidden="true" className="rule-draw mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
             <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">Catalog</p>
             <h1 className="mt-3 font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
               Browse the catalog
@@ -194,7 +194,11 @@ function ProductsContent() {
           </button>
         </div>
       ) : (
-        <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        <div
+          data-reveal="stagger"
+          style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
+          className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4"
+        >
           {products.map((product) => (
             <ProductCard key={product.id} product={product} />
           ))}

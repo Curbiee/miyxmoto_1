@@ -178,14 +178,14 @@ export default function ProductDetailPage() {
               <span className="font-medium text-[#101010] dark:text-[#f7f2f3]">{product.name}</span>
             </div>
 
-            <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
+            <div data-reveal className="grid gap-6 sm:gap-8 lg:grid-cols-12">
               {/* Left: Image & Info */}
               <div className="lg:col-span-5">
-                <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
+                <span aria-hidden="true" className="rule-draw mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-[#bdaeb2]">
                   Product preview
                 </p>
-                <div className="overflow-hidden border border-neutral-200 bg-[#f3eeec] dark:border-[#3a242b] dark:bg-[#241418]">
+                <div className="registration border border-neutral-200 bg-[#f3eeec] dark:border-[#3a242b] dark:bg-[#241418]">
                   {product.imageUrl ? (
                     <img
                       src={product.imageUrl}
@@ -383,7 +383,11 @@ export default function ProductDetailPage() {
                 </div>
 
                 {/* Approved Reviews */}
-                <div className="border border-t-2 border-neutral-200 border-t-[#800020] bg-white p-5 dark:border-[#3a242b] dark:border-t-[#d94a65] dark:bg-[#1b1115] sm:p-8">
+                <div
+                  data-reveal
+                  style={{ '--reveal-delay': '120ms' } as React.CSSProperties}
+                  className="border border-t-2 border-neutral-200 border-t-[#800020] bg-white p-5 dark:border-[#3a242b] dark:border-t-[#d94a65] dark:bg-[#1b1115] sm:p-8"
+                >
                   <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
                     <div>
                       <p className="eyebrow">Reviews</p>

@@ -19,7 +19,7 @@ export function Footer({
   return (
     <footer className="mt-16 bg-[#2a000d] text-[#f4dfe4] dark:bg-[#21070f]">
       <div className="h-0.5 bg-[#800020]" />
-      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
+      <div data-reveal className="mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:px-8">
         <div className="grid gap-10 border-b border-white/20 pb-10 lg:grid-cols-12">
           <div className="lg:col-span-5">
             <div className="flex items-center gap-4">

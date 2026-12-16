@@ -13,7 +13,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex min-h-[280px] flex-col overflow-hidden border border-t-2 border-neutral-200 border-t-[#800020] bg-white transition-colors duration-200 hover:border-[#800020]/45 dark:border-[#3a242b] dark:border-t-[#d94a65] dark:bg-[#1b1115] dark:hover:border-[#d94a65]/45"
+      className="group flex min-h-[280px] flex-col overflow-hidden border border-t-2 border-neutral-200 border-t-[#800020] bg-white transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[#800020] dark:border-[#3a242b] dark:border-t-[#d94a65] dark:bg-[#1b1115] dark:hover:border-[#d94a65]"
       aria-label={`View ${product.name}`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
@@ -78,7 +78,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
               {formatPhpFromCentavos(minPrice)}
             </span>
           </div>
-          <span className="flex h-8 w-8 items-center justify-center bg-[#800020] text-white transition-transform duration-200 group-hover:translate-x-1 dark:bg-[#d94a65] dark:text-[#1b1115]">
+          <span className="flex h-8 w-8 items-center justify-center bg-[#800020] text-white transition-transform duration-200 group-hover:translate-x-1 group-hover:scale-105 dark:bg-[#d94a65] dark:text-[#1b1115]">
             →
           </span>
         </div>
