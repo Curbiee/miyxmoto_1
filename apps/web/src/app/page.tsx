@@ -159,6 +159,24 @@ export default async function HomePage() {
                 </button>
               </form>
 
+              <div className="animate-fade-up anim-delay-3 mt-4 flex flex-wrap gap-2">
+                <Link
+                  href="/products"
+                  className="quick-chip border border-white/30 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white hover:bg-[#f7f2f3] hover:text-[#4A0018]"
+                >
+                  All products
+                </Link>
+                {categoryList.slice(0, 4).map((cat) => (
+                  <Link
+                    key={cat.id}
+                    href={`/products?category=${cat.slug}`}
+                    className="quick-chip border border-white/20 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-[#f1c9d3] hover:bg-[#f7f2f3] hover:text-[#4A0018]"
+                  >
+                    {cat.name}
+                  </Link>
+                ))}
+              </div>
+
               <div className="animate-fade-up anim-delay-3 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
                 <Link
                   href="/products"
@@ -177,7 +195,13 @@ export default async function HomePage() {
 
             <div className="animate-fade-up anim-delay-2 lg:col-span-5">
               {featuredItem ? (
-                <Link href={`/products/${featuredItem.slug}`} className="registration group block">
+                <Link href={`/products/${featuredItem.slug}`} className="registration group relative block">
+                  <div aria-hidden="true" className="pointer-events-none absolute -bottom-5 -left-5 z-10 hidden sm:block">
+                    <div className="brand-seal relative">
+                      <span className="font-serif text-3xl font-medium leading-none">M</span>
+                      <span className="brand-seal-label">Digital goods</span>
+                    </div>
+                  </div>
                   <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f1c9d3]">
                     <span>Featured this week</span>
                     <span>{featuredItem.category?.name || 'Digital product'}</span>
@@ -295,43 +319,66 @@ export default async function HomePage() {
         <div
           data-reveal="stagger"
           style={{ '--reveal-delay': '80ms' } as React.CSSProperties}
-          className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6"
+          className="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4"
         >
-          {categoryList.slice(0, 6).map((cat, index) => (
+          {categoryList.slice(0, 5).map((cat, index) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
-              className="group border border-neutral-200 bg-white transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[#800020] dark:border-[#3a242b] dark:bg-[#1b1115] dark:hover:border-[#d94a65]"
+              className={`group relative min-h-[150px] overflow-hidden border border-neutral-200 bg-[#1b1115] transition-[transform,border-color] duration-200 hover:-translate-y-1 hover:border-[#800020] dark:border-[#3a242b] dark:hover:border-[#d94a65] ${
+                index === 0 ? 'col-span-2 row-span-2 min-h-[280px] sm:min-h-[320px]' : ''
+              }`}
             >
-              <div className="flex items-center justify-between border-b border-neutral-200 px-3 py-2 dark:border-[#3a242b]">
-                <span className="font-mono text-[11px] font-medium text-[#800020] dark:text-[#f1a7b6]">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span aria-hidden="true" className="h-2 w-2 bg-[#800020] dark:bg-[#d94a65]" />
-              </div>
-              <div className="aspect-[4/5] overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
+              <div className="absolute inset-0">
                 {cat.imageUrl ? (
                   <img
                     src={cat.imageUrl}
                     alt={cat.name}
-                    className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                    className="h-full w-full object-cover transition duration-500 group-hover:scale-105"
                   />
                 ) : (
-                  <div className="flex h-full w-full items-end bg-[#4A0018] p-4">
-                    <span className="font-serif text-3xl font-semibold text-[#f5e8ea]">
+                  <div className="flex h-full w-full items-end bg-[#4A0018] p-5">
+                    <span className="font-serif text-5xl font-semibold text-[#f5e8ea]">
                       {cat.name.slice(0, 2).toUpperCase()}
                     </span>
                   </div>
                 )}
               </div>
-              <div className="p-3">
-                <p className="text-sm font-semibold text-[#101010] dark:text-[#f7f2f3]">{cat.name}</p>
-                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                  {cat._count?.products ?? 0} products
-                </p>
+              <div
+                aria-hidden="true"
+                className="absolute inset-0 bg-gradient-to-t from-[#210008]/90 via-[#210008]/25 to-transparent"
+              />
+              <div className="absolute inset-x-0 top-0 flex items-center justify-between p-3 font-mono text-[10px] font-semibold text-white">
+                <span>{String(index + 1).padStart(2, '0')}</span>
+                <span aria-hidden="true" className="h-2 w-2 bg-[#f1a7b6]" />
+              </div>
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-3 p-4">
+                <div>
+                  <p className="font-serif text-xl font-semibold leading-tight text-white sm:text-2xl">
+                    {cat.name}
+                  </p>
+                  <p className="mt-1 text-[11px] font-medium text-[#f1c9d3]">
+                    {cat._count?.products ?? 0} products
+                  </p>
+                </div>
+                <span className="flex h-8 w-8 shrink-0 items-center justify-center bg-[#f7f2f3] text-[#4A0018] transition-transform group-hover:translate-x-1">
+                  <ArrowRight className="h-4 w-4" />
+                </span>
               </div>
             </Link>
           ))}
+          <Link
+            href="/categories"
+            className="group col-span-2 flex min-h-[150px] flex-col justify-between border border-[#2a000d] bg-[#800020] p-5 text-white transition hover:bg-[#6b001b] sm:col-span-1 lg:col-span-2"
+          >
+            <span className="font-mono text-[11px] font-semibold text-[#f1c9d3]">ALL</span>
+            <div>
+              <p className="font-serif text-2xl font-semibold leading-tight">Browse all categories</p>
+              <span className="mt-2 inline-flex items-center gap-2 text-sm font-semibold text-[#f1c9d3] transition group-hover:text-white">
+                See the full list <ArrowRight className="h-4 w-4" />
+              </span>
+            </div>
+          </Link>
         </div>
       </section>
 

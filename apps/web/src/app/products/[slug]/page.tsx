@@ -243,6 +243,23 @@ export default function ProductDetailPage() {
                       {product.description}
                     </p>
 
+                  <div className="mt-6 grid gap-px border border-neutral-200 bg-neutral-200 dark:border-[#3a242b] dark:bg-[#3a242b] sm:grid-cols-3">
+                    {[
+                      { label: 'Category', value: product.category?.name || 'Digital goods' },
+                      { label: 'Options', value: `${product.variations.length} denominations` },
+                      { label: 'Payments', value: 'GCash · QR Ph' },
+                    ].map((detail) => (
+                      <div key={detail.label} className="bg-white px-4 py-3 dark:bg-[#1b1115]">
+                        <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-[#bdaeb2]">
+                          {detail.label}
+                        </p>
+                        <p className="mt-1 text-sm font-semibold text-[#101010] dark:text-[#f7f2f3]">
+                          {detail.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+
                   {/* Variations */}
                   <div className="mt-8 border-t border-neutral-200 pt-7 dark:border-[#3a242b]">
                     <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-[#bdaeb2]">
@@ -376,9 +393,16 @@ export default function ProductDetailPage() {
                     </button>
                   </div>
 
-                  <p className="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-[#bdaeb2]">
-                    Guest checkout. You’ll confirm delivery details and payment on the next step.
-                  </p>
+                  <div className="mt-4 border-l-2 border-[#800020] bg-[#f7f2f3] px-4 py-3 dark:border-[#d94a65] dark:bg-[#241418]">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#800020] dark:text-[#f1a7b6]">
+                      Before you buy
+                    </p>
+                    <ul className="mt-2 space-y-1 text-xs leading-relaxed text-[#4a3a3f] dark:text-[#d6c7cb]">
+                      <li>Guest checkout — no account needed.</li>
+                      <li>Digital goods are fulfilled manually after payment is confirmed.</li>
+                      <li>Keep the order reference from checkout to track delivery.</li>
+                    </ul>
+                  </div>
                   </div>
                 </div>
 

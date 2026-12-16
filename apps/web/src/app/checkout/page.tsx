@@ -560,6 +560,17 @@ export default function CheckoutPage() {
 
               {/* Payment Method */}
               <div className="card p-5 sm:p-6">
+                <div className="mb-5 flex flex-wrap items-center gap-x-5 gap-y-2 border-b border-neutral-200 pb-4 text-[11px] font-semibold uppercase tracking-[0.12em] text-neutral-600 dark:border-[#3a242b] dark:text-[#d6c7cb]">
+                  <span className="inline-flex items-center gap-2">
+                    <Lock className="h-4 w-4 text-[#800020] dark:text-[#f1a7b6]" /> Guest checkout
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <Smartphone className="h-4 w-4 text-[#800020] dark:text-[#f1a7b6]" /> GCash &amp; QR Ph
+                  </span>
+                  <span className="inline-flex items-center gap-2">
+                    <CheckCircle2 className="h-4 w-4 text-[#800020] dark:text-[#f1a7b6]" /> Order tracking
+                  </span>
+                </div>
                 <h2 className="text-lg font-extrabold text-[#101010]">
                   Select Payment Method
                 </h2>
