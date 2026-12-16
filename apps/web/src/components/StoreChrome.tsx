@@ -28,7 +28,7 @@ export function MobileTabBar() {
   return (
     <nav
       aria-label="Mobile navigation"
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-[#800020]/15 bg-white/95 pb-[env(safe-area-inset-bottom)] shadow-[0_-8px_24px_rgba(16,16,16,0.06)] backdrop-blur dark:border-[#800020]/30 dark:bg-[#160d10]/95 md:hidden"
+      className="fixed inset-x-0 bottom-0 z-40 border-t-2 border-[#800020] bg-white/95 pb-[env(safe-area-inset-bottom)] backdrop-blur dark:border-[#d94a65] dark:bg-[#160d10]/95 md:hidden"
     >
       <div className="mx-auto grid max-w-lg grid-cols-5">
         {TABS.map((tab) => {
@@ -69,7 +69,7 @@ export function MobilePageHeader({ title }: { title: string }) {
       >
         <ArrowLeft className="h-5 w-5" />
       </Link>
-      <h1 className="truncate text-lg font-extrabold text-[#101010] dark:text-[#f7f2f3]">{title}</h1>
+      <h1 className="truncate font-serif text-lg font-semibold text-[#101010] dark:text-[#f7f2f3]">{title}</h1>
     </div>
   );
 }

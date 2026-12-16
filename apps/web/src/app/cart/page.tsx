@@ -19,6 +19,7 @@ export default function CartPage() {
         <div className="border-b border-neutral-200 pb-6 dark:border-[#3a242b] sm:pb-8">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
             <div>
+              <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
               <p className="eyebrow">Cart</p>
               <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl">
                 Review your order
@@ -162,45 +163,45 @@ export default function CartPage() {
             </div>
 
             <div className="lg:col-span-4">
-              <div className="border border-neutral-200 bg-white p-5 dark:border-[#3a242b] dark:bg-[#1b1115] sm:p-6 lg:sticky lg:top-24">
-                <div className="border-t-2 border-[#800020] pt-5">
-                  <p className="eyebrow">Summary</p>
-                  <h2 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
-                    Order total
-                  </h2>
+              <div className="overflow-hidden border border-neutral-200 bg-white dark:border-[#3a242b] dark:bg-[#1b1115] lg:sticky lg:top-24">
+                <div className="maroon-ink px-5 py-5 sm:px-6">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">Summary</p>
+                  <h2 className="mt-2 font-serif text-2xl font-semibold tracking-tight">Order total</h2>
                 </div>
 
-                <div className="mt-6 space-y-3 border-t border-neutral-200 pt-5 text-sm dark:border-[#3a242b]">
-                  <div className="flex items-center justify-between gap-4">
-                    <span className="text-neutral-600 dark:text-neutral-300">Items</span>
-                    <span className="font-medium text-[#101010] dark:text-[#f7f2f3]">{itemCount}</span>
+                <div className="p-5 sm:p-6">
+                  <div className="space-y-3 text-sm">
+                    <div className="flex items-center justify-between gap-4">
+                      <span className="text-neutral-600 dark:text-neutral-300">Items</span>
+                      <span className="font-medium text-[#101010] dark:text-[#f7f2f3]">{itemCount}</span>
+                    </div>
+                    <div className="flex items-start justify-between gap-4">
+                      <span className="text-neutral-600 dark:text-neutral-300">Fulfillment</span>
+                      <span className="text-right font-medium text-[#101010] dark:text-[#f7f2f3]">Manual, after payment is confirmed</span>
+                    </div>
+                    <div className="flex items-center justify-between gap-4 border-t border-neutral-200 pt-4 dark:border-[#3a242b]">
+                      <span className="font-semibold text-[#101010] dark:text-[#f7f2f3]">Total</span>
+                      <span className="text-2xl font-semibold tracking-tight text-[#4A0018] dark:text-[#f1a7b6]">
+                        {formatPhpFromCentavos(totalCentavos)}
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex items-start justify-between gap-4">
-                    <span className="text-neutral-600 dark:text-neutral-300">Fulfillment</span>
-                    <span className="text-right font-medium text-[#101010] dark:text-[#f7f2f3]">Manual, after payment is confirmed</span>
-                  </div>
-                  <div className="flex items-center justify-between gap-4 border-t border-neutral-200 pt-4 dark:border-[#3a242b]">
-                    <span className="font-semibold text-[#101010] dark:text-[#f7f2f3]">Total</span>
-                    <span className="text-2xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
-                      {formatPhpFromCentavos(totalCentavos)}
-                    </span>
-                  </div>
+
+                  <p className="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                    Final total is confirmed by the server during checkout.
+                  </p>
+
+                  <Link
+                    href="/checkout"
+                    className="btn-primary mt-6 flex min-h-12 w-full items-center justify-center gap-2 px-5 text-sm font-semibold"
+                  >
+                    Continue to checkout <ArrowRight className="h-4 w-4" />
+                  </Link>
+
+                  <p className="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
+                    Guest checkout. Pay with GCash or QR Ph.
+                  </p>
                 </div>
-
-                <p className="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                  Final total is confirmed by the server during checkout.
-                </p>
-
-                <Link
-                  href="/checkout"
-                  className="btn-primary mt-6 flex min-h-12 w-full items-center justify-center gap-2 px-5 text-sm font-semibold"
-                >
-                  Continue to checkout <ArrowRight className="h-4 w-4" />
-                </Link>
-
-                <p className="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
-                  Guest checkout. Pay with GCash or QR Ph.
-                </p>
               </div>
             </div>
           </div>

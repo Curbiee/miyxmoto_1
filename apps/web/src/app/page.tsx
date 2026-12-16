@@ -100,130 +100,145 @@ export default async function HomePage() {
       }}
       mainClassName="sm:pt-8"
     >
-      <section className="-mx-4 -mt-6 border-b border-neutral-200 bg-[#f6f3f1] dark:border-[#3a242b] dark:bg-[#160d10] sm:-mx-6 lg:-mx-8">
-        <div className="mx-auto grid max-w-7xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-12 lg:gap-12 lg:px-8 lg:py-16">
-          <div className="lg:col-span-7">
-            <p className="eyebrow animate-fade-up">Digital goods, priced in PHP</p>
-            <h1 className="animate-fade-up anim-delay-1 mt-4 max-w-3xl font-serif text-4xl font-semibold leading-[1.05] tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl lg:text-6xl">
-              Game credits and subscriptions,
-              <span className="block text-[#800020] dark:text-[#f1a7b6]">without the hassle.</span>
-            </h1>
-            <p className="animate-fade-up anim-delay-2 mt-5 max-w-xl text-base leading-relaxed text-neutral-600 dark:text-neutral-300">
-              {settings.description ||
-                'Top-ups, passes, and digital essentials with clear pricing and a checkout that stays simple.'}
-            </p>
+      <section className="maroon-ink relative -mx-4 -mt-6 overflow-hidden border-b border-[#2a000d] sm:-mx-6 lg:-mx-8">
+        <div aria-hidden="true" className="maroon-grid pointer-events-none absolute inset-0 opacity-60" />
+        <div aria-hidden="true" className="maroon-watermark pointer-events-none absolute -right-12 -top-24 hidden text-[28rem] lg:block">
+          M
+        </div>
+        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8 lg:py-14">
+          <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-4 text-[11px] font-medium uppercase tracking-[0.18em] text-[#f1c9d3]">
+            <span className="flex items-center gap-3">
+              <span aria-hidden="true" className="h-2 w-2 bg-[#f1a7b6]" />
+              MiyxMoto Shop
+            </span>
+            <span>Digital goods · PHP</span>
+          </div>
 
-            <form
-              action="/products"
-              method="GET"
-              className="animate-fade-up anim-delay-2 mt-8 flex w-full max-w-lg flex-col gap-3 sm:flex-row"
-            >
-              <label className="sr-only" htmlFor="home-search">
-                Search products
-              </label>
-              <div className="flex min-h-12 flex-1 items-center gap-3 border border-neutral-300 bg-white px-4 dark:border-[#4a2f36] dark:bg-[#1b1115]">
-                <Search className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
-                <input
-                  id="home-search"
-                  type="text"
-                  name="q"
-                  placeholder="Search a game or product"
-                  className="w-full bg-transparent text-sm text-[#101010] outline-none placeholder:text-neutral-400 dark:text-[#f7f2f3]"
-                />
+          <div className="grid gap-10 pt-10 lg:grid-cols-12 lg:gap-12">
+            <div className="lg:col-span-7">
+              <p className="animate-fade-up text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">
+                Game credits &amp; digital goods
+              </p>
+              <h1 className="animate-fade-up anim-delay-1 mt-5 max-w-3xl font-serif text-4xl font-semibold leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+                Top up your game.
+                <span className="mt-2 block text-[#f1a7b6]">Keep it moving.</span>
+              </h1>
+              <p className="animate-fade-up anim-delay-2 mt-6 max-w-xl text-base leading-relaxed text-[#f4dfe4]">
+                {settings.description ||
+                  'Top-ups, passes, and digital essentials with clear pricing and a checkout that stays simple.'}
+              </p>
+
+              <form
+                action="/products"
+                method="GET"
+                className="animate-fade-up anim-delay-2 mt-8 flex w-full max-w-xl flex-col gap-3 sm:flex-row"
+              >
+                <label className="sr-only" htmlFor="home-search">
+                  Search products
+                </label>
+                <div className="maroon-paper flex min-h-12 flex-1 items-center gap-3 border border-[#e7d9dc] px-4">
+                  <Search className="h-4 w-4 shrink-0 text-[#800020]" />
+                  <input
+                    id="home-search"
+                    type="text"
+                    name="q"
+                    placeholder="Search a game or product"
+                    className="w-full bg-transparent text-sm text-[#2a000d] outline-none placeholder:text-[#9b7d85]"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="min-h-12 bg-[#f7f2f3] px-6 text-sm font-semibold text-[#4A0018] transition hover:bg-white"
+                >
+                  Search
+                </button>
+              </form>
+
+              <div className="animate-fade-up anim-delay-3 mt-8 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
+                <Link
+                  href="/products"
+                  className="inline-flex items-center gap-2 border-b border-[#f1a7b6] pb-1 font-semibold text-white transition hover:border-white"
+                >
+                  Browse all products <ArrowRight className="h-4 w-4" />
+                </Link>
+                <Link
+                  href="/orders"
+                  className="inline-flex items-center gap-2 text-[#f4dfe4] underline decoration-white/30 underline-offset-4 transition hover:text-white"
+                >
+                  Track an order
+                </Link>
               </div>
-              <button type="submit" className="btn-primary min-h-12 px-6 text-sm font-semibold">
-                Search
-              </button>
-            </form>
-
-            <div className="animate-fade-up anim-delay-3 mt-8 flex flex-wrap gap-x-5 gap-y-2 text-sm">
-              <Link
-                href="/products"
-                className="inline-flex items-center gap-2 font-semibold text-[#800020] underline decoration-[#800020]/30 underline-offset-4 transition hover:decoration-[#800020] dark:text-[#f1a7b6] dark:decoration-[#f1a7b6]/30"
-              >
-                Browse all products <ArrowRight className="h-4 w-4" />
-              </Link>
-              <Link
-                href="/orders"
-                className="inline-flex items-center gap-2 font-semibold text-neutral-700 underline decoration-neutral-300 underline-offset-4 transition hover:text-[#101010] dark:text-neutral-300 dark:decoration-neutral-600 dark:hover:text-white"
-              >
-                Track an order
-              </Link>
             </div>
 
-            <dl className="animate-fade-up anim-delay-4 mt-10 grid gap-x-8 gap-y-4 border-t border-neutral-200 pt-6 dark:border-[#3a242b] sm:grid-cols-3">
-              {NOTES.map((note) => (
-                <div key={note.label}>
-                  <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
-                    {note.label}
-                  </dt>
-                  <dd className="mt-1 text-sm font-medium text-[#101010] dark:text-[#f7f2f3]">
-                    {note.value}
-                  </dd>
-                </div>
-              ))}
-            </dl>
-          </div>
-
-          <div className="animate-fade-up anim-delay-2 lg:col-span-5">
-            {featuredItem ? (
-              <Link
-                href={`/products/${featuredItem.slug}`}
-                className="group block border border-neutral-200 bg-white transition-colors hover:border-[#800020]/40 dark:border-[#3a242b] dark:bg-[#1b1115]"
-              >
-                <div className="flex items-center justify-between gap-4 border-b border-neutral-200 px-4 py-3 dark:border-[#3a242b]">
-                  <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-neutral-400">
-                    Featured this week
-                  </span>
-                  <span className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
-                    {featuredItem.category?.name || 'Digital product'}
-                  </span>
-                </div>
-                <div className="aspect-[4/3] overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
-                  {featuredItem.imageUrl ? (
-                    <img
-                      src={featuredItem.imageUrl}
-                      alt={featuredItem.name}
-                      className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
-                    />
-                  ) : (
-                    <div className="flex h-full w-full items-end bg-[#4A0018] p-6">
-                      <span className="font-serif text-5xl font-semibold tracking-tight text-[#f5e8ea]">
-                        {featuredItem.name.slice(0, 2).toUpperCase()}
-                      </span>
+            <div className="animate-fade-up anim-delay-2 lg:col-span-5">
+              {featuredItem ? (
+                <Link href={`/products/${featuredItem.slug}`} className="group block">
+                  <div className="flex items-center justify-between gap-4 border-b border-white/20 pb-3 text-[11px] font-semibold uppercase tracking-[0.16em] text-[#f1c9d3]">
+                    <span>Featured this week</span>
+                    <span>{featuredItem.category?.name || 'Digital product'}</span>
+                  </div>
+                  <div className="maroon-paper mt-4 border border-[#e7d9dc]">
+                    <div className="aspect-[4/3] overflow-hidden bg-[#efe8e6]">
+                      {featuredItem.imageUrl ? (
+                        <img
+                          src={featuredItem.imageUrl}
+                          alt={featuredItem.name}
+                          className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.02]"
+                        />
+                      ) : (
+                        <div className="flex h-full w-full items-end bg-[#4A0018] p-6">
+                          <span className="font-serif text-5xl font-semibold tracking-tight text-[#f5e8ea]">
+                            {featuredItem.name.slice(0, 2).toUpperCase()}
+                          </span>
+                        </div>
+                      )}
                     </div>
-                  )}
-                </div>
-                <div className="p-5">
-                  <div className="flex items-start justify-between gap-4">
-                    <div>
-                      <h2 className="font-serif text-2xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
-                        {featuredItem.name}
-                      </h2>
-                      <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-                        {featuredItem.description}
-                      </p>
-                    </div>
-                    <div className="shrink-0 text-right">
-                      <p className="text-[11px] uppercase tracking-[0.12em] text-neutral-500 dark:text-neutral-400">From</p>
-                      <p className="mt-1 text-lg font-semibold text-[#101010] dark:text-[#f7f2f3]">
-                        {formatPhpFromCentavos(featuredMin)}
-                      </p>
+                    <div className="p-5">
+                      <div className="flex items-start justify-between gap-4">
+                        <div>
+                          <h2 className="font-serif text-2xl font-semibold tracking-tight text-[#2a000d]">
+                            {featuredItem.name}
+                          </h2>
+                          <p className="mt-2 line-clamp-2 text-sm leading-relaxed text-[#6b4b54]">
+                            {featuredItem.description}
+                          </p>
+                        </div>
+                        <div className="shrink-0 text-right">
+                          <p className="text-[11px] uppercase tracking-[0.12em] text-[#800020]">From</p>
+                          <p className="mt-1 text-lg font-semibold text-[#4A0018]">
+                            {formatPhpFromCentavos(featuredMin)}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="mt-5 flex items-center justify-between border-t border-[#e7d9dc] pt-4">
+                        <span className="text-sm font-semibold text-[#800020]">View product</span>
+                        <span className="flex h-8 w-8 items-center justify-center bg-[#800020] text-white transition-transform group-hover:translate-x-1">
+                          <ArrowRight className="h-4 w-4" />
+                        </span>
+                      </div>
                     </div>
                   </div>
-                  <span className="mt-5 inline-flex items-center gap-2 text-sm font-semibold text-[#800020] dark:text-[#f1a7b6]">
-                    View product <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
-                  </span>
+                </Link>
+              ) : (
+                <div className="maroon-paper flex aspect-[4/5] flex-col items-center justify-center border border-[#e7d9dc] p-10 text-center">
+                  <img src="/logo.png" alt="MiyxMoto Shop" className="h-20 w-20 rounded-full object-contain" />
+                  <p className="mt-5 font-serif text-2xl text-[#4A0018]">MiyxMoto Shop</p>
+                  <p className="mt-2 text-sm text-[#6b4b54]">Digital essentials, ready when you are.</p>
                 </div>
-              </Link>
-            ) : (
-              <div className="flex aspect-[4/5] flex-col items-center justify-center border border-neutral-200 bg-white p-10 text-center dark:border-[#3a242b] dark:bg-[#1b1115]">
-                <img src="/logo.png" alt="MiyxMoto Shop" className="h-24 w-24 rounded-full object-contain" />
-                <p className="mt-5 font-serif text-2xl text-[#101010] dark:text-[#f7f2f3]">MiyxMoto Shop</p>
-                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-300">Digital essentials, ready when you are.</p>
-              </div>
-            )}
+              )}
+            </div>
           </div>
+
+          <dl className="mt-12 grid gap-x-8 gap-y-5 border-t border-white/20 pt-6 text-[#f4dfe4] sm:grid-cols-3">
+            {NOTES.map((note) => (
+              <div key={note.label}>
+                <dt className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f1a7b6]">
+                  {note.label}
+                </dt>
+                <dd className="mt-1 text-sm font-medium text-white">{note.value}</dd>
+              </div>
+            ))}
+          </dl>
         </div>
       </section>
 
@@ -254,6 +269,7 @@ export default async function HomePage() {
       <section className="py-12 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
+            <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
             <p className="eyebrow">Categories</p>
             <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
               Shop by game
@@ -268,12 +284,18 @@ export default async function HomePage() {
         </div>
 
         <div className="mt-6 grid grid-cols-2 gap-x-4 gap-y-5 sm:grid-cols-3 lg:grid-cols-6">
-          {categoryList.slice(0, 6).map((cat) => (
+          {categoryList.slice(0, 6).map((cat, index) => (
             <Link
               key={cat.id}
               href={`/products?category=${cat.slug}`}
-              className="group border-t border-neutral-300 pt-4 transition-colors hover:border-[#800020] dark:border-[#4a2f36] dark:hover:border-[#d94a65]"
+              className="group border border-neutral-200 bg-white transition-colors hover:border-[#800020]/50 dark:border-[#3a242b] dark:bg-[#1b1115] dark:hover:border-[#d94a65]/50"
             >
+              <div className="flex items-center justify-between border-b border-neutral-200 px-3 py-2 dark:border-[#3a242b]">
+                <span className="font-mono text-[11px] font-medium text-[#800020] dark:text-[#f1a7b6]">
+                  {String(index + 1).padStart(2, '0')}
+                </span>
+                <span aria-hidden="true" className="h-2 w-2 bg-[#800020] dark:bg-[#d94a65]" />
+              </div>
               <div className="aspect-[4/5] overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
                 {cat.imageUrl ? (
                   <img
@@ -289,10 +311,12 @@ export default async function HomePage() {
                   </div>
                 )}
               </div>
-              <p className="mt-3 text-sm font-semibold text-[#101010] dark:text-[#f7f2f3]">{cat.name}</p>
-              <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
-                {cat._count?.products ?? 0} products
-              </p>
+              <div className="p-3">
+                <p className="text-sm font-semibold text-[#101010] dark:text-[#f7f2f3]">{cat.name}</p>
+                <p className="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                  {cat._count?.products ?? 0} products
+                </p>
+              </div>
             </Link>
           ))}
         </div>
@@ -301,6 +325,7 @@ export default async function HomePage() {
       <section className="py-12 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
+            <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
             <p className="eyebrow">Featured</p>
             <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
               A few good picks
@@ -322,23 +347,25 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="border-y border-neutral-200 py-12 dark:border-[#3a242b] sm:py-14">
-        <div className="grid gap-8 lg:grid-cols-12 lg:gap-12">
+      <section className="maroon-ink relative -mx-4 overflow-hidden border-y border-[#2a000d] px-4 py-12 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 lg:py-14">
+        <div aria-hidden="true" className="maroon-grid pointer-events-none absolute inset-0 opacity-50" />
+        <div className="relative mx-auto grid max-w-7xl gap-10 lg:grid-cols-12 lg:gap-12">
           <div className="lg:col-span-4">
-            <p className="eyebrow">How it works</p>
-            <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
-              Simple from start to finish.
+            <span aria-hidden="true" className="mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">How it works</p>
+            <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              Three steps. No clutter.
             </h2>
-            <p className="mt-4 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-              No account, no clutter. Just the details needed to deliver your order.
+            <p className="mt-4 max-w-sm text-sm leading-relaxed text-[#f4dfe4]">
+              No account needed. Just the details required to deliver your order.
             </p>
           </div>
-          <div className="grid gap-8 sm:grid-cols-3 lg:col-span-8">
+          <div className="grid gap-6 border-t border-white/20 pt-6 sm:grid-cols-3 lg:col-span-8">
             {STEPS.map((step) => (
-              <div key={step.number} className="border-t border-neutral-300 pt-4 dark:border-[#4a2f36]">
-                <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#800020] dark:text-[#f1a7b6]">{step.number}</p>
-                <h3 className="mt-3 text-base font-semibold text-[#101010] dark:text-[#f7f2f3]">{step.title}</h3>
-                <p className="mt-2 text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">{step.detail}</p>
+              <div key={step.number} className="border-l border-white/20 pl-5 first:border-l-0 first:pl-0 sm:first:border-l sm:first:pl-5">
+                <p className="font-mono text-xs font-medium tracking-[0.14em] text-[#f1a7b6]">{step.number}</p>
+                <h3 className="mt-3 text-base font-semibold text-white">{step.title}</h3>
+                <p className="mt-2 text-sm leading-relaxed text-[#f4dfe4]">{step.detail}</p>
               </div>
             ))}
           </div>
@@ -348,6 +375,7 @@ export default async function HomePage() {
       <section className="py-12 sm:py-14">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
           <div>
+            <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
             <p className="eyebrow">Best sellers</p>
             <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-4xl">
               What people come back for
@@ -362,19 +390,29 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <section className="mt-4 border border-neutral-200 bg-white px-6 py-8 dark:border-[#3a242b] dark:bg-[#1b1115] sm:flex sm:items-end sm:justify-between sm:gap-8 sm:px-8">
-        <div>
-          <p className="eyebrow">Ready when you are</p>
-          <h2 className="mt-2 font-serif text-3xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
-            Find what you need and check out.
-          </h2>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-300">
-            Browse the catalog, pay with GCash or QR Ph, and keep the tracking reference for updates.
-          </p>
+      <section className="maroon-ink relative mt-4 overflow-hidden px-6 py-10 sm:px-8 lg:py-12">
+        <div aria-hidden="true" className="maroon-grid pointer-events-none absolute inset-0 opacity-50" />
+        <div aria-hidden="true" className="maroon-watermark pointer-events-none absolute -bottom-20 right-8 hidden text-[22rem] lg:block">
+          M
         </div>
-        <Link href="/products" className="btn-primary mt-6 inline-flex min-h-12 shrink-0 items-center gap-2 px-6 text-sm font-semibold sm:mt-0">
-          Shop the catalog <ArrowRight className="h-4 w-4" />
-        </Link>
+        <div className="relative flex flex-col gap-8 sm:flex-row sm:items-end sm:justify-between">
+          <div>
+            <span aria-hidden="true" className="mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">Ready when you are</p>
+            <h2 className="mt-3 font-serif text-3xl font-semibold leading-tight tracking-tight sm:text-4xl">
+              Find it. Pay. Play.
+            </h2>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-[#f4dfe4]">
+              Browse the catalog, pay with GCash or QR Ph, and keep the tracking reference for updates.
+            </p>
+          </div>
+          <Link
+            href="/products"
+            className="inline-flex min-h-12 shrink-0 items-center gap-2 bg-[#f7f2f3] px-6 text-sm font-semibold text-[#4A0018] transition hover:bg-white"
+          >
+            Shop the catalog <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
       </section>
     </PageShell>
   );

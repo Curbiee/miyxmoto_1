@@ -181,6 +181,7 @@ export default function ProductDetailPage() {
             <div className="grid gap-6 sm:gap-8 lg:grid-cols-12">
               {/* Left: Image & Info */}
               <div className="lg:col-span-5">
+                <span aria-hidden="true" className="mb-4 block h-0.5 w-12 bg-[#800020] dark:bg-[#d94a65]" />
                 <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-[#bdaeb2]">
                   Product preview
                 </p>
@@ -219,31 +220,28 @@ export default function ProductDetailPage() {
 
               {/* Right: Variations & Dynamic Checkout Fields */}
               <div className="space-y-6 lg:col-span-7">
-                <div className="border border-neutral-200 bg-white p-5 dark:border-[#3a242b] dark:bg-[#1b1115] sm:p-8">
-                  <div className="border-t-2 border-[#800020] pt-5">
-                    <div className="flex flex-wrap items-start justify-between gap-4">
-                      <div>
-                        <p className="eyebrow">{product.category?.name}</p>
-                        <h1 className="mt-3 font-serif text-3xl font-semibold leading-[1.1] tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl">
-                          {product.name}
-                        </h1>
-                        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-[#d6c7cb] sm:text-base">
-                          {product.description}
-                        </p>
+                <div className="overflow-hidden border border-neutral-200 bg-white dark:border-[#3a242b] dark:bg-[#1b1115]">
+                  <div className="maroon-ink flex flex-wrap items-center justify-between gap-3 px-5 py-4 sm:px-8">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#f1a7b6]">
+                      {product.category?.name}
+                    </p>
+                    {product.averageRating && (
+                      <div className="flex items-center gap-2 text-sm text-white">
+                        <Star className="h-4 w-4 fill-[#f1a7b6] text-[#f1a7b6]" />
+                        <span className="font-semibold">{product.averageRating}</span>
+                        <span className="text-xs text-[#f1c9d3]">
+                          {product.approvedReviewsCount} {product.approvedReviewsCount === 1 ? 'review' : 'reviews'}
+                        </span>
                       </div>
-                      {product.averageRating && (
-                        <div className="shrink-0 text-left sm:text-right">
-                          <div className="flex items-center gap-1.5 text-sm font-semibold text-[#101010] dark:text-[#f7f2f3]">
-                            <Star className="h-4 w-4 fill-[#800020] text-[#800020] dark:fill-[#f1a7b6] dark:text-[#f1a7b6]" />
-                            <span>{product.averageRating}</span>
-                          </div>
-                          <p className="mt-1 text-xs text-neutral-500 dark:text-[#bdaeb2]">
-                            {product.approvedReviewsCount} {product.approvedReviewsCount === 1 ? 'review' : 'reviews'}
-                          </p>
-                        </div>
-                      )}
-                    </div>
+                    )}
                   </div>
+                  <div className="p-5 sm:p-8">
+                    <h1 className="font-serif text-3xl font-semibold leading-[1.1] tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl">
+                      {product.name}
+                    </h1>
+                    <p className="mt-4 max-w-2xl text-sm leading-relaxed text-neutral-600 dark:text-[#d6c7cb] sm:text-base">
+                      {product.description}
+                    </p>
 
                   {/* Variations */}
                   <div className="mt-8 border-t border-neutral-200 pt-7 dark:border-[#3a242b]">
@@ -381,10 +379,11 @@ export default function ProductDetailPage() {
                   <p className="mt-4 text-xs leading-relaxed text-neutral-500 dark:text-[#bdaeb2]">
                     Guest checkout. You’ll confirm delivery details and payment on the next step.
                   </p>
+                  </div>
                 </div>
 
                 {/* Approved Reviews */}
-                <div className="border border-neutral-200 bg-white p-5 dark:border-[#3a242b] dark:bg-[#1b1115] sm:p-8">
+                <div className="border border-t-2 border-neutral-200 border-t-[#800020] bg-white p-5 dark:border-[#3a242b] dark:border-t-[#d94a65] dark:bg-[#1b1115] sm:p-8">
                   <div className="flex flex-wrap items-end justify-between gap-4 border-b border-neutral-200 pb-5 dark:border-[#3a242b]">
                     <div>
                       <p className="eyebrow">Reviews</p>

@@ -21,19 +21,21 @@ export default async function CategoriesPage() {
 
   return (
     <PageShell title="Categories" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
-      <div className="border-b border-neutral-200 pb-6 dark:border-[#3a242b] sm:pb-8">
-        <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+      <div className="maroon-ink relative -mx-4 -mt-6 overflow-hidden border-b border-[#2a000d] px-4 py-10 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 lg:py-14">
+        <div aria-hidden="true" className="maroon-grid pointer-events-none absolute inset-0 opacity-50" />
+        <div className="relative mx-auto flex max-w-7xl flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
           <div className="max-w-2xl">
-            <p className="eyebrow">Categories</p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl">
+            <span aria-hidden="true" className="mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">Categories</p>
+            <h1 className="mt-3 font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
               Pick a game
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#f4dfe4] sm:text-base">
               Browse by category to find the right credits, passes, or subscriptions.
             </p>
           </div>
-          <p className="text-sm text-neutral-500 dark:text-neutral-400">
-            <span className="font-semibold text-[#101010] dark:text-[#f7f2f3]">{categories.length}</span>{' '}
+          <p className="text-sm text-[#f1c9d3]">
+            <span className="font-semibold text-white">{categories.length}</span>{' '}
             {categories.length === 1 ? 'category' : 'categories'}
           </p>
         </div>
@@ -46,15 +48,21 @@ export default async function CategoriesPage() {
         </div>
       ) : (
         <div className="mt-8 grid gap-x-6 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
-          {categories.map((cat) => {
+          {categories.map((cat, index) => {
             const count = cat._count?.products ?? 0;
             return (
               <Link
                 key={cat.id}
                 href={`/products?category=${cat.slug}`}
-                className="group block"
+                className="group block border border-t-2 border-neutral-200 border-t-[#800020] bg-white transition-colors duration-200 hover:border-[#800020]/45 dark:border-[#3a242b] dark:border-t-[#d94a65] dark:bg-[#1b1115] dark:hover:border-[#d94a65]/45"
               >
-                <div className="aspect-[4/3] overflow-hidden border border-neutral-200 bg-[#efe8e6] transition-colors duration-200 group-hover:border-[#800020]/45 dark:border-[#3a242b] dark:bg-[#241418] dark:group-hover:border-[#d94a65]/45">
+                <div className="flex items-center justify-between border-b border-neutral-200 px-4 py-2.5 dark:border-[#3a242b]">
+                  <span className="font-mono text-[11px] font-medium text-[#800020] dark:text-[#f1a7b6]">
+                    {String(index + 1).padStart(2, '0')}
+                  </span>
+                  <span aria-hidden="true" className="h-2 w-2 bg-[#800020] dark:bg-[#d94a65]" />
+                </div>
+                <div className="aspect-[4/3] overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
                   {cat.imageUrl ? (
                     <img
                       src={cat.imageUrl}
@@ -69,7 +77,7 @@ export default async function CategoriesPage() {
                     </div>
                   )}
                 </div>
-                <div className="mt-4 flex items-start justify-between gap-4">
+                <div className="flex items-start justify-between gap-4 px-4 pt-4">
                   <div>
                     <h2 className="font-serif text-2xl font-semibold tracking-tight text-[#101010] transition-colors group-hover:text-[#800020] dark:text-[#f7f2f3] dark:group-hover:text-[#f1a7b6]">
                       {cat.name}
@@ -82,7 +90,7 @@ export default async function CategoriesPage() {
                     {count} {count === 1 ? 'product' : 'products'}
                   </p>
                 </div>
-                <div className="mt-4 flex items-center gap-2 border-t border-neutral-200 pt-3 text-sm font-semibold text-[#800020] dark:border-[#3a242b] dark:text-[#f1a7b6]">
+                <div className="mt-4 flex items-center gap-2 border-t border-neutral-200 px-4 pt-3 text-sm font-semibold text-[#800020] dark:border-[#3a242b] dark:text-[#f1a7b6]">
                   <span>Browse products</span>
                   <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </div>

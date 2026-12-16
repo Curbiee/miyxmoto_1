@@ -67,34 +67,39 @@ function ProductsContent() {
 
   return (
     <PageShell title="Shop" headerProps={{}} footerProps={{}} mainClassName="sm:pt-8">
-      <div className="border-b border-neutral-200 pb-6 dark:border-[#3a242b] sm:pb-8">
-        <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      <div className="maroon-ink relative -mx-4 -mt-6 overflow-hidden border-b border-[#2a000d] px-4 py-10 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8 lg:py-14">
+        <div aria-hidden="true" className="maroon-grid pointer-events-none absolute inset-0 opacity-50" />
+        <div className="relative mx-auto flex max-w-7xl flex-col gap-8 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-2xl">
-            <p className="eyebrow">Shop</p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-5xl">
+            <span aria-hidden="true" className="mb-5 block h-0.5 w-12 bg-[#f1a7b6]" />
+            <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">Catalog</p>
+            <h1 className="mt-3 font-serif text-4xl font-semibold leading-tight tracking-tight sm:text-5xl">
               Browse the catalog
             </h1>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-neutral-600 dark:text-neutral-300 sm:text-base">
+            <p className="mt-4 max-w-xl text-sm leading-relaxed text-[#f4dfe4] sm:text-base">
               Game credits, passes, and digital goods. Pick a product, enter the details needed, and check out.
             </p>
           </div>
 
           <form onSubmit={handleSearch} className="w-full max-w-md">
-            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+            <label className="mb-2 block text-[11px] font-semibold uppercase tracking-[0.14em] text-[#f1c9d3]">
               Search
             </label>
             <div className="flex gap-2">
-              <div className="flex min-h-11 flex-1 items-center gap-3 border border-neutral-300 bg-white px-3 dark:border-[#4a2f36] dark:bg-[#1b1115]">
-                <Search className="h-4 w-4 shrink-0 text-neutral-500 dark:text-neutral-400" />
+              <div className="maroon-paper flex min-h-11 flex-1 items-center gap-3 border border-[#e7d9dc] px-3">
+                <Search className="h-4 w-4 shrink-0 text-[#800020]" />
                 <input
                   type="text"
                   value={q}
                   onChange={(e) => setQ(e.target.value)}
                   placeholder="Search by name"
-                  className="w-full bg-transparent text-sm text-[#101010] outline-none placeholder:text-neutral-400 dark:text-[#f7f2f3]"
+                  className="w-full bg-transparent text-sm text-[#2a000d] outline-none placeholder:text-[#9b7d85]"
                 />
               </div>
-              <button type="submit" className="btn-primary min-h-11 px-5 text-sm font-semibold">
+              <button
+                type="submit"
+                className="min-h-11 bg-[#f7f2f3] px-5 text-sm font-semibold text-[#4A0018] transition hover:bg-white"
+              >
                 Search
               </button>
             </div>
@@ -102,7 +107,7 @@ function ProductsContent() {
         </div>
       </div>
 
-      <div className="sticky top-0 z-10 -mx-4 border-b border-neutral-200 bg-[var(--bg)] px-4 py-4 dark:border-[#3a242b] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+      <div className="sticky top-0 z-10 -mx-4 border-b-2 border-[#800020] bg-[var(--bg)] px-4 py-4 dark:border-[#d94a65] sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
           <div className="min-w-0 flex-1">
             <p className="mb-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">

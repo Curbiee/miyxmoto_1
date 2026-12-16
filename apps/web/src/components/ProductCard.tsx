@@ -13,7 +13,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
   return (
     <Link
       href={`/products/${product.slug}`}
-      className="group flex min-h-[280px] flex-col overflow-hidden border border-neutral-200 bg-white transition-colors duration-200 hover:border-[#800020]/45 dark:border-[#3a242b] dark:bg-[#1b1115] dark:hover:border-[#d94a65]/45"
+      className="group flex min-h-[280px] flex-col overflow-hidden border border-t-2 border-neutral-200 border-t-[#800020] bg-white transition-colors duration-200 hover:border-[#800020]/45 dark:border-[#3a242b] dark:border-t-[#d94a65] dark:bg-[#1b1115] dark:hover:border-[#d94a65]/45"
       aria-label={`View ${product.name}`}
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden bg-[#efe8e6] dark:bg-[#241418]">
@@ -52,7 +52,7 @@ export function ProductCard({ product }: { product: ProductDTO }) {
 
       <div className="flex flex-1 flex-col p-4 sm:p-5">
         <div className="flex items-start justify-between gap-3">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-neutral-500 dark:text-neutral-400">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#800020] dark:text-[#f1a7b6]">
             {product.category?.name || 'Digital product'}
           </p>
           {product.averageRating ? (
@@ -74,12 +74,12 @@ export function ProductCard({ product }: { product: ProductDTO }) {
             <span className="block text-[11px] uppercase tracking-[0.1em] text-neutral-500 dark:text-neutral-400">
               From
             </span>
-            <span className="mt-1 block text-lg font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3]">
+            <span className="mt-1 block text-lg font-semibold tracking-tight text-[#4A0018] dark:text-[#f1a7b6]">
               {formatPhpFromCentavos(minPrice)}
             </span>
           </div>
-          <span className="text-sm font-semibold text-[#800020] transition-transform duration-200 group-hover:translate-x-1 dark:text-[#f1a7b6]">
-            View
+          <span className="flex h-8 w-8 items-center justify-center bg-[#800020] text-white transition-transform duration-200 group-hover:translate-x-1 dark:bg-[#d94a65] dark:text-[#1b1115]">
+            →
           </span>
         </div>
       </div>

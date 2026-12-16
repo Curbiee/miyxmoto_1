@@ -29,7 +29,7 @@ export function Navbar({
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/95 backdrop-blur dark:border-[#3a242b] dark:bg-[#160d10]/95">
+    <header className="sticky top-0 z-40 border-b-2 border-[#800020] bg-white/95 backdrop-blur dark:border-[#d94a65] dark:bg-[#160d10]/95">
       {announcementText && (
         <div className="border-b border-[#6b001b] bg-[#800020] px-4 py-2 text-center text-xs font-medium tracking-wide text-white">
           {announcementText}
@@ -43,11 +43,11 @@ export function Navbar({
             className="h-10 w-10 rounded-full border border-neutral-200 object-cover dark:border-[#4a2f36]"
           />
           <div>
-            <span className="block text-base font-extrabold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-lg">
+            <span className="block font-serif text-lg font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-xl">
               {storeName}
             </span>
-            <span className="block text-[11px] font-medium tracking-wide text-neutral-500 dark:text-neutral-400">
-              Game credits & digital goods
+            <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#800020] dark:text-[#f1a7b6]">
+              Game credits &amp; digital goods
             </span>
           </div>
         </Link>
@@ -84,12 +84,12 @@ export function Navbar({
 
           <Link
             href="/cart"
-            className="relative inline-flex h-10 items-center gap-2 rounded-full border border-neutral-300 bg-white px-3.5 text-sm font-semibold text-[#101010] transition hover:border-[#800020] hover:text-[#800020] dark:border-[#4a2f36] dark:bg-[#1b1115] dark:text-[#f7f2f3] dark:hover:border-[#d94a65] dark:hover:text-[#f1a7b6]"
+            className="relative inline-flex h-10 items-center gap-2 bg-[#800020] px-4 text-sm font-semibold text-white transition hover:bg-[#4A0018] dark:bg-[#d94a65] dark:text-[#1b1115] dark:hover:bg-[#f1a7b6]"
           >
             <ShoppingBag className="h-4 w-4" />
             <span className="hidden sm:inline">Cart</span>
             {totalCount > 0 && (
-              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#800020] px-1.5 text-[11px] font-bold text-white">
+              <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f7f2f3] px-1.5 text-[11px] font-bold text-[#800020] dark:bg-[#1b1115] dark:text-[#f1a7b6]">
                 {totalCount}
               </span>
             )}
