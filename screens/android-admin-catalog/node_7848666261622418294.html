@@ -1,0 +1,194 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Catalog — MiyxMoto Android App</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="17988bc8823e35e4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-maroon': '#800020',
+        'deep-maroon': '#4A0018',
+        'accent-rose': '#D94A65',
+        'soft-rose': '#F1A7B6',
+        'soft-rose-light': '#F1C9D3',
+        'soft-rose-pale': '#F4DFE4',
+        'cream-paper': '#FBF7F6',
+        'cream-paper-alt': '#F7F2F3',
+        'ink-text': '#2A000D',
+        'near-black': '#101010',
+        'success': '#04865E',
+        'warning': '#B45309',
+        'error': '#C7445D',
+        'light-primary': '#800020',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#4A0018',
+        'light-surface': '#FAFAFA',
+        'light-surface-elevated': '#FFFFFF',
+        'light-surface-muted': '#F5F5F5',
+        'light-surface-paper': '#FBF7F6',
+        'light-on-surface': '#101010',
+        'light-on-surface-variant': '#4A0018',
+        'light-on-paper': '#2A000D',
+        'light-border': '#E5E5E5',
+        'light-accent': '#800020',
+        'dark-primary': '#D94A65',
+        'dark-on-primary': '#101010',
+        'dark-primary-hover': '#800020',
+        'dark-surface': '#12090C',
+        'dark-surface-elevated': '#1B1115',
+        'dark-surface-muted': '#24161B',
+        'dark-surface-maroon': '#2F0B17',
+        'dark-on-surface': '#F7F2F3',
+        'dark-on-surface-variant': '#F1C9D3',
+        'dark-on-paper': '#2A000D',
+        'dark-border': '#3A242B',
+        'dark-accent': '#D94A65',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'md': '4px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '16px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Gelasio"', 'sans-serif'],
+        'headline': ['"Gelasio"', 'sans-serif'],
+        'title': ['"Gelasio"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '700' }],
+        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'card-lift': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'card-lift': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col pb-20">
+    <!-- Native Android Maroon Header -->
+    <header class="sticky top-0 z-30 bg-primary-maroon text-light-on-primary border-b-2 border-accent-rose px-gutter-md py-gutter-md flex items-center justify-between">
+      <h1 class="font-headline text-title-lg text-light-on-primary" data-design-text-token="title-lg">Catalog</h1>
+      <span class="font-mono text-mono-sm text-soft-rose-pale" data-design-text-token="mono-sm">6 PRODUCTS</span>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-md flex flex-col gap-gutter-md">
+      <!-- Product Card 1 -->
+      <article class="bg-light-surface-elevated border border-light-border rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm uppercase text-primary-maroon" data-design-text-token="label-sm">Mobile Legends</span>
+          <h2 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">MLBB Diamonds (PH)</h2>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">4 tiers · From ₱50.00</span>
+        </div>
+        <span class="px-gutter-sm py-gutter-xs border border-success text-success rounded-md font-label text-label-sm uppercase">Active</span>
+      </article>
+
+      <!-- Product Card 2 -->
+      <article class="bg-light-surface-elevated border border-light-border rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm uppercase text-primary-maroon" data-design-text-token="label-sm">Valorant</span>
+          <h2 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">Valorant Points (PH)</h2>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">6 tiers · From ₱199.00</span>
+        </div>
+        <span class="px-gutter-sm py-gutter-xs border border-success text-success rounded-md font-label text-label-sm uppercase">Active</span>
+      </article>
+
+      <!-- Product Card 3 (Unavailable) -->
+      <article class="bg-light-surface-elevated border border-light-border rounded-xl p-gutter-md flex items-center justify-between gap-gutter-md">
+        <div class="flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm uppercase text-light-on-surface-variant" data-design-text-token="label-sm">Steam</span>
+          <h2 class="font-headline text-title-lg text-light-on-surface text-balance" data-design-text-token="title-lg">Steam Wallet ₱2,000 PIN</h2>
+          <span class="font-mono text-mono-sm text-light-on-surface-variant" data-design-text-token="mono-sm">1 tier · ₱2,000.00</span>
+        </div>
+        <span class="px-gutter-sm py-gutter-xs border border-error text-error rounded-md font-label text-label-sm uppercase">Paused</span>
+      </article>
+    </main>
+
+    <!-- Native Android White Bottom Tabs -->
+    <nav aria-label="Android admin tabs" class="fixed bottom-0 inset-x-0 z-30 bg-light-surface-elevated border-t-2 border-soft-rose">
+      <div class="grid grid-cols-4">
+        <a href="#overview" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-light-on-surface-variant">
+          <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Overview</span>
+        </a>
+        <a href="#orders" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-light-on-surface-variant">
+          <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Orders</span>
+        </a>
+        <a href="#catalog" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-primary-maroon border-t-2 border-primary-maroon -mt-0.5">
+          <i data-lucide="package" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Catalog</span>
+        </a>
+        <a href="#settings" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-light-on-surface-variant">
+          <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide) lucide.createIcons();
+    });
+  </script>
+
+
+</body></html>

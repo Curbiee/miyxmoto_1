@@ -1,0 +1,276 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Orders — MiyxMoto Android Mobile Web</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="17988bc8823e35e4===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary-maroon': '#800020',
+        'deep-maroon': '#4A0018',
+        'accent-rose': '#D94A65',
+        'soft-rose': '#F1A7B6',
+        'soft-rose-light': '#F1C9D3',
+        'soft-rose-pale': '#F4DFE4',
+        'cream-paper': '#FBF7F6',
+        'cream-paper-alt': '#F7F2F3',
+        'ink-text': '#2A000D',
+        'near-black': '#101010',
+        'success': '#04865E',
+        'warning': '#B45309',
+        'error': '#C7445D',
+        'light-primary': '#800020',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-hover': '#4A0018',
+        'light-surface': '#FAFAFA',
+        'light-surface-elevated': '#FFFFFF',
+        'light-surface-muted': '#F5F5F5',
+        'light-surface-paper': '#FBF7F6',
+        'light-on-surface': '#101010',
+        'light-on-surface-variant': '#4A0018',
+        'light-on-paper': '#2A000D',
+        'light-border': '#E5E5E5',
+        'light-accent': '#800020',
+        'dark-primary': '#D94A65',
+        'dark-on-primary': '#101010',
+        'dark-primary-hover': '#800020',
+        'dark-surface': '#12090C',
+        'dark-surface-elevated': '#1B1115',
+        'dark-surface-muted': '#24161B',
+        'dark-surface-maroon': '#2F0B17',
+        'dark-on-surface': '#F7F2F3',
+        'dark-on-surface-variant': '#F1C9D3',
+        'dark-on-paper': '#2A000D',
+        'dark-border': '#3A242B',
+        'dark-accent': '#D94A65',
+      },
+      borderRadius: {
+        'none': '0px',
+        'sm': '2px',
+        'DEFAULT': '0px',
+        'md': '4px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '56px',
+        'page-margin': '16px',
+        'touch-min': '44px',
+      },
+      fontFamily: {
+        'display': ['"Gelasio"', 'sans-serif'],
+        'headline': ['"Gelasio"', 'sans-serif'],
+        'title': ['"Gelasio"', 'sans-serif'],
+        'body': ['"Inter"', 'sans-serif'],
+        'label': ['"Inter"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['56px', { lineHeight: '60px', letterSpacing: '-1.1px', fontWeight: '700' }],
+        'display-lg-mobile': ['32px', { lineHeight: '38px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'headline-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['24px', { lineHeight: '30px', letterSpacing: '-0.2px', fontWeight: '600' }],
+        'title-lg': ['20px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '21px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['11px', { lineHeight: '16px', letterSpacing: '1.2px', fontWeight: '700' }],
+        'label-sm': ['10px', { lineHeight: '14px', letterSpacing: '1px', fontWeight: '700' }],
+        'mono-md': ['13px', { lineHeight: '18px', letterSpacing: '0.5px', fontWeight: '500' }],
+        'mono-sm': ['11px', { lineHeight: '16px', letterSpacing: '0.8px', fontWeight: '600' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+        'card-lift': '220ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+        'card-lift': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+        'card-lift': 'cubic-bezier(0.2, 0, 0, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Gelasio:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@500;600&amp;display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>[hidden] { display: none !important; }</style>
+</head>
+<body class="bg-light-surface dark:bg-dark-surface text-light-on-surface dark:text-dark-on-surface font-body antialiased">
+
+  <div class="min-h-screen flex flex-col pb-28">
+    <!-- Sticky Compact Mobile Admin Header -->
+    <header class="sticky top-0 z-30 bg-near-black text-light-on-primary border-b-2 border-primary-maroon px-gutter-md py-gutter-sm flex items-center justify-between">
+      <div class="flex items-center gap-gutter-sm">
+        <button id="admin-drawer-open" type="button" aria-label="Open admin menu" class="inline-flex items-center justify-center min-h-touch-min min-w-[44px] bg-deep-maroon text-light-on-primary rounded-lg">
+          <i data-lucide="menu" class="w-5 h-5" aria-hidden="true"></i>
+        </button>
+        <div class="flex flex-col">
+          <span class="font-label text-label-sm uppercase text-soft-rose" data-design-text-token="label-sm">MIYXMOTO ADMIN</span>
+          <h1 class="font-headline text-title-lg text-light-on-primary leading-none" data-design-text-token="title-lg">Orders Queue</h1>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-gutter-xs">
+        <button id="theme-toggle-btn" type="button" aria-label="Toggle dark mode" class="inline-flex items-center justify-center min-h-touch-min min-w-[44px] bg-deep-maroon text-light-on-primary rounded-lg">
+          <i data-lucide="moon" class="w-4 h-4 dark:hidden" aria-hidden="true"></i>
+          <i data-lucide="sun" class="w-4 h-4 hidden dark:inline-block" aria-hidden="true"></i>
+        </button>
+        <a href="#orders" aria-label="4 unread order notifications" class="relative inline-flex items-center justify-center min-h-touch-min min-w-[44px] bg-deep-maroon text-light-on-primary rounded-lg">
+          <i data-lucide="bell" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="absolute top-1 right-1 inline-flex items-center justify-center min-w-[16px] h-4 px-1 bg-accent-rose text-near-black rounded-full font-label text-label-sm tabular-nums">4</span>
+        </a>
+      </div>
+    </header>
+
+    <main class="flex-1 px-gutter-md py-gutter-lg flex flex-col gap-gutter-lg">
+      <!-- Vertically Stacked Filters -->
+      <section class="bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border rounded-xl p-gutter-md flex flex-col gap-gutter-sm">
+        <input type="search" placeholder="Search Ref, name, or email" class="w-full min-h-touch-min px-gutter-md bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg font-body text-body-md">
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <select class="min-h-touch-min px-gutter-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg font-body text-body-sm">
+            <option>Pending Verify</option>
+            <option>All Statuses</option>
+          </select>
+          <select class="min-h-touch-min px-gutter-sm bg-light-surface dark:bg-dark-surface border border-light-border dark:border-dark-border rounded-lg font-body text-body-sm">
+            <option>GCash &amp; QR Ph</option>
+            <option>GCash Only</option>
+          </select>
+        </div>
+        <button type="button" class="w-full min-h-touch-min bg-primary-maroon text-light-on-primary rounded-lg font-label text-label-lg">
+          Apply Filters
+        </button>
+      </section>
+
+      <!-- Selectable Order Cards (Mobile Web) -->
+      <section class="flex flex-col gap-gutter-sm">
+        <article class="bg-cream-paper dark:bg-dark-surface-elevated border-2 border-primary-maroon rounded-xl p-gutter-md flex flex-col gap-gutter-xs">
+          <div class="flex items-center justify-between">
+            <span class="font-mono text-mono-md text-ink-text dark:text-dark-on-surface" data-design-text-token="mono-md">MXM-2026-8495</span>
+            <span class="px-gutter-sm py-0.5 border border-warning text-warning font-label text-label-sm uppercase rounded-md">Pending Verify</span>
+          </div>
+          <span class="font-body text-body-md text-ink-text dark:text-dark-on-surface" data-design-text-token="body-md">Bianca Reyes · GCash</span>
+          <div class="flex items-center justify-between pt-gutter-xs border-t border-light-border">
+            <span class="font-mono text-mono-sm text-deep-maroon dark:text-soft-rose" data-design-text-token="mono-sm">Dec 16, 6:31 PM</span>
+            <span class="font-headline text-title-lg text-primary-maroon dark:text-accent-rose tabular-nums" data-design-text-token="title-lg">₱950.00</span>
+          </div>
+        </article>
+      </section>
+
+      <!-- In-Page Fulfillment Panel (Not Native Modal) -->
+      <section class="bg-light-surface-elevated dark:bg-dark-surface-elevated border border-light-border dark:border-dark-border border-t-2 border-t-primary-maroon rounded-xl p-gutter-md flex flex-col gap-gutter-md">
+        <h2 class="font-headline text-headline-md" data-design-text-token="headline-md">Fulfill MXM-2026-8495</h2>
+        <div class="p-gutter-sm bg-light-surface-muted dark:bg-dark-surface-muted rounded-lg flex flex-col gap-gutter-xs">
+          <span class="font-label text-label-sm uppercase text-primary-maroon" data-design-text-token="label-sm">MLBB Diamonds (PH) · 1,000</span>
+          <span class="font-mono text-mono-sm" data-design-text-token="mono-sm">User ID: 984512033 · Zone: 3201</span>
+        </div>
+
+        <div class="grid grid-cols-2 gap-gutter-sm">
+          <button type="button" class="min-h-touch-min bg-success text-light-on-primary rounded-lg font-label text-label-md uppercase">Approve Proof</button>
+          <button type="button" class="min-h-touch-min bg-light-surface border border-error text-error rounded-lg font-label text-label-md uppercase">Reject Proof</button>
+        </div>
+
+        <button type="button" class="w-full min-h-touch-min bg-primary-maroon text-light-on-primary rounded-lg font-label text-label-lg">
+          Mark Processing
+        </button>
+      </section>
+    </main>
+
+    <!-- Fixed Dark 5-Tab Bottom Admin Nav -->
+    <nav aria-label="Mobile admin navigation" class="fixed bottom-0 inset-x-0 z-30 bg-near-black text-light-on-primary border-t-2 border-primary-maroon">
+      <div class="grid grid-cols-5">
+        <a href="#overview" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-soft-rose-pale">
+          <i data-lucide="layout-dashboard" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Home</span>
+        </a>
+        <a href="#orders" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-soft-rose border-t-2 border-accent-rose -mt-0.5">
+          <i data-lucide="receipt" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Orders</span>
+        </a>
+        <a href="#catalog" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-soft-rose-pale">
+          <i data-lucide="package" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Catalog</span>
+        </a>
+        <a href="#reviews" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-soft-rose-pale">
+          <i data-lucide="message-square-quote" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Reviews</span>
+        </a>
+        <a href="#settings" class="flex flex-col items-center justify-center min-h-touch-min py-gutter-xs text-soft-rose-pale">
+          <i data-lucide="settings" class="w-4 h-4" aria-hidden="true"></i>
+          <span class="font-label text-label-sm mt-0.5" data-design-text-token="label-sm">Settings</span>
+        </a>
+      </div>
+    </nav>
+  </div>
+
+  <!-- Dark Mobile Admin Drawer -->
+  <div id="admin-drawer" hidden class="fixed inset-0 z-50 flex">
+    <div id="admin-drawer-backdrop" class="fixed inset-0 bg-near-black/70"></div>
+    <aside class="relative z-10 w-72 min-h-screen bg-near-black text-light-on-primary border-r-2 border-primary-maroon p-gutter-md flex flex-col justify-between">
+      <div class="flex flex-col gap-gutter-md">
+        <div class="flex items-center justify-between pb-gutter-sm border-b border-deep-maroon">
+          <span class="font-headline text-title-lg" data-design-text-token="title-lg">MiyxMoto Admin</span>
+          <button id="admin-drawer-close" type="button" aria-label="Close menu" class="min-h-touch-min min-w-[44px] flex items-center justify-center text-soft-rose">
+            <i data-lucide="x" class="w-5 h-5" aria-hidden="true"></i>
+          </button>
+        </div>
+        <nav class="flex flex-col gap-gutter-xs">
+          <a href="#overview" class="min-h-touch-min px-gutter-md flex items-center text-soft-rose-pale rounded-lg">Overview</a>
+          <a href="#orders" class="min-h-touch-min px-gutter-md flex items-center bg-primary-maroon text-light-on-primary rounded-lg">Orders</a>
+          <a href="#catalog" class="min-h-touch-min px-gutter-md flex items-center text-soft-rose-pale rounded-lg">Products &amp; Fields</a>
+          <a href="#categories" class="min-h-touch-min px-gutter-md flex items-center text-soft-rose-pale rounded-lg">Categories</a>
+          <a href="#reviews" class="min-h-touch-min px-gutter-md flex items-center text-soft-rose-pale rounded-lg">Reviews</a>
+          <a href="#settings" class="min-h-touch-min px-gutter-md flex items-center text-soft-rose-pale rounded-lg">Settings &amp; Logs</a>
+        </nav>
+      </div>
+      <a href="#login" class="min-h-touch-min px-gutter-md flex items-center text-soft-rose border-t border-deep-maroon pt-gutter-sm">Sign Out</a>
+    </aside>
+  </div>
+
+  <script>
+    document.addEventListener('DOMContentLoaded', function () {
+      if (window.lucide) lucide.createIcons();
+      var themeBtn = document.getElementById('theme-toggle-btn');
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var isDark = document.documentElement.classList.toggle('dark');
+          try { localStorage.setItem('miyxmoto-theme', isDark ? 'dark' : 'light'); } catch (e) {}
+        });
+      }
+      var drawer = document.getElementById('admin-drawer');
+      var openBtn = document.getElementById('admin-drawer-open');
+      var closeBtn = document.getElementById('admin-drawer-close');
+      var backdrop = document.getElementById('admin-drawer-backdrop');
+      if (openBtn && drawer) openBtn.addEventListener('click', function () { drawer.hidden = false; });
+      if (closeBtn && drawer) closeBtn.addEventListener('click', function () { drawer.hidden = true; });
+      if (backdrop && drawer) backdrop.addEventListener('click', function () { drawer.hidden = true; });
+    });
+  </script>
+
+
+</body></html>
