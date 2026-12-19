@@ -60,7 +60,7 @@ export default async function HomePage() {
           <img
             src="/logo.png"
             alt="MiyxMoto Shop"
-            className="h-16 w-16 rounded-full border border-neutral-200 object-cover dark:border-[#3a242b]"
+            className="h-20 w-20 rounded-full object-cover"
           />
           <p className="eyebrow mt-6">MiyxMoto Shop</p>
           <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight">
@@ -250,7 +250,7 @@ export default async function HomePage() {
                 </Link>
               ) : (
                 <div className="maroon-paper flex aspect-[4/5] flex-col items-center justify-center border border-[#e7d9dc] p-10 text-center">
-                  <img src="/logo.png" alt="MiyxMoto Shop" className="h-20 w-20 rounded-full object-contain" />
+                  <img src="/logo.png" alt="MiyxMoto Shop" className="h-24 w-24 rounded-full object-cover sm:h-28 sm:w-28" />
                   <p className="mt-5 font-serif text-2xl text-[#4A0018]">MiyxMoto Shop</p>
                   <p className="mt-2 text-sm text-[#6b4b54]">Digital essentials, ready when you are.</p>
                 </div>

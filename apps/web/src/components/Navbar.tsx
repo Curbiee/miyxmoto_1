@@ -63,7 +63,7 @@ export function Navbar({
             <img
               src="/logo.png"
               alt={storeName}
-              className="h-10 w-10 rounded-full border border-neutral-200 object-cover dark:border-[#4a2f36]"
+              className="h-12 w-12 shrink-0 rounded-full object-cover sm:h-14 sm:w-14"
             />
             <div>
               <span className="block font-serif text-lg font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-xl">

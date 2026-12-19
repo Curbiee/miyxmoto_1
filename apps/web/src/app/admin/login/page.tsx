@@ -47,7 +47,7 @@ export default function AdminLoginPage() {
           <img
             src="/logo.png"
             alt="MiyxMoto Shop"
-            className="mx-auto h-16 w-16 rounded-full border border-neutral-200 object-cover dark:border-[#4a2f36] sm:h-20 sm:w-20"
+            className="mx-auto h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24"
           />
           <p className="mt-4 text-[11px] font-semibold uppercase tracking-[0.16em] text-neutral-500 dark:text-[#bdaeb2]">MiyxMoto Shop</p>
           <h1 className="mt-2 font-serif text-2xl font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-3xl">

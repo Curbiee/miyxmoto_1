@@ -26,7 +26,7 @@ export function Footer({
               <img
                 src="/logo.png"
                 alt={storeName}
-                className="h-12 w-12 rounded-full border border-white/30 object-cover"
+                className="h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16"
               />
               <div>
                 <p className="font-serif text-2xl font-semibold text-white">{storeName}</p>

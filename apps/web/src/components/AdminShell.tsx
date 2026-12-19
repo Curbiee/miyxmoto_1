@@ -102,7 +102,7 @@ export function AdminShell({
           <img
             src="/logo.png"
             alt="MiyxMoto Admin"
-            className="h-10 w-10 rounded-full border border-[#D94A65] object-cover"
+            className="h-12 w-12 shrink-0 rounded-full object-cover"
           />
           <div>
             <div className="text-sm font-extrabold text-white">MiyxMoto Admin</div>
