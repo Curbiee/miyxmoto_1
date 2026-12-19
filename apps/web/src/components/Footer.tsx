@@ -24,7 +24,7 @@ export function Footer({
           <div className="lg:col-span-5">
             <div className="flex items-center gap-4">
               <img
-                src="/logo.png"
+                src="/logo-mark.png?v=2"
                 alt={storeName}
                 className="h-14 w-14 shrink-0 rounded-full object-cover sm:h-16 sm:w-16"
               />

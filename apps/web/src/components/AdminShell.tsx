@@ -100,7 +100,7 @@ export function AdminShell({
       <aside className="hidden w-64 shrink-0 flex-col border-r border-[#800020]/30 bg-[#101010] text-neutral-300 lg:flex">
         <div className="flex items-center gap-3 border-b border-[#800020]/30 bg-gradient-to-r from-[#4A0018]/40 to-transparent px-5 py-5">
           <img
-            src="/logo.png"
+            src="/logo-mark.png?v=2"
             alt="MiyxMoto Admin"
             className="h-12 w-12 shrink-0 rounded-full object-cover"
           />

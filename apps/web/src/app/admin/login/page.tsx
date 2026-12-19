@@ -45,7 +45,7 @@ export default function AdminLoginPage() {
       <div className="animate-fade-up w-full max-w-md border border-neutral-200 bg-white p-6 dark:border-[#3a242b] dark:bg-[#1b1115] sm:p-8">
         <div className="border-t-2 border-[#800020] pt-6 text-center dark:border-[#d94a65]">
           <img
-            src="/logo.png"
+            src="/logo-mark.png?v=2"
             alt="MiyxMoto Shop"
             className="mx-auto h-20 w-20 rounded-full object-cover sm:h-24 sm:w-24"
           />

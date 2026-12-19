@@ -61,7 +61,7 @@ export function Navbar({
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
             <img
-              src="/logo.png"
+              src="/logo-mark.png?v=2"
               alt={storeName}
               className="h-12 w-12 shrink-0 rounded-full object-cover sm:h-14 sm:w-14"
             />
