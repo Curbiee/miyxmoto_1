@@ -264,8 +264,16 @@ export default async function HomePage() {
                 href={`/products?category=${cat.slug}`}
                 className="group rounded-2xl border border-neutral-200/90 bg-white p-4 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#800020] hover:shadow-md"
               >
-                <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#800020]/10 font-display text-base font-extrabold text-[#800020] transition group-hover:bg-[#800020] group-hover:text-white">
-                  {cat.name.slice(0, 2).toUpperCase()}
+                <div className="mx-auto flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-[#800020]/10 font-display text-base font-extrabold text-[#800020] transition group-hover:bg-[#800020] group-hover:text-white">
+                  {cat.imageUrl ? (
+                    <img
+                      src={cat.imageUrl}
+                      alt={cat.name}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    cat.name.slice(0, 2).toUpperCase()
+                  )}
                 </div>
                 <h3 className="mt-3 text-sm font-bold text-[#101010]">{cat.name}</h3>
                 <p className="mt-0.5 text-xs text-neutral-500">
