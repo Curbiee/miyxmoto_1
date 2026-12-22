@@ -18,11 +18,12 @@ import { ProductCard } from '@/components/ProductCard';
 
 async function getHomepageData() {
   try {
+    const signal = AbortSignal.timeout(4500);
     const [settingsRes, categoriesRes, featuredRes, bestSellersRes] = await Promise.all([
-      fetch(`${API_URL}/api/store/settings`, { cache: 'no-store' }),
-      fetch(`${API_URL}/api/store/categories`, { cache: 'no-store' }),
-      fetch(`${API_URL}/api/store/products?featured=true`, { cache: 'no-store' }),
-      fetch(`${API_URL}/api/store/products?sort=bestsellers`, { cache: 'no-store' }),
+      fetch(`${API_URL}/api/store/settings`, { cache: 'no-store', signal }),
+      fetch(`${API_URL}/api/store/categories`, { cache: 'no-store', signal }),
+      fetch(`${API_URL}/api/store/products?featured=true`, { cache: 'no-store', signal }),
+      fetch(`${API_URL}/api/store/products?sort=bestsellers`, { cache: 'no-store', signal }),
     ]);
 
     const settings = settingsRes.ok ? await settingsRes.json() : {};

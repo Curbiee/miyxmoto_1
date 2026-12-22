@@ -5,7 +5,10 @@ import { PageShell } from '@/components/PageShell';
 
 async function getSettings() {
   try {
-    const res = await fetch(`${API_URL}/api/store/settings`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/api/store/settings`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500),
+    });
     return res.ok ? await res.json() : {};
   } catch {
     return {};

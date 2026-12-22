@@ -7,7 +7,10 @@ import { PageShell } from '@/components/PageShell';
 
 async function getCategories() {
   try {
-    const res = await fetch(`${API_URL}/api/store/categories`, { cache: 'no-store' });
+    const res = await fetch(`${API_URL}/api/store/categories`, {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(4500),
+    });
     if (!res.ok) return [];
     const data = await res.json();
     return (data.categories || []) as CategoryDTO[];
