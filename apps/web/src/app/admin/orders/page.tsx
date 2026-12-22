@@ -229,6 +229,32 @@ export default function AdminOrdersPage() {
             </div>
             <p className="text-xs text-neutral-500">{orders.length} order{orders.length === 1 ? '' : 's'} shown</p>
           </div>
+          <div className="mt-3 flex flex-wrap gap-1.5">
+            {[
+              { label: 'All Orders', value: '' },
+              { label: 'Pending Payment', value: 'PENDING_PAYMENT' },
+              { label: 'Paid (Ready)', value: 'PAID' },
+              { label: 'Processing', value: 'PROCESSING' },
+              { label: 'Completed', value: 'COMPLETED' },
+              { label: 'Cancelled', value: 'CANCELLED' },
+            ].map((chip) => {
+              const active = statusFilter === chip.value;
+              return (
+                <button
+                  key={chip.label}
+                  type="button"
+                  onClick={() => setStatusFilter(chip.value)}
+                  className={`rounded-full px-3.5 py-1.5 text-xs font-bold transition ${
+                    active
+                      ? 'bg-[#800020] text-white shadow-sm'
+                      : 'bg-neutral-100 text-neutral-700 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-200'
+                  }`}
+                >
+                  {chip.label}
+                </button>
+              );
+            })}
+          </div>
           <div className="mt-4 grid gap-2 sm:grid-cols-2 xl:grid-cols-12">
             <div className="sm:col-span-2 xl:col-span-4">
               <label className="mb-1 block text-[11px] font-bold uppercase tracking-wide text-neutral-500">Search</label>

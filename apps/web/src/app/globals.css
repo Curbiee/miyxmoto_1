@@ -978,3 +978,24 @@ textarea:focus-visible {
   from { transform: translateX(100%); }
   to { transform: translateX(0); }
 }
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-display), var(--font-sans), system-ui, sans-serif;
+}
+
+.bg-singer-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.btn-accent {
+  background-color: #D94A65;
+  color: #ffffff;
+  transition: background-color 160ms ease, transform 160ms ease;
+}
+
+.btn-accent:hover:not(:disabled) {
+  background-color: #c13954;
+}

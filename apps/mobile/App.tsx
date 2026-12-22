@@ -1,7 +1,8 @@
-import React, { useEffect, useRef, useState } from 'react';
-import { ActivityIndicator, Animated, Platform, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { ActivityIndicator, Platform, View } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
+import { Ionicons } from '@expo/vector-icons';
 import * as LocalAuthentication from 'expo-local-authentication';
 import * as Notifications from 'expo-notifications';
 import { StatusBar } from 'expo-status-bar';
@@ -16,7 +17,6 @@ import { OverviewScreen } from './src/screens/OverviewScreen';
 import { OrdersScreen } from './src/screens/OrdersScreen';
 import { CatalogScreen } from './src/screens/CatalogScreen';
 import { ReviewsSettingsScreen } from './src/screens/ReviewsSettingsScreen';
-import { MobileToastProvider } from './src/components/MobileToast';
 
 Notifications.setNotificationHandler({
   handleNotification: async () => ({
@@ -33,20 +33,8 @@ const Tab = createBottomTabNavigator();
 export default function App() {
   const [checking, setChecking] = useState(true);
   const [authenticated, setAuthenticated] = useState(false);
-  const [activeTab, setActiveTab] = useState<string>('Overview');
   const [highlightedOrderId, setHighlightedOrderId] = useState<string | null>(null);
-  const splashPulse = useRef(new Animated.Value(1)).current;
-
-  useEffect(() => {
-    const loop = Animated.loop(
-      Animated.sequence([
-        Animated.timing(splashPulse, { toValue: 0.55, duration: 700, useNativeDriver: true }),
-        Animated.timing(splashPulse, { toValue: 1, duration: 700, useNativeDriver: true }),
-      ]),
-    );
-    loop.start();
-    return () => loop.stop();
-  }, [splashPulse]);
+  const [pendingBadge, setPendingBadge] = useState<number | undefined>(undefined);
 
   useEffect(() => {
     (async () => {
@@ -85,6 +73,13 @@ export default function App() {
 
   useEffect(() => {
     if (!authenticated) return;
+    mobileFetch<{ counts: { paid: number; pendingPayment: number } }>('/api/admin/overview')
+      .then((ov) => {
+        const count = (ov.counts?.paid || 0) + (ov.counts?.pendingPayment || 0);
+        setPendingBadge(count > 0 ? count : undefined);
+      })
+      .catch(() => {});
+
     (async () => {
       try {
         const { status } = await Notifications.requestPermissionsAsync();
@@ -109,7 +104,6 @@ export default function App() {
       const entityId = resp.notification.request.content.data?.entityId;
       if (typeof entityId === 'string') {
         setHighlightedOrderId(entityId);
-        setActiveTab('Orders');
       }
     });
     return () => sub.remove();
@@ -117,58 +111,48 @@ export default function App() {
 
   if (checking) {
     return (
-      <View style={splashStyles.container}>
-        <Animated.View style={[splashStyles.mark, { opacity: splashPulse }]}>
-          <Text style={splashStyles.markText}>M</Text>
-        </Animated.View>
-        <Text style={splashStyles.brand}>MIYX MOTO</Text>
-        <ActivityIndicator size="small" color={BRAND_COLORS.white} />
+      <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center', backgroundColor: '#101010' }}>
+        <ActivityIndicator size="large" color={BRAND_COLORS.accentRed} />
       </View>
     );
   }
 
   if (!authenticated) {
     return (
-      <MobileToastProvider>
+      <>
         <StatusBar style="light" />
         <LoginScreen onLoggedIn={() => setAuthenticated(true)} />
-      </MobileToastProvider>
+      </>
     );
   }
 
   return (
-    <MobileToastProvider>
-      <NavigationContainer>
+    <NavigationContainer>
       <StatusBar style="light" />
       <Tab.Navigator
         screenOptions={{
-          headerStyle: {
-            backgroundColor: BRAND_COLORS.primaryMaroon,
-            elevation: 0,
-            shadowOpacity: 0,
-            borderBottomWidth: 3,
-            borderBottomColor: BRAND_COLORS.accentRed,
-          },
+          headerStyle: { backgroundColor: BRAND_COLORS.primaryMaroon, elevation: 0 },
           headerTintColor: BRAND_COLORS.white,
-          headerTitleStyle: { fontWeight: '800', fontSize: 17, letterSpacing: 0.2 },
+          headerTitleStyle: { fontWeight: '800', fontSize: 18 },
           tabBarActiveTintColor: BRAND_COLORS.primaryMaroon,
-          tabBarInactiveTintColor: '#8A8A8F',
+          tabBarInactiveTintColor: '#737373',
+          tabBarLabelStyle: { fontSize: 11, fontWeight: '700' },
           tabBarStyle: {
-            height: 68,
-            paddingBottom: 10,
-            paddingTop: 8,
-            borderTopWidth: 2,
-            borderTopColor: '#EBC7CF',
-            backgroundColor: BRAND_COLORS.white,
+            height: 64,
+            paddingBottom: 8,
+            paddingTop: 6,
+            borderTopColor: '#E5E5E5',
+            backgroundColor: '#FFFFFF',
           },
-          tabBarLabelStyle: { fontWeight: '800', fontSize: 10 },
         }}
       >
         <Tab.Screen
           name="Overview"
           options={{
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontWeight: '800' }}>◈</Text>
+            title: 'MiyxMoto Overview',
+            tabBarLabel: 'Overview',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="stats-chart" size={size} color={color} />
             ),
           }}
         >
@@ -182,8 +166,11 @@ export default function App() {
         <Tab.Screen
           name="Orders"
           options={{
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontWeight: '800' }}>☰</Text>
+            title: 'Orders & Receipts',
+            tabBarBadge: pendingBadge,
+            tabBarBadgeStyle: { backgroundColor: BRAND_COLORS.accentRed, fontSize: 10 },
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="receipt" size={size} color={color} />
             ),
           }}
         >
@@ -194,8 +181,9 @@ export default function App() {
           name="Catalog"
           component={CatalogScreen}
           options={{
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontWeight: '800' }}>⊞</Text>
+            title: 'Catalog & Fields',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="grid" size={size} color={color} />
             ),
           }}
         />
@@ -204,8 +192,9 @@ export default function App() {
           name="Settings"
           options={{
             title: 'Reviews & Settings',
-            tabBarIcon: ({ color }) => (
-              <Text style={{ color, fontWeight: '800' }}>⚙</Text>
+            tabBarLabel: 'Settings',
+            tabBarIcon: ({ color, size }) => (
+              <Ionicons name="settings-sharp" size={size} color={color} />
             ),
           }}
         >
@@ -214,41 +203,6 @@ export default function App() {
           )}
         </Tab.Screen>
       </Tab.Navigator>
-      </NavigationContainer>
-    </MobileToastProvider>
+    </NavigationContainer>
   );
 }
-
-const splashStyles = StyleSheet.create({
-  container: {
-    flex: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 14,
-    backgroundColor: BRAND_COLORS.primaryMaroon,
-  },
-  mark: {
-    width: 76,
-    height: 76,
-    borderRadius: 24,
-    backgroundColor: BRAND_COLORS.white,
-    alignItems: 'center',
-    justifyContent: 'center',
-    shadowColor: '#2A000B',
-    shadowOpacity: 0.25,
-    shadowRadius: 18,
-    shadowOffset: { width: 0, height: 8 },
-    elevation: 8,
-  },
-  markText: {
-    fontSize: 40,
-    fontWeight: '900',
-    color: BRAND_COLORS.primaryMaroon,
-  },
-  brand: {
-    color: BRAND_COLORS.white,
-    fontSize: 15,
-    fontWeight: '900',
-    letterSpacing: 3,
-  },
-});

@@ -1,12 +1,22 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
-import { usePathname } from 'next/navigation';
-import { ChevronRight, Menu, Search, ShoppingBag, X } from 'lucide-react';
+import { usePathname, useRouter } from 'next/navigation';
+import {
+  Grid,
+  Home,
+  Menu,
+  MessageCircle,
+  PackageSearch,
+  Search,
+  ShoppingBag,
+  Sparkles,
+  Trash2,
+  X,
+} from 'lucide-react';
 import { formatPhpFromCentavos } from '@miyxmoto/shared';
 import { useCart } from '@/context/CartContext';
-import { ThemeToggle } from '@/components/ThemeToggle';
 
 interface NavbarProps {
   storeName?: string;
@@ -26,56 +36,50 @@ export function Navbar({
   announcementText,
 }: NavbarProps) {
   const pathname = usePathname();
-  const { totalCount, totalCentavos } = useCart();
+  const router = useRouter();
+  const { items, totalCount, totalCentavos, removeItem } = useCart();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
 
-  useEffect(() => {
+  const handleQuickSearch = (e: React.FormEvent) => {
+    e.preventDefault();
+    const q = searchTerm.trim();
+    router.push(q ? `/products?q=${encodeURIComponent(q)}` : '/products');
     setMobileOpen(false);
-  }, [pathname]);
-
-  useEffect(() => {
-    if (!mobileOpen) return;
-
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setMobileOpen(false);
-    };
-
-    window.addEventListener('keydown', handleKeyDown);
-    return () => {
-      document.body.style.overflow = previousOverflow;
-      window.removeEventListener('keydown', handleKeyDown);
-    };
-  }, [mobileOpen]);
+  };
 
   return (
     <>
-      <header className="animate-fade-in sticky top-0 z-40 border-b-2 border-[#800020] bg-white/95 backdrop-blur dark:border-[#d94a65] dark:bg-[#160d10]/95">
+      <header className="sticky top-0 z-40 border-b border-neutral-200/80 bg-white/90 backdrop-blur-md">
         {announcementText && (
-          <div className="border-b border-[#6b001b] bg-[#800020] px-4 py-2 text-center text-xs font-medium tracking-wide text-white">
-            {announcementText}
+          <div className="bg-gradient-to-r from-[#4A0018] via-[#800020] to-[#4A0018] px-4 py-1.5 text-center text-xs font-semibold text-white">
+            <span className="inline-flex items-center gap-1.5">
+              <Sparkles className="h-3.5 w-3.5 text-pink-200" />
+              {announcementText}
+            </span>
           </div>
         )}
+
         <div className="mx-auto flex max-w-7xl items-center justify-between gap-4 px-4 py-3 sm:px-6 lg:px-8">
           <Link href="/" className="flex items-center gap-3">
             <img
-              src="/logo-mark.png?v=2"
+              src="/logo.png"
               alt={storeName}
-              className="h-12 w-12 shrink-0 rounded-full object-cover sm:h-14 sm:w-14"
+              className="h-10 w-10 rounded-full border-2 border-[#800020] object-cover shadow-sm"
             />
             <div>
-              <span className="block font-serif text-lg font-semibold tracking-tight text-[#101010] dark:text-[#f7f2f3] sm:text-xl">
+              <span className="font-display block text-base font-extrabold tracking-tight text-[#101010] sm:text-lg">
                 {storeName}
               </span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.16em] text-[#800020] dark:text-[#f1a7b6]">
-                Game credits &amp; digital goods
+              <span className="block text-[11px] font-bold uppercase tracking-wider text-[#800020]">
+                Digital Essentials
               </span>
             </div>
           </Link>
 
-          <nav className="hidden items-center gap-6 md:flex">
+          {/* Desktop Nav */}
+          <nav className="hidden items-center gap-1 lg:flex">
             {NAV_LINKS.map((link) => {
               const active =
                 link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
@@ -83,10 +87,10 @@ export function Navbar({
                 <Link
                   key={link.href}
                   href={link.href}
-                  className={`border-b-2 py-1 text-sm font-semibold transition-colors ${
+                  className={`rounded-full px-3.5 py-2 text-sm font-semibold transition ${
                     active
-                      ? 'border-[#800020] text-[#800020] dark:border-[#f1a7b6] dark:text-[#f1a7b6]'
-                      : 'border-transparent text-neutral-600 hover:text-[#101010] dark:text-neutral-300 dark:hover:text-[#f7f2f3]'
+                      ? 'bg-[#800020]/10 text-[#800020]'
+                      : 'text-neutral-700 hover:bg-neutral-100 hover:text-[#101010]'
                   }`}
                 >
                   {link.label}
@@ -95,119 +99,223 @@ export function Navbar({
             })}
           </nav>
 
-          <div className="flex items-center gap-1.5 sm:gap-2">
-            <ThemeToggle />
-            <Link
-              href="/products"
-              aria-label="Search products"
-              className="hidden h-10 w-10 items-center justify-center rounded-full text-neutral-700 transition hover:bg-neutral-100 hover:text-[#800020] dark:text-neutral-300 dark:hover:bg-white/10 dark:hover:text-[#f1a7b6] sm:inline-flex"
+          {/* Right Actions */}
+          <div className="flex items-center gap-2 sm:gap-3">
+            <form
+              onSubmit={handleQuickSearch}
+              className="hidden items-center gap-2 rounded-full border border-neutral-200 bg-neutral-50 px-3 py-1.5 focus-within:border-[#800020] focus-within:bg-white md:flex"
             >
-              <Search className="h-5 w-5" />
-            </Link>
+              <Search className="h-4 w-4 text-neutral-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search top-ups..."
+                className="w-36 bg-transparent text-xs font-medium text-[#101010] outline-none placeholder:text-neutral-400 xl:w-44"
+              />
+            </form>
 
-            <Link
-              href="/cart"
-              className="relative inline-flex h-10 items-center gap-2 bg-[#800020] px-4 text-sm font-semibold text-white transition hover:bg-[#4A0018] dark:bg-[#d94a65] dark:text-[#1b1115] dark:hover:bg-[#f1a7b6]"
+            <button
+              type="button"
+              onClick={() => setCartOpen(true)}
+              className="relative inline-flex items-center gap-2 rounded-full bg-[#101010] px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-[#800020] sm:text-sm"
             >
               <ShoppingBag className="h-4 w-4" />
               <span className="hidden sm:inline">Cart</span>
               {totalCount > 0 && (
-                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#f7f2f3] px-1.5 text-[11px] font-bold text-[#800020] dark:bg-[#1b1115] dark:text-[#f1a7b6]">
+                <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[#D94A65] px-1.5 text-[11px] font-extrabold text-white">
                   {totalCount}
                 </span>
               )}
-            </Link>
+            </button>
 
             <button
               type="button"
-              onClick={() => setMobileOpen(true)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-lg text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-white/10 md:hidden"
-              aria-label="Open menu"
-              aria-expanded={mobileOpen}
+              onClick={() => setMobileOpen((v) => !v)}
+              className="rounded-xl p-2 text-neutral-700 hover:bg-neutral-100 lg:hidden"
+              aria-label="Toggle menu"
             >
-              <Menu className="h-6 w-6" />
+              {mobileOpen ? <X className="h-6 w-6" /> : <Menu className="h-6 w-6" />}
             </button>
           </div>
         </div>
+
+        {/* Tablet/Mobile Expanded Drawer */}
+        {mobileOpen && (
+          <div className="border-t border-neutral-200 bg-white px-4 py-4 lg:hidden">
+            <form
+              onSubmit={handleQuickSearch}
+              className="mb-3 flex items-center gap-2 rounded-xl border border-neutral-200 bg-neutral-50 px-3 py-2"
+            >
+              <Search className="h-4 w-4 text-neutral-400" />
+              <input
+                type="text"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                placeholder="Search Mobile Legends, Genshin, Roblox..."
+                className="w-full bg-transparent text-sm outline-none"
+              />
+            </form>
+            <nav className="grid gap-1.5 sm:grid-cols-2">
+              {NAV_LINKS.map((link) => {
+                const active =
+                  link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
+                return (
+                  <Link
+                    key={link.href}
+                    href={link.href}
+                    onClick={() => setMobileOpen(false)}
+                    className={`rounded-xl px-3.5 py-2.5 text-sm font-semibold ${
+                      active
+                        ? 'bg-[#800020]/10 text-[#800020]'
+                        : 'text-neutral-800 hover:bg-neutral-100'
+                    }`}
+                  >
+                    {link.label}
+                  </Link>
+                );
+              })}
+            </nav>
+          </div>
+        )}
       </header>
 
-      {mobileOpen && (
-        <div
-          className="fixed inset-0 z-50 md:hidden"
-          role="dialog"
-          aria-modal="true"
-          aria-label="Navigation menu"
-        >
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setMobileOpen(false)}
-            className="drawer-backdrop absolute inset-0 h-full w-full bg-[#12090c]/70 backdrop-blur-sm"
+      {/* Slide-over Quick Cart Drawer */}
+      {cartOpen && (
+        <div className="fixed inset-0 z-50 flex justify-end">
+          <div
+            className="fixed inset-0 bg-black/50 backdrop-blur-xs"
+            onClick={() => setCartOpen(false)}
           />
-          <div className="drawer-panel absolute right-0 top-0 flex h-full w-[min(88vw,22rem)] flex-col border-l-2 border-[#d94a65] bg-[#fbf7f6] shadow-2xl dark:border-[#f1a7b6] dark:bg-[#160d10]">
-            <div className="maroon-ink flex items-center justify-between gap-4 px-5 py-5">
-              <div>
-                <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#f1a7b6]">
-                  MiyxMoto Shop
-                </p>
-                <p className="mt-1 font-serif text-xl font-semibold text-white">Browse the shop</p>
+          <div className="relative z-10 flex h-full w-full max-w-md flex-col bg-white shadow-2xl">
+            <div className="flex items-center justify-between border-b border-neutral-200 px-5 py-4">
+              <div className="flex items-center gap-2">
+                <ShoppingBag className="h-5 w-5 text-[#800020]" />
+                <h2 className="font-display text-lg font-extrabold text-[#101010]">
+                  Your Cart ({totalCount})
+                </h2>
               </div>
               <button
                 type="button"
-                onClick={() => setMobileOpen(false)}
-                aria-label="Close menu"
-                className="flex h-10 w-10 items-center justify-center border border-white/30 text-white transition hover:bg-white/10"
+                onClick={() => setCartOpen(false)}
+                className="rounded-lg p-1.5 text-neutral-500 hover:bg-neutral-100"
               >
                 <X className="h-5 w-5" />
               </button>
             </div>
 
-            <nav className="flex-1 overflow-y-auto px-5 py-4">
-              <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#800020] dark:text-[#f1a7b6]">
-                Navigate
-              </p>
-              <div className="mt-3 divide-y divide-neutral-200 dark:divide-[#3a242b]">
-                {NAV_LINKS.map((link, index) => {
-                  const active =
-                    link.href === '/' ? pathname === '/' : pathname.startsWith(link.href);
-                  return (
-                    <Link
-                      key={link.href}
-                      href={link.href}
-                      onClick={() => setMobileOpen(false)}
-                      className="flex min-h-14 items-center gap-3 py-3 text-[#2a000d] dark:text-[#f7f2f3]"
+            <div className="flex-1 overflow-y-auto p-5">
+              {items.length === 0 ? (
+                <div className="flex h-full flex-col items-center justify-center text-center">
+                  <ShoppingBag className="h-12 w-12 text-neutral-300" />
+                  <p className="mt-3 text-sm font-bold text-[#101010]">
+                    Your cart is empty
+                  </p>
+                  <p className="mt-1 text-xs text-neutral-500">
+                    Add game top-ups or digital passes to get started.
+                  </p>
+                  <Link
+                    href="/products"
+                    onClick={() => setCartOpen(false)}
+                    className="btn-primary mt-5 rounded-xl px-4 py-2.5 text-xs font-bold"
+                  >
+                    Browse Catalog
+                  </Link>
+                </div>
+              ) : (
+                <div className="space-y-3">
+                  {items.map((item) => (
+                    <div
+                      key={item.id}
+                      className="flex items-start justify-between gap-3 rounded-2xl border border-neutral-200 bg-neutral-50 p-3.5"
                     >
-                      <span className="font-mono text-[11px] text-[#800020] dark:text-[#f1a7b6]">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                      <span className="flex-1 text-base font-semibold">{link.label}</span>
-                      <ChevronRight className="h-4 w-4 text-[#800020] dark:text-[#f1a7b6]" />
-                      {active && <span aria-hidden="true" className="h-2 w-2 bg-[#800020] dark:bg-[#d94a65]" />}
-                    </Link>
-                  );
-                })}
-              </div>
-            </nav>
-
-            <div className="border-t border-neutral-200 p-5 dark:border-[#3a242b]">
-              <Link
-                href="/cart"
-                onClick={() => setMobileOpen(false)}
-                className="flex items-center justify-between gap-4 border border-[#800020] bg-[#800020] px-4 py-4 text-white transition hover:bg-[#4A0018] dark:border-[#d94a65] dark:bg-[#d94a65] dark:text-[#1b1115] dark:hover:bg-[#f1a7b6]"
-              >
-                <span className="flex items-center gap-2 text-sm font-semibold">
-                  <ShoppingBag className="h-4 w-4" />
-                  Your cart ({totalCount})
-                </span>
-                <span className="text-sm font-bold">{formatPhpFromCentavos(totalCentavos)}</span>
-              </Link>
-              <p className="mt-3 text-center text-[11px] leading-relaxed text-[#6b4b54] dark:text-[#bdaeb2]">
-                Guest checkout · GCash and QR Ph
-              </p>
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-bold text-[#101010]">
+                          {item.productName}
+                        </p>
+                        <p className="text-xs font-semibold text-[#800020]">
+                          {item.variationName} × {item.quantity}
+                        </p>
+                        <p className="mt-1 text-xs font-extrabold text-[#101010]">
+                          {formatPhpFromCentavos(item.unitPriceCentavos * item.quantity)}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => removeItem(item.id)}
+                        className="rounded-lg p-1.5 text-neutral-400 hover:bg-red-50 hover:text-[#D94A65]"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
+
+            {items.length > 0 && (
+              <div className="border-t border-neutral-200 bg-neutral-50 p-5">
+                <div className="mb-4 flex items-center justify-between">
+                  <span className="text-sm font-semibold text-neutral-600">
+                    Estimated Total
+                  </span>
+                  <span className="font-display text-xl font-extrabold text-[#800020]">
+                    {formatPhpFromCentavos(totalCentavos)}
+                  </span>
+                </div>
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Link
+                    href="/cart"
+                    onClick={() => setCartOpen(false)}
+                    className="rounded-xl border border-neutral-300 bg-white py-3 text-center text-xs font-bold text-[#101010] hover:bg-neutral-100"
+                  >
+                    View Cart
+                  </Link>
+                  <Link
+                    href="/checkout"
+                    onClick={() => setCartOpen(false)}
+                    className="btn-primary rounded-xl py-3 text-center text-xs font-bold"
+                  >
+                    Checkout →
+                  </Link>
+                </div>
+              </div>
+            )}
           </div>
         </div>
       )}
+
+      {/* Mobile Bottom Navigation Bar */}
+      <nav className="fixed bottom-0 left-0 right-0 z-40 grid grid-cols-5 border-t border-neutral-200 bg-white/95 py-1.5 backdrop-blur-md md:hidden">
+        {[
+          { href: '/', label: 'Home', icon: Home },
+          { href: '/products', label: 'Shop', icon: Grid },
+          { href: '/cart', label: 'Cart', icon: ShoppingBag, badge: totalCount },
+          { href: '/orders', label: 'Orders', icon: PackageSearch },
+          { href: '/contact', label: 'Support', icon: MessageCircle },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active =
+            tab.href === '/' ? pathname === '/' : pathname.startsWith(tab.href);
+          return (
+            <Link
+              key={tab.href}
+              href={tab.href}
+              className={`relative flex flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold ${
+                active ? 'text-[#800020]' : 'text-neutral-500'
+              }`}
+            >
+              <Icon className="h-5 w-5" />
+              <span>{tab.label}</span>
+              {tab.badge ? (
+                <span className="absolute right-3 top-0.5 flex h-4 min-w-4 items-center justify-center rounded-full bg-[#D94A65] px-1 text-[9px] font-extrabold text-white">
+                  {tab.badge}
+                </span>
+              ) : null}
+            </Link>
+          );
+        })}
+      </nav>
     </>
   );
 }

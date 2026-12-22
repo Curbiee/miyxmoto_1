@@ -14,5 +14,9 @@
     "build": "npm --workspace=@miyxmoto/shared run build && npm --workspace=@miyxmoto/api run build && npm --workspace=@miyxmoto/web run build",
     "seed": "npm --workspace=@miyxmoto/api run seed",
     "typecheck": "npm --workspace=@miyxmoto/shared run typecheck && npm --workspace=@miyxmoto/api run typecheck && npm --workspace=@miyxmoto/web run typecheck && npm --prefix apps/mobile run typecheck"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.20",
+    "@neon/env": "^2.1.23"
   }
 }

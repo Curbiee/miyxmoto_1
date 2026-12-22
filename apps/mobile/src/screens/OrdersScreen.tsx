@@ -59,6 +59,7 @@ export function OrdersScreen({
 }) {
   const [orders, setOrders] = useState<MobileOrder[]>([]);
   const [search, setSearch] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('');
   const [refreshing, setRefreshing] = useState(false);
   const [selected, setSelected] = useState<MobileOrder | null>(null);
   const [customerMessage, setCustomerMessage] = useState('');
@@ -73,7 +74,10 @@ export function OrdersScreen({
   const loadOrders = useCallback(async () => {
     setRefreshing(true);
     try {
-      const qs = search.trim() ? `?q=${encodeURIComponent(search.trim())}` : '';
+      const params = new URLSearchParams();
+      if (search.trim()) params.set('q', search.trim());
+      if (statusFilter) params.set('status', statusFilter);
+      const qs = params.toString() ? `?${params.toString()}` : '';
       const res = await mobileFetch<{ orders: MobileOrder[] }>(`/api/admin/orders${qs}`);
       setOrders(res.orders);
       setLoaded(true);
@@ -214,6 +218,47 @@ export function OrdersScreen({
           <Text style={styles.searchBtnText}>Go</Text>
         </TouchableOpacity>
       </View>
+
+      <ScrollView
+        horizontal
+        showsHorizontalScrollIndicator={false}
+        style={{ maxHeight: 44 }}
+        contentContainerStyle={{ paddingHorizontal: 16, gap: 8, alignItems: 'center' }}
+      >
+        {[
+          { label: 'All', value: '' },
+          { label: 'Pending', value: 'PENDING_PAYMENT' },
+          { label: 'Paid', value: 'PAID' },
+          { label: 'Processing', value: 'PROCESSING' },
+          { label: 'Completed', value: 'COMPLETED' },
+        ].map((chip) => {
+          const active = statusFilter === chip.value;
+          return (
+            <TouchableOpacity
+              key={chip.label}
+              onPress={() => setStatusFilter(chip.value)}
+              style={{
+                paddingHorizontal: 14,
+                paddingVertical: 7,
+                borderRadius: 99,
+                backgroundColor: active ? BRAND_COLORS.primaryMaroon : '#FFFFFF',
+                borderWidth: 1,
+                borderColor: active ? BRAND_COLORS.primaryMaroon : '#E5E5E5',
+              }}
+            >
+              <Text
+                style={{
+                  fontSize: 12,
+                  fontWeight: '700',
+                  color: active ? '#FFFFFF' : '#404040',
+                }}
+              >
+                {chip.label}
+              </Text>
+            </TouchableOpacity>
+          );
+        })}
+      </ScrollView>
 
       {!loaded && orders.length === 0 ? (
         <ScrollView
