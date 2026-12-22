@@ -1,4 +1,6 @@
-import React from 'react';
+'use client';
+
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import {
   ArrowRight,
@@ -11,34 +13,72 @@ import {
   Zap,
 } from 'lucide-react';
 import { CategoryDTO, ProductDTO } from '@miyxmoto/shared';
-import { API_URL } from '@/lib/api';
+import { apiFetch, API_URL } from '@/lib/api';
 import { Navbar } from '@/components/Navbar';
 import { Footer } from '@/components/Footer';
 import { ProductCard } from '@/components/ProductCard';
 
-async function getHomepageData() {
-  try {
-    const signal = AbortSignal.timeout(4500);
-    const [settingsRes, categoriesRes, featuredRes, bestSellersRes] = await Promise.all([
-      fetch(`${API_URL}/api/store/settings`, { cache: 'no-store', signal }),
-      fetch(`${API_URL}/api/store/categories`, { cache: 'no-store', signal }),
-      fetch(`${API_URL}/api/store/products?featured=true`, { cache: 'no-store', signal }),
-      fetch(`${API_URL}/api/store/products?sort=bestsellers`, { cache: 'no-store', signal }),
-    ]);
-
-    const settings = settingsRes.ok ? await settingsRes.json() : {};
-    const categories = categoriesRes.ok ? (await categoriesRes.json()).categories : [];
-    const featured = featuredRes.ok ? (await featuredRes.json()).products : [];
-    const bestSellers = bestSellersRes.ok ? (await bestSellersRes.json()).products : [];
-
-    return { settings, categories, featured, bestSellers };
-  } catch {
-    return { settings: {}, categories: [], featured: [], bestSellers: [] };
-  }
+interface StoreSettings {
+  storeName?: string;
+  tagline?: string;
+  description?: string;
+  contactEmail?: string;
+  contactPhone?: string;
+  socialLinks?: Record<string, string>;
+  announcementText?: string | null;
+  banners?: Array<{
+    id: string;
+    title: string;
+    subtitle: string;
+    ctaLabel?: string;
+    ctaHref?: string;
+  }>;
+  maintenanceMode?: boolean;
+  maintenanceMessage?: string;
 }
 
-export default async function HomePage() {
-  const { settings, categories, featured, bestSellers } = await getHomepageData();
+export default function HomePage() {
+  const [settings, setSettings] = useState<StoreSettings>({});
+  const [categories, setCategories] = useState<CategoryDTO[]>([]);
+  const [featured, setFeatured] = useState<ProductDTO[]>([]);
+  const [bestSellers, setBestSellers] = useState<ProductDTO[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [wakingApi, setWakingApi] = useState(false);
+
+  const loadHomepage = async () => {
+    setLoading(true);
+    const slowTimer = setTimeout(() => setWakingApi(true), 2500);
+    try {
+      const [s, c, f, b] = await Promise.all([
+        apiFetch<StoreSettings>('/api/store/settings').catch(() => ({} as StoreSettings)),
+        apiFetch<{ categories: CategoryDTO[] }>('/api/store/categories').catch(() => ({
+          categories: [],
+        })),
+        apiFetch<{ products: ProductDTO[] }>('/api/store/products?featured=true').catch(
+          () => ({ products: [] }),
+        ),
+        apiFetch<{ products: ProductDTO[] }>('/api/store/products?sort=bestsellers').catch(
+          () => ({ products: [] }),
+        ),
+      ]);
+      setSettings(s);
+      setCategories(c.categories || []);
+      setFeatured(f.products || []);
+      setBestSellers(b.products || []);
+    } finally {
+      clearTimeout(slowTimer);
+      setWakingApi(false);
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadHomepage();
+    const es = new EventSource(`${API_URL}/api/events`);
+    es.addEventListener('catalog.updated', () => loadHomepage());
+    es.addEventListener('settings.updated', () => loadHomepage());
+    return () => es.close();
+  }, []);
 
   if (settings?.maintenanceMode) {
     return (
@@ -151,6 +191,14 @@ export default async function HomePage() {
           </div>
         </section>
 
+        {wakingApi && (
+          <div className="mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:px-8">
+            <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-xs font-semibold text-amber-800">
+              Waking up the store server (free-tier cold start takes ~20–40s)... products will appear automatically!
+            </div>
+          </div>
+        )}
+
         {/* How It Works 4-Step Strip */}
         <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
           <div className="grid gap-3 rounded-3xl border border-neutral-200/80 bg-white p-5 shadow-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -206,35 +254,27 @@ export default async function HomePage() {
         {Array.isArray(settings.banners) && settings.banners.length > 0 && (
           <section className="mx-auto max-w-7xl px-4 pt-8 sm:px-6 lg:px-8">
             <div className="grid gap-4 md:grid-cols-2">
-              {settings.banners.map(
-                (b: {
-                  id: string;
-                  title: string;
-                  subtitle: string;
-                  ctaLabel?: string;
-                  ctaHref?: string;
-                }) => (
-                  <div
-                    key={b.id}
-                    className="flex flex-col justify-between rounded-3xl border border-[#800020]/15 bg-gradient-to-br from-white to-pink-50/40 p-6 shadow-sm"
-                  >
-                    <div>
-                      <h2 className="font-display text-lg font-extrabold text-[#800020]">
-                        {b.title}
-                      </h2>
-                      <p className="mt-1.5 text-sm text-neutral-600">{b.subtitle}</p>
-                    </div>
-                    {b.ctaHref && (
-                      <Link
-                        href={b.ctaHref}
-                        className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#101010] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#800020]"
-                      >
-                        {b.ctaLabel || 'Explore'} <ArrowRight className="h-3.5 w-3.5" />
-                      </Link>
-                    )}
+              {settings.banners.map((b) => (
+                <div
+                  key={b.id}
+                  className="flex flex-col justify-between rounded-3xl border border-[#800020]/15 bg-gradient-to-br from-white to-pink-50/40 p-6 shadow-sm"
+                >
+                  <div>
+                    <h2 className="font-display text-lg font-extrabold text-[#800020]">
+                      {b.title}
+                    </h2>
+                    <p className="mt-1.5 text-sm text-neutral-600">{b.subtitle}</p>
                   </div>
-                ),
-              )}
+                  {b.ctaHref && (
+                    <Link
+                      href={b.ctaHref}
+                      className="mt-4 inline-flex w-fit items-center gap-1.5 rounded-full bg-[#101010] px-4 py-2 text-xs font-bold text-white transition hover:bg-[#800020]"
+                    >
+                      {b.ctaLabel || 'Explore'} <ArrowRight className="h-3.5 w-3.5" />
+                    </Link>
+                  )}
+                </div>
+              ))}
             </div>
           </section>
         )}
@@ -258,31 +298,42 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
-            {(categories as CategoryDTO[]).map((cat) => (
-              <Link
-                key={cat.id}
-                href={`/products?category=${cat.slug}`}
-                className="group rounded-2xl border border-neutral-200/90 bg-white p-4 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#800020] hover:shadow-md"
-              >
-                <div className="mx-auto flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-[#800020]/10 font-display text-base font-extrabold text-[#800020] transition group-hover:bg-[#800020] group-hover:text-white">
-                  {cat.imageUrl ? (
-                    <img
-                      src={cat.imageUrl}
-                      alt={cat.name}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    cat.name.slice(0, 2).toUpperCase()
-                  )}
-                </div>
-                <h3 className="mt-3 text-sm font-bold text-[#101010]">{cat.name}</h3>
-                <p className="mt-0.5 text-xs text-neutral-500">
-                  {cat._count?.products ?? 0} items
-                </p>
-              </Link>
-            ))}
-          </div>
+          {loading ? (
+            <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+              {[1, 2, 3, 4, 5, 6].map((n) => (
+                <div
+                  key={n}
+                  className="h-28 animate-pulse rounded-2xl border border-neutral-200 bg-neutral-100"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 grid grid-cols-2 gap-3.5 sm:grid-cols-3 lg:grid-cols-6">
+              {categories.map((cat) => (
+                <Link
+                  key={cat.id}
+                  href={`/products?category=${cat.slug}`}
+                  className="group rounded-2xl border border-neutral-200/90 bg-white p-4 text-center shadow-sm transition-all hover:-translate-y-0.5 hover:border-[#800020] hover:shadow-md"
+                >
+                  <div className="mx-auto flex h-12 w-12 items-center justify-center overflow-hidden rounded-2xl bg-[#800020]/10 font-display text-base font-extrabold text-[#800020] transition group-hover:bg-[#800020] group-hover:text-white">
+                    {cat.imageUrl ? (
+                      <img
+                        src={cat.imageUrl}
+                        alt={cat.name}
+                        className="h-full w-full object-cover"
+                      />
+                    ) : (
+                      cat.name.slice(0, 2).toUpperCase()
+                    )}
+                  </div>
+                  <h3 className="mt-3 text-sm font-bold text-[#101010]">{cat.name}</h3>
+                  <p className="mt-0.5 text-xs text-neutral-500">
+                    {cat._count?.products ?? 0} items
+                  </p>
+                </Link>
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Featured Products */}
@@ -304,11 +355,22 @@ export default async function HomePage() {
             </Link>
           </div>
 
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {(featured as ProductDTO[]).slice(0, 4).map((product) => (
-              <ProductCard key={product.id} product={product} />
-            ))}
-          </div>
+          {loading ? (
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {[1, 2, 3, 4].map((n) => (
+                <div
+                  key={n}
+                  className="h-72 animate-pulse rounded-3xl border border-neutral-200 bg-neutral-100"
+                />
+              ))}
+            </div>
+          ) : (
+            <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {featured.slice(0, 4).map((product) => (
+                <ProductCard key={product.id} product={product} />
+              ))}
+            </div>
+          )}
         </section>
 
         {/* Best Sellers */}
@@ -325,7 +387,7 @@ export default async function HomePage() {
           </div>
 
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {(bestSellers as ProductDTO[]).slice(0, 4).map((product) => (
+            {bestSellers.slice(0, 4).map((product) => (
               <ProductCard key={product.id} product={product} />
             ))}
           </div>
